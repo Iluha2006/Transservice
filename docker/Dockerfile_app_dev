@@ -1,0 +1,81 @@
+FROM ghcr.io/geekcodev/php:8.4-franken AS vendor_builder
+LABEL stage=builder
+
+WORKDIR /build
+
+COPY /app/composer.json ./
+COPY /app/composer.lock ./
+
+RUN composer install --no-scripts --no-autoloader --prefer-dist
+
+COPY /app .
+
+RUN composer dump-autoload --optimize
+
+RUN php artisan wayfinder:generate --with-form 2>/dev/null || true
+
+
+FROM node:25-bookworm AS node_builder
+LABEL stage=builder
+
+WORKDIR /builder
+
+COPY /app/package.json ./
+COPY /app/package-lock.json ./
+
+RUN npm ci --prefer-offline
+
+COPY /app/vite.config.ts ./
+COPY /app/tsconfig.json ./
+COPY /app/resources ./resources
+COPY /app/public ./public
+COPY --from=vendor_builder /build/resources/js/actions ./resources/js/actions
+COPY --from=vendor_builder /build/resources/js/routes ./resources/js/routes
+COPY --from=vendor_builder /build/resources/js/wayfinder ./resources/js/wayfinder
+
+RUN npm run build:ssr
+
+
+FROM ghcr.io/geekcodev/php:8.4-franken
+
+COPY /docker/config/usr/local/etc/php/conf.d/40-custom.app.ini /usr/local/etc/php/conf.d/40-custom.ini
+
+RUN usermod -u 1000 www-data && groupmod -g 1000 www-data
+RUN mkdir -p /data/caddy /config/caddy && chown -R www-data:www-data /data /config
+
+WORKDIR /var/www/html
+
+COPY --chown=www-data:www-data /app .
+COPY --from=vendor_builder --chown=www-data:www-data /build/vendor ./vendor
+COPY --from=vendor_builder --chown=www-data:www-data /build/resources/js/actions ./resources/js/actions
+COPY --from=vendor_builder --chown=www-data:www-data /build/resources/js/routes ./resources/js/routes
+COPY --from=vendor_builder --chown=www-data:www-data /build/resources/js/wayfinder ./resources/js/wayfinder
+COPY --from=node_builder --chown=www-data:www-data /builder/public/build ./public/build
+
+RUN composer dump-autoload --optimize && \
+    php artisan icons:cache 2>/dev/null || true && \
+    php artisan filament:optimize 2>/dev/null || true
+
+RUN mkdir -p storage/logs \
+               storage/app/private \
+               storage/framework/cache \
+               storage/framework/sessions \
+               storage/framework/views \
+               public/upload \
+               bootstrap/cache \
+    && chown -R www-data:www-data storage bootstrap/cache public/upload
+
+COPY /docker/scripts/docker-app-entrypoint.sh /usr/local/bin/docker-app-entrypoint.sh
+RUN chmod +x /usr/local/bin/docker-app-entrypoint.sh
+
+COPY /docker/scripts/docker-scheduler-entrypoint.sh /usr/local/bin/docker-scheduler-entrypoint.sh
+RUN chmod +x /usr/local/bin/docker-scheduler-entrypoint.sh
+
+COPY /docker/scripts/docker-horizon-entrypoint.sh /usr/local/bin/docker-horizon-entrypoint.sh
+RUN chmod +x /usr/local/bin/docker-horizon-entrypoint.sh
+
+USER www-data:www-data
+
+EXPOSE 8000
+
+ENTRYPOINT ["/usr/local/bin/docker-app-entrypoint.sh"]

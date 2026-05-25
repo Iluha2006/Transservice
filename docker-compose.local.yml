@@ -1,0 +1,150 @@
+services:
+
+  app:
+    restart: unless-stopped
+    build:
+      context: ./
+      dockerfile: ./docker/Dockerfile_php_local
+      args:
+        UID: '${UID:-1000}'
+        GID: '${GID:-1000}'
+        INSTALL_XDEBUG: '${INSTALL_XDEBUG}'
+    deploy:
+      resources:
+        limits:
+          cpus: '1'
+          memory: 1G
+        reservations:
+          cpus: '0.25'
+          memory: 256M
+    command: [ "php", "artisan", "octane:start",
+               "--server=frankenphp",
+               "--host=0.0.0.0",
+               "--port=8000",
+               "--admin-port=2019",
+               "--workers=2",
+               "--max-requests=500",
+               "--watch" ]
+    volumes:
+      - ./app:/var/www/html
+    # Если не установлен Traefik или нужно расшарить на локалку порт
+    # то раскомментировать, а labels закомментировать и собрать образ
+    # ports:
+    #   - "8000:8000"
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    environment:
+      - APP_ENV=local
+      - APP_DEBUG=true
+      - TZ=Europe/Moscow
+    env_file:
+      - ./.env
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.poryadok.rule=Host(`${APP_HOST:?APP_HOST is required}`)"
+      - "traefik.http.routers.poryadok.entrypoints=websecure"
+      - "traefik.http.routers.poryadok.tls=true"
+      # Без certresolver — используется mkcert wildcard сертификат
+      - "traefik.http.routers.poryadok.middlewares=secure@file"
+      - "traefik.http.services.poryadok.loadbalancer.server.port=8000"
+    networks:
+      - traefik-public
+      - local-network
+
+  horizon:
+    restart: unless-stopped
+    build:
+      context: ./
+      dockerfile: ./docker/Dockerfile_php_local
+      args:
+        UID: '${UID:-1000}'
+        GID: '${GID:-1000}'
+    deploy:
+      resources:
+        limits:
+          cpus: '0.5'
+          memory: 512M
+        reservations:
+          cpus: '0.25'
+          memory: 256M
+    command: /usr/local/bin/docker-horizon-entrypoint.sh
+    healthcheck:
+      disable: true
+      test: [ ]
+    volumes:
+      - ./app:/var/www/html
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    environment:
+      - APP_ENV=local
+      - APP_DEBUG=true
+      - TZ=Europe/Moscow
+    env_file:
+      - ./.env
+    networks:
+      - local-network
+    depends_on:
+      - app
+
+  scheduler:
+    restart: unless-stopped
+    build:
+      context: ./
+      dockerfile: ./docker/Dockerfile_php_local
+      args:
+        UID: '${UID:-1000}'
+        GID: '${GID:-1000}'
+    deploy:
+      resources:
+        limits:
+          cpus: '0.5'
+          memory: 512M
+        reservations:
+          cpus: '0.25'
+          memory: 256M
+    command: /usr/local/bin/docker-scheduler-entrypoint.sh
+    healthcheck:
+      disable: true
+      test: [ ]
+    volumes:
+      - ./app:/var/www/html
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    environment:
+      - APP_ENV=local
+      - APP_DEBUG=true
+      - TZ=Europe/Moscow
+    env_file:
+      - ./.env
+    networks:
+      - local-network
+    depends_on:
+      - app
+
+  node:
+    restart: unless-stopped
+    build:
+      context: ./
+      dockerfile: ./docker/Dockerfile_node_local
+    user: "${UID:-1000}:${GID:-1000}"
+    volumes:
+      - ./app:/var/www/html
+    ports:
+      - "5173:5173"
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    environment:
+      - NODE_ENV=development
+      - TZ=Europe/Moscow
+    env_file:
+      - ./.env
+    networks:
+      - local-network
+    depends_on:
+      - app
+
+networks:
+  local-network:
+    driver: bridge
+  traefik-public:
+    external: true

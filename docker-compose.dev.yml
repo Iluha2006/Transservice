@@ -1,0 +1,290 @@
+services:
+
+  dev-pgsql:
+    restart: always
+    image: postgres:18.1-alpine3.22
+    deploy:
+      resources:
+        limits:
+          cpus: '1'
+          memory: 1G
+        reservations:
+          cpus: '0.5'
+          memory: 512M
+    volumes:
+      - dev-db-data:/var/lib/postgresql/data
+    environment:
+      - POSTGRES_DB=${DB_DATABASE}
+      - POSTGRES_USER=${DB_USERNAME}
+      - POSTGRES_PASSWORD=${DB_PASSWORD}
+      - TZ=Europe/Moscow
+    networks:
+      - dev-network
+    healthcheck:
+      test: [ "CMD-SHELL", "pg_isready -U ${DB_USERNAME} -d ${DB_DATABASE}" ]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  dev-redis:
+    restart: always
+    image: redis:8.4-alpine3.22
+    deploy:
+      resources:
+        limits:
+          cpus: '0.5'
+          memory: 512M
+        reservations:
+          cpus: '0.25'
+          memory: 128M
+    environment:
+      - TZ=Europe/Moscow
+    networks:
+      - dev-network
+    healthcheck:
+      test: [ "CMD", "redis-cli", "ping" ]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  dev-app:
+    restart: always
+    build:
+      context: ./
+      dockerfile: ./docker/Dockerfile_app_dev
+    deploy:
+      resources:
+        limits:
+          cpus: '1'
+          memory: 1G
+        reservations:
+          cpus: '0.25'
+          memory: 256M
+    command: [ "php", "artisan", "octane:start",
+               "--server=frankenphp",
+               "--host=0.0.0.0",
+               "--port=8000",
+               "--admin-port=2019",
+               "--workers=2",
+               "--max-requests=500" ]
+    volumes:
+      - dev-public-data:/var/www/html/public
+      - dev-private-data:/var/www/html/storage/app/private
+      - dev-storage-logs:/var/www/html/storage/logs
+    # ports:
+    #   - "${HTTP_PORT:-80}:8000"
+    environment:
+      - APP_NAME=${APP_NAME}
+      - APP_HOST=${APP_HOST}
+      - APP_URL=${APP_URL}
+      - APP_KEY=${APP_KEY}
+      - APP_MAINTENANCE_ENABLED=${APP_MAINTENANCE_ENABLED}
+      - APP_ENV=development
+      - APP_DEBUG=true
+      - MAIL_MAILER=${MAIL_MAILER}
+      - MAIL_HOST=${MAIL_HOST}
+      - MAIL_PORT=${MAIL_PORT}
+      - MAIL_USERNAME=${MAIL_USERNAME}
+      - MAIL_PASSWORD=${MAIL_PASSWORD}
+      - MAIL_FROM_NAME=${APP_NAME}
+      - MAIL_FROM_ADDRESS=${MAIL_FROM_ADDRESS}
+      - DB_CONNECTION=pgsql
+      - DB_HOST=dev-pgsql
+      - DB_PORT=5432
+      - DB_DATABASE=${DB_DATABASE}
+      - DB_USERNAME=${DB_USERNAME}
+      - DB_PASSWORD=${DB_PASSWORD}
+      - REDIS_HOST=dev-redis
+      - REDIS_PORT=6379
+      - REDIS_USERNAME=${REDIS_USERNAME}
+      - REDIS_PASSWORD=${REDIS_PASSWORD}
+      - LOG_STACK="daily"
+      - LOG_ALERT_EMAIL=${LOG_ALERT_EMAIL}
+      - LOG_ALERT_COOLDOWN=${LOG_ALERT_COOLDOWN}
+      - QUEUE_CONNECTION=redis
+      - CACHE_DRIVER=redis
+      - SESSION_DRIVER=redis
+      - VITE_APP_NAME=${APP_NAME}
+      - COMPANY_NAME=${COMPANY_NAME}
+      - COMPANY_FULL_NAME=${COMPANY_FULL_NAME}
+      - COMPANY_TAGLINE=${COMPANY_TAGLINE}
+      - COMPANY_INN=${COMPANY_INN}
+      - COMPANY_KPP=${COMPANY_KPP}
+      - COMPANY_OGRN=${COMPANY_OGRN}
+      - COMPANY_ADDRESS=${COMPANY_ADDRESS}
+      - COMPANY_PHONE=${COMPANY_PHONE}
+      - COMPANY_TEL=${COMPANY_TEL}
+      - COMPANY_EMAIL=${COMPANY_EMAIL}
+      - COMPANY_EMAIL_SALES=${COMPANY_EMAIL_SALES}
+      - COMPANY_EMAIL_SUPPORT=${COMPANY_EMAIL_SUPPORT}
+      - COMPANY_TELEGRAM=${COMPANY_TELEGRAM}
+      - COMPANY_MAX=${COMPANY_MAX}
+      - COMPANY_VK=${COMPANY_VK}
+      - TZ=Europe/Moscow
+    networks:
+      - dev-network
+    depends_on:
+      dev-pgsql:
+        condition: service_healthy
+      dev-redis:
+        condition: service_healthy
+
+  dev-horizon:
+    restart: unless-stopped
+    build:
+      context: ./
+      dockerfile: ./docker/Dockerfile_app_dev
+    deploy:
+      resources:
+        limits:
+          cpus: '0.5'
+          memory: 512M
+        reservations:
+          cpus: '0.25'
+          memory: 256M
+    command: /usr/local/bin/docker-horizon-entrypoint.sh
+    healthcheck:
+      disable: true
+      test: [ ]
+    volumes:
+      - dev-public-data:/var/www/html/public
+      - dev-private-data:/var/www/html/storage/app/private
+      - dev-storage-logs:/var/www/html/storage/logs
+    environment:
+      - APP_NAME=${APP_NAME}
+      - APP_HOST=${APP_HOST}
+      - APP_URL=${APP_URL}
+      - APP_KEY=${APP_KEY}
+      - APP_MAINTENANCE_ENABLED=${APP_MAINTENANCE_ENABLED}
+      - APP_ENV=development
+      - APP_DEBUG=true
+      - MAIL_MAILER=${MAIL_MAILER}
+      - MAIL_HOST=${MAIL_HOST}
+      - MAIL_PORT=${MAIL_PORT}
+      - MAIL_USERNAME=${MAIL_USERNAME}
+      - MAIL_PASSWORD=${MAIL_PASSWORD}
+      - MAIL_FROM_NAME=${APP_NAME}
+      - MAIL_FROM_ADDRESS=${MAIL_FROM_ADDRESS}
+      - DB_CONNECTION=pgsql
+      - DB_HOST=dev-pgsql
+      - DB_PORT=5432
+      - DB_DATABASE=${DB_DATABASE}
+      - DB_USERNAME=${DB_USERNAME}
+      - DB_PASSWORD=${DB_PASSWORD}
+      - REDIS_HOST=dev-redis
+      - REDIS_PORT=6379
+      - REDIS_USERNAME=${REDIS_USERNAME}
+      - REDIS_PASSWORD=${REDIS_PASSWORD}
+      - LOG_STACK="daily"
+      - LOG_ALERT_EMAIL=${LOG_ALERT_EMAIL}
+      - LOG_ALERT_COOLDOWN=${LOG_ALERT_COOLDOWN}
+      - QUEUE_CONNECTION=redis
+      - CACHE_DRIVER=redis
+      - SESSION_DRIVER=redis
+      - VITE_APP_NAME=${APP_NAME}
+      - COMPANY_NAME=${COMPANY_NAME}
+      - COMPANY_FULL_NAME=${COMPANY_FULL_NAME}
+      - COMPANY_TAGLINE=${COMPANY_TAGLINE}
+      - COMPANY_INN=${COMPANY_INN}
+      - COMPANY_KPP=${COMPANY_KPP}
+      - COMPANY_OGRN=${COMPANY_OGRN}
+      - COMPANY_ADDRESS=${COMPANY_ADDRESS}
+      - COMPANY_PHONE=${COMPANY_PHONE}
+      - COMPANY_TEL=${COMPANY_TEL}
+      - COMPANY_EMAIL=${COMPANY_EMAIL}
+      - COMPANY_EMAIL_SALES=${COMPANY_EMAIL_SALES}
+      - COMPANY_EMAIL_SUPPORT=${COMPANY_EMAIL_SUPPORT}
+      - COMPANY_TELEGRAM=${COMPANY_TELEGRAM}
+      - COMPANY_MAX=${COMPANY_MAX}
+      - COMPANY_VK=${COMPANY_VK}
+      - TZ=Europe/Moscow
+    networks:
+      - dev-network
+    depends_on:
+      dev-app:
+        condition: service_healthy
+
+  dev-scheduler:
+    restart: always
+    build:
+      context: ./
+      dockerfile: ./docker/Dockerfile_app_dev
+    deploy:
+      resources:
+        limits:
+          cpus: '0.5'
+          memory: 512M
+        reservations:
+          cpus: '0.25'
+          memory: 256M
+    command: /usr/local/bin/docker-scheduler-entrypoint.sh
+    healthcheck:
+      disable: true
+      test: [ ]
+    volumes:
+      - dev-public-data:/var/www/html/public
+      - dev-private-data:/var/www/html/storage/app/private
+      - dev-storage-logs:/var/www/html/storage/logs
+    environment:
+      - APP_NAME=${APP_NAME}
+      - APP_HOST=${APP_HOST}
+      - APP_URL=${APP_URL}
+      - APP_KEY=${APP_KEY}
+      - APP_MAINTENANCE_ENABLED=${APP_MAINTENANCE_ENABLED}
+      - APP_ENV=development
+      - APP_DEBUG=true
+      - MAIL_MAILER=${MAIL_MAILER}
+      - MAIL_HOST=${MAIL_HOST}
+      - MAIL_PORT=${MAIL_PORT}
+      - MAIL_USERNAME=${MAIL_USERNAME}
+      - MAIL_PASSWORD=${MAIL_PASSWORD}
+      - MAIL_FROM_NAME=${APP_NAME}
+      - MAIL_FROM_ADDRESS=${MAIL_FROM_ADDRESS}
+      - DB_CONNECTION=pgsql
+      - DB_HOST=dev-pgsql
+      - DB_PORT=5432
+      - DB_DATABASE=${DB_DATABASE}
+      - DB_USERNAME=${DB_USERNAME}
+      - DB_PASSWORD=${DB_PASSWORD}
+      - REDIS_HOST=dev-redis
+      - REDIS_PORT=6379
+      - REDIS_USERNAME=${REDIS_USERNAME}
+      - REDIS_PASSWORD=${REDIS_PASSWORD}
+      - LOG_STACK="daily"
+      - LOG_ALERT_EMAIL=${LOG_ALERT_EMAIL}
+      - LOG_ALERT_COOLDOWN=${LOG_ALERT_COOLDOWN}
+      - QUEUE_CONNECTION=redis
+      - CACHE_DRIVER=redis
+      - SESSION_DRIVER=redis
+      - VITE_APP_NAME=${APP_NAME}
+      - COMPANY_NAME=${COMPANY_NAME}
+      - COMPANY_FULL_NAME=${COMPANY_FULL_NAME}
+      - COMPANY_TAGLINE=${COMPANY_TAGLINE}
+      - COMPANY_INN=${COMPANY_INN}
+      - COMPANY_KPP=${COMPANY_KPP}
+      - COMPANY_OGRN=${COMPANY_OGRN}
+      - COMPANY_ADDRESS=${COMPANY_ADDRESS}
+      - COMPANY_PHONE=${COMPANY_PHONE}
+      - COMPANY_TEL=${COMPANY_TEL}
+      - COMPANY_EMAIL=${COMPANY_EMAIL}
+      - COMPANY_EMAIL_SALES=${COMPANY_EMAIL_SALES}
+      - COMPANY_EMAIL_SUPPORT=${COMPANY_EMAIL_SUPPORT}
+      - COMPANY_TELEGRAM=${COMPANY_TELEGRAM}
+      - COMPANY_MAX=${COMPANY_MAX}
+      - COMPANY_VK=${COMPANY_VK}
+      - TZ=Europe/Moscow
+    networks:
+      - dev-network
+    depends_on:
+      dev-app:
+        condition: service_healthy
+
+volumes:
+  dev-db-data:
+  dev-public-data:
+  dev-private-data:
+  dev-storage-logs:
+
+networks:
+  dev-network:
+    driver: bridge
