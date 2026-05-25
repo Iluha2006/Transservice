@@ -78,9 +78,9 @@ services:
       - APP_HOST=${APP_HOST}
       - APP_URL=${APP_URL}
       - APP_KEY=${APP_KEY}
-      - APP_MAINTENANCE_ENABLED=${APP_MAINTENANCE_ENABLED}
       - APP_ENV=production
       - APP_DEBUG=false
+      - INERTIA_SSR_URL=${INERTIA_SSR_URL}
       - MAIL_MAILER=${MAIL_MAILER}
       - MAIL_HOST=${MAIL_HOST}
       - MAIL_PORT=${MAIL_PORT}
@@ -155,9 +155,9 @@ services:
       - APP_HOST=${APP_HOST}
       - APP_URL=${APP_URL}
       - APP_KEY=${APP_KEY}
-      - APP_MAINTENANCE_ENABLED=${APP_MAINTENANCE_ENABLED}
       - APP_ENV=production
       - APP_DEBUG=false
+      - INERTIA_SSR_URL=${INERTIA_SSR_URL}
       - MAIL_MAILER=${MAIL_MAILER}
       - MAIL_HOST=${MAIL_HOST}
       - MAIL_PORT=${MAIL_PORT}
@@ -230,9 +230,9 @@ services:
       - APP_HOST=${APP_HOST}
       - APP_URL=${APP_URL}
       - APP_KEY=${APP_KEY}
-      - APP_MAINTENANCE_ENABLED=${APP_MAINTENANCE_ENABLED}
       - APP_ENV=production
       - APP_DEBUG=false
+      - INERTIA_SSR_URL=${INERTIA_SSR_URL}
       - MAIL_MAILER=${MAIL_MAILER}
       - MAIL_HOST=${MAIL_HOST}
       - MAIL_PORT=${MAIL_PORT}
@@ -278,6 +278,35 @@ services:
     depends_on:
       prod-app:
         condition: service_healthy
+
+  prod-ssr:
+    restart: always
+    build:
+      context: ./
+      dockerfile: ./docker/Dockerfile_ssr_prod
+    deploy:
+      resources:
+        limits:
+          cpus: '0.5'
+          memory: 512M
+        reservations:
+          cpus: '0.25'
+          memory: 256M
+    command: /usr/local/bin/docker-ssr-entrypoint.sh
+    environment:
+      - NODE_ENV=production
+      - TZ=Europe/Moscow
+      - VITE_APP_NAME=${APP_NAME}
+    networks:
+      - prod-network
+    depends_on:
+      prod-app:
+        condition: service_healthy
+    healthcheck:
+      test: [ "CMD", "wget", "--spider", "-q", "http://127.0.0.1:13714/__inertia_ssr" ]
+      interval: 10s
+      timeout: 5s
+      retries: 3
 
 volumes:
   prod-db-data:

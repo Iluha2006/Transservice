@@ -44,11 +44,11 @@ WORKDIR /var/www/html
 COPY --from=node_builder /builder/bootstrap/ssr ./bootstrap/ssr
 COPY --from=node_builder /builder/node_modules ./node_modules
 
-COPY /docker/scripts/docker-ssr-entrypoint.sh /usr/bin/docker-ssr-entrypoint.sh
+COPY /docker/scripts/docker-ssr-entrypoint.sh /usr/local/bin/docker-ssr-entrypoint.sh
 
-RUN ["chmod", "+x", "/usr/bin/docker-ssr-entrypoint.sh"]
+RUN ["chmod", "+x", "/usr/local/bin/docker-ssr-entrypoint.sh"]
 
 # Запускаем SSR сервер на порту 13714
 EXPOSE 13714
 
-ENTRYPOINT ["/usr/bin/docker-ssr-entrypoint.sh"]
+ENTRYPOINT ["/usr/local/bin/docker-ssr-entrypoint.sh"]
