@@ -51,6 +51,7 @@ COPY --from=vendor_builder --chown=www-data:www-data /build/resources/js/actions
 COPY --from=vendor_builder --chown=www-data:www-data /build/resources/js/routes ./resources/js/routes
 COPY --from=vendor_builder --chown=www-data:www-data /build/resources/js/wayfinder ./resources/js/wayfinder
 COPY --from=node_builder --chown=www-data:www-data /builder/public/build ./public/build
+COPY --from=node_builder --chown=www-data:www-data /builder/bootstrap/ssr ./bootstrap/ssr
 
 RUN composer dump-autoload --optimize && \
     php artisan icons:cache 2>/dev/null || true && \
