@@ -40,9 +40,10 @@ FROM node:25-alpine3.22
 
 WORKDIR /var/www/html
 
-# Копируем только SSR файл и node_modules (production)
+# Копируем SSR файл, node_modules и ресурсы для SSR рендеринга
 COPY --from=node_builder /builder/bootstrap/ssr ./bootstrap/ssr
 COPY --from=node_builder /builder/node_modules ./node_modules
+COPY --from=node_builder /builder/resources ./resources
 
 COPY /docker/scripts/docker-ssr-entrypoint.sh /usr/local/bin/docker-ssr-entrypoint.sh
 
