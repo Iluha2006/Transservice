@@ -1,6 +1,5 @@
 import { createInertiaApp } from '@inertiajs/react';
-import { Toaster } from '@/components/ui/sonner';
-import { TooltipProvider } from '@/components/ui/tooltip';
+import { ClientProviders } from '@/components/client-providers';
 import {resolvePageComponent} from "laravel-vite-plugin/inertia-helpers";
 import {ComponentType} from "react";
 
@@ -15,12 +14,7 @@ createInertiaApp({
         ) as unknown as Promise<ComponentType>,
     strictMode: true,
     withApp(app) {
-        return (
-            <TooltipProvider delayDuration={0}>
-                {app}
-                <Toaster />
-            </TooltipProvider>
-        );
+        return <ClientProviders>{app}</ClientProviders>;
     },
     progress: {
         color: '#4B5563',
