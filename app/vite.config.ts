@@ -9,11 +9,35 @@ import laravel from 'laravel-vite-plugin';
 import { bunny } from 'laravel-vite-plugin/fonts';
 // @ts-ignore
 import { defineConfig } from 'vite';
+// @ts-ignore
+import fs from 'fs';
+// @ts-ignore
+import path from 'path';
+
+// Scan pages directory for all page components
+const pagesDir = path.resolve(__dirname, 'resources/js/pages');
+const pageEntries: string[] = [];
+
+function scanPages(dir: string) {
+    const files = fs.readdirSync(dir);
+    for (const file of files) {
+        const filePath = path.join(dir, file);
+        const stat = fs.statSync(filePath);
+        if (stat.isDirectory()) {
+            scanPages(filePath);
+        } else if (file.endsWith('.tsx')) {
+            const relativePath = path.relative(path.resolve(__dirname, 'resources'), filePath);
+            pageEntries.push(`resources/${relativePath}`);
+        }
+    }
+}
+
+scanPages(pagesDir);
 
 export default defineConfig({
     plugins: [
         laravel({
-            input: ['resources/css/app.css', 'resources/js/app.tsx'],
+            input: ['resources/css/app.css', 'resources/js/app.tsx', ...pageEntries],
             ssr: 'resources/js/ssr.tsx',
             refresh: true,
             fonts: [
