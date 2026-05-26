@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Mail;
 
-use Illuminate\Bus\Queueable;
 use Illuminate\Mail\Mailable;
 use Illuminate\Mail\Mailables\Address;
 use Illuminate\Mail\Mailables\Content;
@@ -19,23 +18,35 @@ class LogAlertMail extends Mailable
     use SerializesModels;
 
     public readonly string $levelName;
+
     public readonly string $channel;
+
     public readonly string $message;
+
     public readonly string $appName;
+
     public readonly string $appUrl;
+
     public readonly string $appEnv;
+
     public readonly string $datetime;
 
     // Exception details
     public readonly ?string $exceptionClass;
+
     public readonly ?string $exceptionFile;
+
     public readonly ?int $exceptionLine;
+
     public readonly ?string $stackTrace;
 
     // Context extras
     public readonly ?string $requestUrl;
+
     public readonly ?string $requestMethod;
+
     public readonly ?string $requestIp;
+
     public readonly ?string $userId;
 
     public function __construct(LogRecord $record)
@@ -68,7 +79,7 @@ class LogAlertMail extends Mailable
         $this->requestUrl = $extra['url'] ?? null;
         $this->requestMethod = $extra['http_method'] ?? null;
         $this->requestIp = $extra['ip'] ?? null;
-        $this->userId = isset($extra['user_id']) ? (string)$extra['user_id'] : null;
+        $this->userId = isset($extra['user_id']) ? (string) $extra['user_id'] : null;
     }
 
     public function envelope(): Envelope

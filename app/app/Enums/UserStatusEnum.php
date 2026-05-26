@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace App\Enums;
 
-use Filament\Support\Contracts\HasLabel;
-use Filament\Support\Contracts\HasIcon;
 use Filament\Support\Contracts\HasColor;
+use Filament\Support\Contracts\HasIcon;
+use Filament\Support\Contracts\HasLabel;
 
-enum UserStatusEnum: int implements HasLabel, HasColor, HasIcon
+enum UserStatusEnum: int implements HasColor, HasIcon, HasLabel
 {
     case Active = 10;
     case Inactive = 9;
@@ -16,7 +16,7 @@ enum UserStatusEnum: int implements HasLabel, HasColor, HasIcon
 
     public static function list(): array
     {
-        return array_map(fn(self $item) => $item->value, self::cases());
+        return array_map(fn (self $item) => $item->value, self::cases());
     }
 
     public static function forForm(): array
@@ -33,7 +33,7 @@ enum UserStatusEnum: int implements HasLabel, HasColor, HasIcon
         return self::forForm()[$this->value];
     }
 
-    public function getColor(): string | array | null
+    public function getColor(): string|array|null
     {
         return match ($this) {
             self::Active => 'success',

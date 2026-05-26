@@ -41,7 +41,7 @@ return [
         'public' => [
             'driver' => 'local',
             'root' => public_path('upload'),
-            'url' => env('APP_URL') . '/upload',
+            'url' => env('APP_URL').'/upload',
             'visibility' => 'public',
             'throw' => false,
             'report' => false,

@@ -26,17 +26,16 @@ class AlertEmailHandler extends AbstractProcessingHandler
     private static array $sentAt = [];
 
     public function __construct(
-        int|string|Level     $level = Level::Error,
-        bool                 $bubble = true,
+        int|string|Level $level = Level::Error,
+        bool $bubble = true,
         private readonly int $cooldown = 900,
-    )
-    {
+    ) {
         parent::__construct($level, $bubble);
     }
 
     protected function write(LogRecord $record): void
     {
-        if (!app()->isProduction()) {
+        if (! app()->isProduction()) {
             return;
         }
 
@@ -59,7 +58,7 @@ class AlertEmailHandler extends AbstractProcessingHandler
 
     private function isDuplicate(LogRecord $record): bool
     {
-        $hash = md5($record->channel . $record->level->value . $record->message);
+        $hash = md5($record->channel.$record->level->value.$record->message);
         $now = time();
 
         if (isset(self::$sentAt[$hash]) && ($now - self::$sentAt[$hash]) < $this->cooldown) {

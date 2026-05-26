@@ -4,6 +4,7 @@ use App\Logging\AlertEmailHandler;
 use Monolog\Handler\NullHandler;
 use Monolog\Handler\StreamHandler;
 use Monolog\Handler\SyslogUdpHandler;
+use Monolog\Level;
 use Monolog\Processor\PsrLogMessageProcessor;
 
 return [
@@ -77,7 +78,7 @@ return [
 
         'stack' => [
             'driver' => 'stack',
-            'channels' => explode(',', (string)env('LOG_STACK', 'daily')),
+            'channels' => explode(',', (string) env('LOG_STACK', 'daily')),
             'ignore_exceptions' => false,
         ],
 
@@ -129,9 +130,9 @@ return [
             'level' => 'error',
             'handler' => AlertEmailHandler::class,
             'handler_with' => [
-                'level' => \Monolog\Level::Error,
+                'level' => Level::Error,
                 'bubble' => true,
-                'cooldown' => (int)env('LOG_ALERT_COOLDOWN', 900),
+                'cooldown' => (int) env('LOG_ALERT_COOLDOWN', 900),
             ],
         ],
 
@@ -151,7 +152,7 @@ return [
             'handler_with' => [
                 'host' => env('PAPERTRAIL_URL'),
                 'port' => env('PAPERTRAIL_PORT'),
-                'connectionString' => 'tls://' . env('PAPERTRAIL_URL') . ':' . env('PAPERTRAIL_PORT'),
+                'connectionString' => 'tls://'.env('PAPERTRAIL_URL').':'.env('PAPERTRAIL_PORT'),
             ],
             'processors' => [PsrLogMessageProcessor::class],
         ],

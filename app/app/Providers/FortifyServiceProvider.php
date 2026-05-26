@@ -26,20 +26,23 @@ class FortifyServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
-        $this->app->instance(RegisterResponse::class, new class implements RegisterResponse {
-            public function toResponse($request): Redirector | RedirectResponse
+        $this->app->instance(RegisterResponse::class, new class implements RegisterResponse
+        {
+            public function toResponse($request): Redirector|RedirectResponse
             {
                 return redirect('/');
             }
         });
-        $this->app->instance(LoginResponse::class, new class implements LoginResponse {
-            public function toResponse($request): Redirector | RedirectResponse
+        $this->app->instance(LoginResponse::class, new class implements LoginResponse
+        {
+            public function toResponse($request): Redirector|RedirectResponse
             {
                 return redirect('/');
             }
         });
-        $this->app->instance(LogoutResponse::class, new class implements LogoutResponse {
-            public function toResponse($request): Redirector | RedirectResponse
+        $this->app->instance(LogoutResponse::class, new class implements LogoutResponse
+        {
+            public function toResponse($request): Redirector|RedirectResponse
             {
                 return redirect('/');
             }
@@ -104,14 +107,14 @@ class FortifyServiceProvider extends ServiceProvider
     {
         RateLimiter::for('login', function (Request $request) {
             $loginField = $request->input('login', $request->input('email', ''));
-            $throttleKey = Str::transliterate(Str::lower($loginField) . '|' . $request->ip());
+            $throttleKey = Str::transliterate(Str::lower($loginField).'|'.$request->ip());
 
             return Limit::perMinute(5)->by($throttleKey);
         });
 
         RateLimiter::for('register', function (Request $request) {
             $field = $request->input('phone', $request->input('email', ''));
-            $throttleKey = Str::transliterate(Str::lower($field) . '|' . $request->ip());
+            $throttleKey = Str::transliterate(Str::lower($field).'|'.$request->ip());
 
             return Limit::perMinute(5)->by($throttleKey);
         });

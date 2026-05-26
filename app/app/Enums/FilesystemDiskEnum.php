@@ -12,7 +12,7 @@ enum FilesystemDiskEnum: string
 
     public static function list(): array
     {
-        return array_map(fn(self $item) => $item->value, self::cases());
+        return array_map(fn (self $item) => $item->value, self::cases());
     }
 
     public static function forForm(): array

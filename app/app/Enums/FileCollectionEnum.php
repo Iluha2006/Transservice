@@ -9,7 +9,6 @@ use Filament\Support\Contracts\HasColor;
 use Filament\Support\Contracts\HasIcon;
 use Filament\Support\Contracts\HasLabel;
 
-
 /**
  * Коллекции файлов.
  *
@@ -27,7 +26,7 @@ use Filament\Support\Contracts\HasLabel;
  *   2. При необходимости — DISK_XXX в .env
  *   3. Больше ничего менять не нужно
  */
-enum FileCollectionEnum: string implements HasLabel, HasColor, HasIcon
+enum FileCollectionEnum: string implements HasColor, HasIcon, HasLabel
 {
     case Files = 'files';
     case Photos = 'photos';
@@ -51,6 +50,7 @@ enum FileCollectionEnum: string implements HasLabel, HasColor, HasIcon
             "filesystems.collection_disks.{$this->value}",
             config('filesystems.default', 'public'),
         );
+
         return FilesystemDiskEnum::from($diskName);
     }
 
@@ -76,7 +76,7 @@ enum FileCollectionEnum: string implements HasLabel, HasColor, HasIcon
 
     public static function list(): array
     {
-        return array_map(fn(self $item) => $item->value, self::cases());
+        return array_map(fn (self $item) => $item->value, self::cases());
     }
 
     public static function forForm(): array
@@ -118,7 +118,7 @@ enum FileCollectionEnum: string implements HasLabel, HasColor, HasIcon
         };
     }
 
-    public function getColor(): string | array | null
+    public function getColor(): string|array|null
     {
         return match ($this) {
             self::Files => Color::Blue,

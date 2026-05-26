@@ -1,7 +1,7 @@
 <?php
 
-use App\Enums\UserRoleEnum;
 use App\Enums\UserPermissionEnum;
+use App\Enums\UserRoleEnum;
 
 return [
     'mapping' => [

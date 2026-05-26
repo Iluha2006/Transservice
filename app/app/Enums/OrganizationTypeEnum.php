@@ -4,18 +4,18 @@ declare(strict_types=1);
 
 namespace App\Enums;
 
-use Filament\Support\Contracts\HasLabel;
 use Filament\Support\Contracts\HasColor;
 use Filament\Support\Contracts\HasIcon;
+use Filament\Support\Contracts\HasLabel;
 
-enum OrganizationTypeEnum: string implements HasLabel, HasColor, HasIcon
+enum OrganizationTypeEnum: string implements HasColor, HasIcon, HasLabel
 {
     case Legal = 'legal';
     case Individual = 'individual';
 
     public static function list(): array
     {
-        return array_map(fn(self $item) => $item->value, self::cases());
+        return array_map(fn (self $item) => $item->value, self::cases());
     }
 
     public static function forForm(): array
@@ -31,7 +31,7 @@ enum OrganizationTypeEnum: string implements HasLabel, HasColor, HasIcon
         return self::forForm()[$this->value];
     }
 
-    public function getColor(): string | array | null
+    public function getColor(): string|array|null
     {
         return match ($this) {
             self::Legal => 'primary',

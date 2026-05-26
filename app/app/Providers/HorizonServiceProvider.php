@@ -2,11 +2,11 @@
 
 namespace App\Providers;
 
+use App\Enums\UserRoleEnum;
+use App\Models\User;
 use Illuminate\Support\Facades\Gate;
 use Laravel\Horizon\Horizon;
 use Laravel\Horizon\HorizonApplicationServiceProvider;
-use App\Models\User;
-use App\Enums\UserRoleEnum;
 
 class HorizonServiceProvider extends HorizonApplicationServiceProvider
 {
