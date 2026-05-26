@@ -2,28 +2,27 @@
 
 namespace App\Actions\Fortify;
 
-use App\Concerns\PasswordValidationRules;
+use App\Commands\User\ResetPasswordCommand;
+use App\Data\Public\User\Forms\ResetPasswordData;
+use App\Handlers\Commands\User\ResetPasswordHandler;
 use App\Models\User;
-use Illuminate\Support\Facades\Validator;
 use Laravel\Fortify\Contracts\ResetsUserPasswords;
+use Throwable;
 
-class ResetUserPassword implements ResetsUserPasswords
+final readonly class ResetUserPassword implements ResetsUserPasswords
 {
-    use PasswordValidationRules;
+    public function __construct(
+        private ResetPasswordHandler $handler,
+    ) {}
 
     /**
-     * Validate and reset the user's forgotten password.
-     *
      * @param  array<string, string>  $input
+     *
+     * @throws Throwable
      */
     public function reset(User $user, array $input): void
     {
-        Validator::make($input, [
-            'password' => $this->passwordRules(),
-        ])->validate();
-
-        $user->forceFill([
-            'password' => $input['password'],
-        ])->save();
+        $data = ResetPasswordData::validateAndCreate($input);
+        $this->handler->handle(new ResetPasswordCommand($data, $user));
     }
 }

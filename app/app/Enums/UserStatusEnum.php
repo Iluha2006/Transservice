@@ -8,11 +8,11 @@ use Filament\Support\Contracts\HasColor;
 use Filament\Support\Contracts\HasIcon;
 use Filament\Support\Contracts\HasLabel;
 
-enum UserStatusEnum: int implements HasColor, HasIcon, HasLabel
+enum UserStatusEnum: string implements HasColor, HasIcon, HasLabel
 {
-    case Active = 10;
-    case Inactive = 9;
-    case Blocked = 8;
+    case Active = 'active';
+    case Inactive = 'inactive';
+    case Blocked = 'blocked';
 
     public static function list(): array
     {

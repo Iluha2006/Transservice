@@ -2,7 +2,9 @@
 
 namespace App\Providers;
 
+use App\Support\Faker\RuPhoneProvider;
 use Carbon\CarbonImmutable;
+use Faker\Generator;
 use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\URL;
@@ -24,8 +26,16 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        $this->configureFaker();
         $this->configureDefaults();
         URL::forceScheme('https');
+    }
+
+    protected function configureFaker(): void
+    {
+        $this->app->resolving(Generator::class, function (Generator $faker) {
+            $faker->addProvider(new RuPhoneProvider($faker));
+        });
     }
 
     /**

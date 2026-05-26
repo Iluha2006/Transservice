@@ -10,8 +10,6 @@ enum UserRoleEnum: string
     case Developer = 'developer';
     case Admin = 'admin';
     case Moderator = 'moderator';
-    case Partner = 'partner';
-    case Steward = 'steward';
     case User = 'user';
 
     public static function list(): array
@@ -26,8 +24,6 @@ enum UserRoleEnum: string
             self::Developer->value => 'Разработчик',
             self::Admin->value => 'Администратор',
             self::Moderator->value => 'Модератор',
-            self::Partner->value => 'Партнер',
-            self::Steward->value => 'Завхоз',
             self::User->value => 'Пользователь',
         ];
     }

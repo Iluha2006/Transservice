@@ -2,32 +2,30 @@
 
 namespace App\Actions\Fortify;
 
-use App\Concerns\PasswordValidationRules;
-use App\Concerns\ProfileValidationRules;
+use App\Commands\User\RegisterUserCommand;
+use App\Data\Public\User\Forms\UserRegistrationData;
+use App\Handlers\Commands\User\RegisterUserHandler;
 use App\Models\User;
-use Illuminate\Support\Facades\Validator;
 use Laravel\Fortify\Contracts\CreatesNewUsers;
+use Throwable;
 
-class CreateNewUser implements CreatesNewUsers
+final readonly class CreateNewUser implements CreatesNewUsers
 {
-    use PasswordValidationRules, ProfileValidationRules;
+    public function __construct(
+        private RegisterUserHandler $handler
+    ) {}
 
     /**
      * Validate and create a newly registered user.
      *
      * @param  array<string, string>  $input
+     *
+     * @throws Throwable
      */
     public function create(array $input): User
     {
-        Validator::make($input, [
-            ...$this->profileRules(),
-            'password' => $this->passwordRules(),
-        ])->validate();
+        $user = UserRegistrationData::validateAndCreate($input);
 
-        return User::create([
-            'name' => $input['name'],
-            'email' => $input['email'],
-            'password' => $input['password'],
-        ]);
+        return $this->handler->handle(new RegisterUserCommand($user));
     }
 }
