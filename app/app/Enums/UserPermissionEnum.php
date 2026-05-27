@@ -37,6 +37,8 @@ enum UserPermissionEnum: string
     case FileEdit = 'file.edit';
     case FileDelete = 'file.delete';
 
+    case Exchange = 'exchange';
+
     public static function list(): array
     {
         return array_map(fn (self $item) => $item->value, self::cases());
@@ -75,6 +77,8 @@ enum UserPermissionEnum: string
             self::FileCreate->value => 'Создание файла',
             self::FileEdit->value => 'Изменение файла',
             self::FileDelete->value => 'Удаление файла',
+
+            self::Exchange->value => 'Обмен данными с 1С',
         ];
     }
 

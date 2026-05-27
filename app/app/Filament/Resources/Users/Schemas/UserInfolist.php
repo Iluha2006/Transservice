@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Filament\Resources\Users\Schemas;
 
+use Filament\Infolists\Components\RepeatableEntry;
 use Filament\Infolists\Components\TextEntry;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Schema;
@@ -71,6 +72,35 @@ class UserInfolist
                             ->label('UUID для API'),
                     ])
                     ->columns(2),
+                Section::make('API токены')
+                    ->schema([
+                        RepeatableEntry::make('tokens')
+                            ->schema([
+                                TextEntry::make('name')
+                                    ->label('Название')
+                                    ->weight('bold'),
+
+                                TextEntry::make('abilities')
+                                    ->label('Разрешения')
+                                    ->badge()
+                                    ->formatStateUsing(fn ($state) => is_array($state) ? implode(', ', $state) : $state),
+
+                                TextEntry::make('created_at')
+                                    ->label('Создан')
+                                    ->dateTime('d.m.Y H:i:s'),
+
+                                TextEntry::make('last_used_at')
+                                    ->label('Последнее использование')
+                                    ->placeholder('Не использовался')
+                                    ->dateTime('d.m.Y H:i:s'),
+                            ])
+                            ->columns(3)
+                            ->hiddenOn('create')
+                            ->placeholder('Токены не сгенерированы'),
+                    ])
+                    ->collapsible()
+                    ->hiddenOn('create')
+                    ->description('Токены показываются в хешированном виде. Plain text токен отображается один раз при генерации.'),
                 Section::make('Дополнительная информация')
                     ->schema([
                         TextEntry::make('created_at')

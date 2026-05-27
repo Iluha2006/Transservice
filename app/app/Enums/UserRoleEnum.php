@@ -11,6 +11,7 @@ enum UserRoleEnum: string
     case Admin = 'admin';
     case Moderator = 'moderator';
     case User = 'user';
+    case System = 'system';
 
     public static function list(): array
     {
@@ -25,6 +26,7 @@ enum UserRoleEnum: string
             self::Admin->value => 'Администратор',
             self::Moderator->value => 'Модератор',
             self::User->value => 'Пользователь',
+            self::System->value => 'Системный пользователь',
         ];
     }
 

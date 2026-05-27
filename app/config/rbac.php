@@ -69,6 +69,10 @@ return [
                     // Файлы
                     UserPermissionEnum::FileViewAny->value,
                 ],
+
+                UserRoleEnum::System->value => [
+                    UserPermissionEnum::Exchange->value,
+                ],
             ],
             'api' => [],
         ],

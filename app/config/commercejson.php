@@ -1,5 +1,6 @@
 <?php
 
+use App\Enums\UserPermissionEnum;
 use GeekCo\CommerceJson\Events\OrderImported;
 use GeekCo\CommerceJson\Events\ProductsImported;
 use GeekCo\CommerceJson\Models\Category;
@@ -50,7 +51,7 @@ return [
         'prefix' => env('COMMERCEJSON_API_PREFIX', 'api/commercejson'),
 
         // Middleware для защиты маршрутов API (кроме handshake)
-        'middleware' => ['api', 'auth:sanctum'], // Пример: ['api', 'auth:sanctum'] или ['api', 'commercejson.auth']
+        'middleware' => ['api', 'auth:sanctum', 'ability:'.UserPermissionEnum::Exchange->value], // Пример: ['api', 'auth:sanctum'] или ['api', 'commercejson.auth']
     ],
 
     /*

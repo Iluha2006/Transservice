@@ -78,7 +78,8 @@ class UserResource extends Resource
         return parent::getEloquentQuery()
             ->withoutGlobalScopes([
                 SoftDeletingScope::class,
-            ]);
+            ])
+            ->with(['tokens']);
     }
 
     public static function getGloballySearchableAttributes(): array
