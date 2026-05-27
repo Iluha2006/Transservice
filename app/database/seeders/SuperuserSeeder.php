@@ -13,11 +13,11 @@ class SuperuserSeeder extends Seeder
     public function run(): void
     {
         $this->command->warn('Начинаю создавать суперпользователя...');
-        $superuser = User::where('email', 'admin@localhost')->first();
+        $superuser = User::where('email', 'superuser@i2tech.ru')->first();
         if (! $superuser) {
             User::factory()
                 ->active()
-                ->withVerifiedEmail('admin@localhost')
+                ->withVerifiedEmail('superuser@i2tech.ru')
                 ->withPassword('qwerty12')
                 ->withoutTwoFactor()
                 ->withoutPhone()

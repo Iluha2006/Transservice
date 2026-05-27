@@ -9,14 +9,20 @@ class ModeratorSeeder extends Seeder
 {
     public function run(): void
     {
-        $this->command->warn('Начинаю создавать модераторов...');
-        User::factory(5)
-            ->withoutTwoFactor()
-            ->withoutPhone()
-            ->withoutRememberToken()
-            ->withoutLastLoginAt()
-            ->moderator()
-            ->create();
-        $this->command->info('✓ Модераторы успешно созданы');
+        $this->command->warn('Начинаю создавать модератора...');
+        $moderator = User::where('email', 'moderator@i2tech.ru')->first();
+        if (! $moderator) {
+            User::factory()
+                ->active()
+                ->withVerifiedEmail('moderator@i2tech.ru')
+                ->withPassword('qwerty12')
+                ->withoutTwoFactor()
+                ->withoutPhone()
+                ->withoutRememberToken()
+                ->withoutLastLoginAt()
+                ->moderator()
+                ->create();
+        }
+        $this->command->info('✓ Модератор успешно создан');
     }
 }

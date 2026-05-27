@@ -138,6 +138,13 @@ class UserFactory extends Factory
         });
     }
 
+    public function system(): UserFactory
+    {
+        return $this->afterCreating(function (User $user) {
+            $user->assignRole(UserRoleEnum::System);
+        });
+    }
+
     public function user(): UserFactory
     {
         return $this->afterCreating(function (User $user) {

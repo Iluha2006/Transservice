@@ -16,8 +16,10 @@ class DatabaseSeeder extends Seeder
         $this->call([
             RolesAndPermissionsSeeder::class,
             SuperuserSeeder::class,
+            AdminSeeder::class,
             ModeratorSeeder::class,
-            UserSeeder::class,
+            DeveloperSeeder::class,
+            SystemUserSeeder::class,
         ]);
     }
 }
