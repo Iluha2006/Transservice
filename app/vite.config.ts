@@ -19,7 +19,6 @@ export default defineConfig({
                 'resources/js/pages/welcome.tsx',
                 'resources/js/pages/auth/login.tsx',
                 'resources/js/pages/auth/register.tsx',
-                'resources/js/pages/auth/verify-email.tsx',
                 'resources/js/pages/settings/appearance.tsx',
             ],
             ssr: 'resources/js/ssr.tsx',
