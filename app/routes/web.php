@@ -16,5 +16,3 @@ Route::middleware(['auth'])->group(function () {
         return response()->file(resource_path('api/spec.yaml'));
     })->name('api.spec');
 });
-
-require __DIR__.'/settings.php';
