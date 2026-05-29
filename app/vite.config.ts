@@ -17,7 +17,6 @@ export default defineConfig({
                 'resources/css/app.css',
                 'resources/js/app.tsx',
                 'resources/js/pages/welcome.tsx',
-                'resources/js/pages/auth/login.tsx',
                 'resources/js/pages/settings/appearance.tsx',
             ],
             ssr: 'resources/js/ssr.tsx',

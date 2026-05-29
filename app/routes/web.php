@@ -1,13 +1,12 @@
 <?php
 
 use Illuminate\Support\Facades\Route;
-use Laravel\Fortify\Features;
 
-Route::inertia('/', 'welcome', [
-    'canRegister' => Features::enabled(Features::registration()),
-])->name('home');
+Route::inertia('/', 'welcome')->name('home');
 
-// Документация API
+Route::redirect('/login', '/admin/login')->name('login');
+Route::redirect('/register', '/admin/login');
+
 Route::middleware(['auth'])->group(function () {
     Route::get('/api/documentation', function () {
         return view('api.documentation');

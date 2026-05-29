@@ -2,41 +2,30 @@
 
 namespace App\Providers;
 
-use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Redirector;
-use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
-use Illuminate\Support\Str;
-use Inertia\Inertia;
 use Laravel\Fortify\Contracts\LoginResponse;
 use Laravel\Fortify\Contracts\LogoutResponse;
-use Laravel\Fortify\Contracts\RegisterResponse;
-use Laravel\Fortify\Features;
 use Laravel\Fortify\Fortify;
 
 class FortifyServiceProvider extends ServiceProvider
 {
-    /**
-     * Register any application services.
-     */
     public function register(): void
     {
-        $this->app->instance(RegisterResponse::class, new class implements RegisterResponse
-        {
-            public function toResponse($request): Redirector|RedirectResponse
-            {
-                return redirect('/');
-            }
-        });
         $this->app->instance(LoginResponse::class, new class implements LoginResponse
         {
             public function toResponse($request): Redirector|RedirectResponse
             {
-                return redirect('/');
+                return redirect()->intended(
+                    $request->user()?->isAdmin()
+                        ? route('filament.admin.pages.dashboard')
+                        : '/'
+                );
             }
         });
+
         $this->app->instance(LogoutResponse::class, new class implements LogoutResponse
         {
             public function toResponse($request): Redirector|RedirectResponse
@@ -46,43 +35,8 @@ class FortifyServiceProvider extends ServiceProvider
         });
     }
 
-    /**
-     * Bootstrap any application services.
-     */
     public function boot(): void
     {
-        $this->configureViews();
-        $this->configureRateLimiting();
-    }
-
-    /**
-     * Configure Fortify views.
-     */
-    private function configureViews(): void
-    {
-        Fortify::loginView(fn (Request $request) => Inertia::render('auth/login', [
-            'canRegister' => Features::enabled(Features::registration()),
-            'status' => $request->session()->get('status'),
-        ]));
-    }
-
-    /**
-     * Configure rate limiting.
-     */
-    private function configureRateLimiting(): void
-    {
-        RateLimiter::for('login', function (Request $request) {
-            $loginField = $request->input('login', $request->input('email', ''));
-            $throttleKey = Str::transliterate(Str::lower($loginField).'|'.$request->ip());
-
-            return Limit::perMinute(5)->by($throttleKey);
-        });
-
-        RateLimiter::for('register', function (Request $request) {
-            $field = $request->input('phone', $request->input('email', ''));
-            $throttleKey = Str::transliterate(Str::lower($field).'|'.$request->ip());
-
-            return Limit::perMinute(5)->by($throttleKey);
-        });
+        //
     }
 }
