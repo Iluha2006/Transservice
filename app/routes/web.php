@@ -7,10 +7,6 @@ Route::inertia('/', 'welcome', [
     'canRegister' => Features::enabled(Features::registration()),
 ])->name('home');
 
-Route::middleware(['auth', 'verified'])->group(function () {
-    Route::inertia('dashboard', 'dashboard')->name('dashboard');
-});
-
 // Документация API
 Route::middleware(['auth'])->group(function () {
     Route::get('/api/documentation', function () {

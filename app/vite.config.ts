@@ -17,7 +17,6 @@ export default defineConfig({
                 'resources/css/app.css',
                 'resources/js/app.tsx',
                 'resources/js/pages/welcome.tsx',
-                'resources/js/pages/dashboard.tsx',
                 'resources/js/pages/auth/confirm-password.tsx',
                 'resources/js/pages/auth/forgot-password.tsx',
                 'resources/js/pages/auth/login.tsx',
