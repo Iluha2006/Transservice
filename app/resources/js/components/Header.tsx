@@ -1,5 +1,8 @@
-import {User, Search, Menu, X} from "lucide-react";
+import {router} from '@inertiajs/react';
+import {User, Menu, X} from "lucide-react";
 import {useState} from "react";
+import type {SyntheticEvent} from "react";
+import {SearchBar} from '@/components/SearchBar';
 
 const navLinks = [
     {label: "Компании", href: "#"},
@@ -10,8 +13,27 @@ const navLinks = [
     {label: "Новости", href: "#"},
 ];
 
-export function Header() {
+interface HeaderProps {
+    query?: string;
+}
+
+export function Header({query = ''}: HeaderProps) {
     const [mobileOpen, setMobileOpen] = useState(false);
+    const [searchQuery, setSearchQuery] = useState(query);
+
+    function handleSearchSubmit(e: SyntheticEvent<HTMLFormElement>) {
+        e.preventDefault();
+        const trimmed = searchQuery.trim();
+
+        if (trimmed.length === 0) {
+            return;
+        }
+
+        router.visit('/search', {
+            method: 'get',
+            data: {q: trimmed},
+        });
+    }
 
     return (
         <header className="w-full">
@@ -68,7 +90,8 @@ export function Header() {
                                 </svg>
                             </div>
                             <div className="flex flex-col leading-tight">
-                                <span className="text-lg sm:text-xl lg:text-[22px] font-black tracking-wide text-ts-text-primary leading-none">
+                                <span
+                                    className="text-lg sm:text-xl lg:text-[22px] font-black tracking-wide text-ts-text-primary leading-none">
                                     ТРАНССЕРВИС
                                 </span>
                             </div>
@@ -192,18 +215,11 @@ export function Header() {
             {/* ── Row 3: search bar ── */}
             <div className="bg-ts-bg-search py-3 md:py-4">
                 <div className="container mx-auto px-2 sm:px-3 lg:px-4">
-                    <div className="relative flex">
-                        <input
-                            type="text"
-                            placeholder="Введите артикул или название детали..."
-                            className="flex-1 px-4 py-2.5 sm:px-5 sm:py-3 text-sm text-ts-text-primary placeholder:text-ts-text-secondary focus:outline-none focus:ring-2 focus:ring-ts-brand-blue bg-white border border-ts-border-input rounded-l-md"
-                        />
-                        <button
-                            className="px-3 sm:px-4 text-white bg-ts-brand-blue flex items-center justify-center hover:opacity-90 transition-opacity shrink-0 rounded-r-md"
-                        >
-                            <Search className="w-5 h-5"/>
-                        </button>
-                    </div>
+                    <SearchBar
+                        value={searchQuery}
+                        onChange={setSearchQuery}
+                        onSubmit={handleSearchSubmit}
+                    />
                 </div>
             </div>
 

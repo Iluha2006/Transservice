@@ -1,21 +1,29 @@
 import {Search} from 'lucide-react';
+import type {SyntheticEvent} from 'react';
 
-export function SearchBar() {
+interface SearchBarProps {
+    value: string;
+    onChange: (value: string) => void;
+    onSubmit: (e: SyntheticEvent<HTMLFormElement>) => void;
+    placeholder?: string;
+}
+
+export function SearchBar({value, onChange, onSubmit, placeholder}: SearchBarProps) {
     return (
-        <div className="bg-white border-b border-border">
-            <div className="container mx-auto px-4 py-4">
-                <div className="relative max-w-3xl">
-                    <input
-                        type="text"
-                        placeholder="Поиск по складам"
-                        className="w-full px-4 py-3 pr-12 border border-ts-border-input rounded-md focus:outline-none focus:ring-2 focus:ring-ts-brand-blue focus:border-transparent"
-                    />
-                    <button
-                        className="absolute right-2 top-1/2 -translate-y-1/2 p-2 bg-ts-brand-blue text-white rounded hover:bg-ts-brand-blue-hover">
-                        <Search className="w-5 h-5"/>
-                    </button>
-                </div>
-            </div>
-        </div>
+        <form onSubmit={onSubmit} className="relative flex">
+            <input
+                type="text"
+                value={value}
+                onChange={(e) => onChange(e.target.value)}
+                placeholder={placeholder ?? 'Введите артикул или название детали...'}
+                className="flex-1 px-4 py-2.5 sm:px-5 sm:py-3 text-sm text-ts-text-primary placeholder:text-ts-text-secondary focus:outline-none focus:ring-2 focus:ring-ts-brand-blue bg-white border border-ts-border-input rounded-l-md"
+            />
+            <button
+                type="submit"
+                className="px-3 sm:px-4 text-white bg-ts-brand-blue flex items-center justify-center hover:opacity-90 transition-opacity shrink-0 rounded-r-md"
+            >
+                <Search className="w-5 h-5"/>
+            </button>
+        </form>
     );
 }

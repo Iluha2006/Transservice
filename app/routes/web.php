@@ -1,8 +1,13 @@
 <?php
 
+use App\Http\Controllers\SearchController;
 use Illuminate\Support\Facades\Route;
 
 Route::inertia('/', 'home')->name('home');
+
+Route::get('/search', SearchController::class)
+    ->middleware('throttle:search')
+    ->name('search');
 
 Route::redirect('/login', '/admin/login')->name('login');
 Route::redirect('/register', '/admin/login');
