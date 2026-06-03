@@ -27,23 +27,22 @@ export function WhyChooseUs() {
     return (
         <section className="bg-white py-12" style={{marginBottom: 40}}>
             <div className="container mx-auto px-4">
-                <h2 className="text-2xl font-bold text-[#2C3E50] mb-8">Почему выбирают Транссервис</h2>
+                <h2 className="text-2xl font-bold text-ts-text-primary mb-8">Почему выбирают Транссервис</h2>
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
                     {features.map(({Icon, title, description}) => (
                         <div
                             key={title}
-                            className="flex flex-col items-start gap-4 p-6 border border-gray-100 hover:border-[#1A5BA5]/30 hover:shadow-sm transition-all"
-                            style={{borderRadius: 8}}
+                            className="flex flex-col items-start gap-4 p-6 border border-gray-100 hover:border-ts-brand-blue/30 hover:shadow-sm transition-all rounded-md"
                         >
                             <div
-                                className="w-12 h-12 flex items-center justify-center shrink-0"
-                                style={{backgroundColor: '#EBF2FA', borderRadius: 8}}
+                                className="w-12 h-12 flex items-center justify-center shrink-0 rounded-md"
+                                style={{backgroundColor: '#EBF2FA'}}
                             >
-                                <Icon className="w-6 h-6" style={{color: '#1A5BA5'}}/>
+                                <Icon className="w-6 h-6 text-ts-brand-blue"/>
                             </div>
                             <div>
-                                <h3 className="font-bold text-[#2C3E50] mb-1">{title}</h3>
-                                <p className="text-sm text-gray-500 leading-relaxed">{description}</p>
+                                <h3 className="font-bold text-ts-text-primary mb-1">{title}</h3>
+                                <p className="text-sm text-ts-text-secondary leading-relaxed">{description}</p>
                             </div>
                         </div>
                     ))}

@@ -68,7 +68,7 @@ export function Header() {
                                 </svg>
                             </div>
                             <div className="flex flex-col leading-tight">
-                                <span className="text-[22px] font-black tracking-wide text-[#2c3e50] leading-none">
+                                <span className="text-[22px] font-black tracking-wide text-ts-text-primary leading-none">
                                     ТРАНССЕРВИС
                                 </span>
                             </div>
@@ -78,13 +78,13 @@ export function Header() {
                         <div className="hidden sm:flex flex-col items-start">
                             <a
                                 href="tel:+78007776688"
-                                className="text-[22px] font-bold text-[#1a1a1a] hover:text-[#0066cc] transition-colors leading-tight tracking-wide"
+                                className="text-[22px] font-bold text-ts-text-primary hover:text-ts-brand-blue transition-colors leading-tight tracking-wide"
                             >
                                 +7 800 777-66-88
                             </a>
                             <a
                                 href="mailto:info@transserv.ru"
-                                className="text-sm text-gray-500 hover:text-[#0066cc] transition-colors"
+                                className="text-sm text-ts-text-secondary hover:text-ts-brand-blue transition-colors"
                             >
                                 info@transserv.ru
                             </a>
@@ -146,7 +146,7 @@ export function Header() {
                         <div className="flex items-center gap-3">
                             <a
                                 href="#"
-                                className="hidden sm:flex items-center gap-2 px-4 py-2 border border-[#0066cc] text-[#0066cc] rounded-full text-sm font-medium hover:bg-[#0066cc] hover:text-white transition-colors whitespace-nowrap"
+                                className="hidden sm:flex items-center gap-2 px-4 py-2 border border-ts-brand-red-hover text-ts-brand-red-hover rounded-md text-sm font-medium hover:bg-ts-brand-red-hover hover:text-white transition-colors whitespace-nowrap"
                             >
                                 <User className="w-4 h-4"/>
                                 <span>Личный кабинет</span>
@@ -154,7 +154,7 @@ export function Header() {
 
                             {/* Mobile burger */}
                             <button
-                                className="sm:hidden p-2 text-[#2c3e50] hover:text-[#0066cc]"
+                                className="sm:hidden p-2 text-ts-text-primary hover:text-ts-brand-blue"
                                 onClick={() => setMobileOpen(!mobileOpen)}
                                 aria-label="Меню"
                             >
@@ -169,11 +169,8 @@ export function Header() {
                 </div>
             </div>
 
-            {/* ── Row 2: navigation bar #1A4F7E ── */}
-            <nav
-                className="hidden sm:block"
-                style={{backgroundColor: "#1A4F7E"}}
-            >
+            {/* ── Row 2: navigation bar ── */}
+            <nav className="hidden sm:block bg-ts-brand-blue">
                 <div className="container mx-auto px-4">
                     <ul className="flex items-center">
                         {navLinks.map((link) => (
@@ -185,32 +182,24 @@ export function Header() {
                                     {link.label}
                                 </a>
                                 <span
-                                    className="absolute bottom-0 left-0 right-0 h-[3px] bg-[#E31E24] scale-x-0 group-hover:scale-x-100 transition-transform origin-left"/>
+                                    className="absolute bottom-0 left-0 right-0 h-[3px] bg-ts-brand-red scale-x-0 group-hover:scale-x-100 transition-transform origin-left"/>
                             </li>
                         ))}
                     </ul>
                 </div>
             </nav>
 
-            {/* ── Row 3: search bar — #1E5E96 ── */}
-            <div
-                style={{backgroundColor: "#1E5E96"}}
-                className="py-[15px]"
-            >
+            {/* ── Row 3: search bar ── */}
+            <div className="bg-ts-bg-search py-[15px]">
                 <div className="container mx-auto px-4">
                     <div className="relative flex">
                         <input
                             type="text"
                             placeholder="Введите артикул или название детали..."
-                            className="flex-1 px-5 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-[#1A5BA5] bg-white border border-gray-200"
-                            style={{borderRadius: "8px 0 0 8px"}}
+                            className="flex-1 px-5 py-3 text-sm text-ts-text-primary placeholder:text-ts-text-secondary focus:outline-none focus:ring-2 focus:ring-ts-brand-blue bg-white border border-ts-border-input rounded-l-md"
                         />
                         <button
-                            className="px-4 text-white flex items-center justify-center hover:opacity-90 transition-opacity shrink-0"
-                            style={{
-                                backgroundColor: "#1A4F7E",
-                                borderRadius: "0 8px 8px 0",
-                            }}
+                            className="px-4 text-white bg-ts-brand-blue flex items-center justify-center hover:opacity-90 transition-opacity shrink-0 rounded-r-md"
                         >
                             <Search className="w-5 h-5"/>
                         </button>

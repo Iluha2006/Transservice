@@ -23,16 +23,15 @@ const brands = [
 
 export function BrandLogos() {
     return (
-        <section className="py-12" style={{backgroundColor: '#F5F7F9', marginBottom: 40}}>
+        <section className="py-12 bg-ts-bg-gray mb-10">
             <div className="container mx-auto px-4">
-                <h2 className="text-2xl font-bold text-[#2C3E50] mb-8">Мировые производители</h2>
+                <h2 className="text-2xl font-bold text-ts-text-primary mb-8">Мировые производители</h2>
                 <div className="grid grid-cols-2 md:grid-cols-4 gap-6">
                     {brands.map((brand) => (
                         <a
                             key={brand.name}
                             href="#"
-                            className="bg-white flex flex-col items-center text-center p-6 shadow-sm hover:shadow-md transition-shadow"
-                            style={{borderRadius: 8}}
+                            className="bg-white flex flex-col items-center text-center p-6 shadow-sm hover:shadow-md transition-shadow rounded-md"
                         >
                             <div className="h-16 flex items-center justify-center mb-3">
                                 <span
@@ -42,7 +41,7 @@ export function BrandLogos() {
                                     {brand.name}
                                 </span>
                             </div>
-                            <p className="text-xs text-gray-500 leading-relaxed">{brand.description}</p>
+                            <p className="text-xs text-ts-text-secondary leading-relaxed">{brand.description}</p>
                         </a>
                     ))}
                 </div>

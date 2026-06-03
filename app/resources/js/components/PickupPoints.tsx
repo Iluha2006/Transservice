@@ -30,9 +30,9 @@ const branches = [
 
 export function PickupPoints() {
     return (
-        <section className="py-12" style={{backgroundColor: '#F5F7F9', marginBottom: 40}}>
+        <section className="py-12 bg-ts-bg-gray mb-10">
             <div className="container mx-auto px-4">
-                <h2 className="text-2xl font-bold text-[#2C3E50] mb-8">Пункты выдачи</h2>
+                <h2 className="text-2xl font-bold text-ts-text-primary mb-8">Пункты выдачи</h2>
                 <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
 
                     {/* Left — branch list */}
@@ -40,21 +40,20 @@ export function PickupPoints() {
                         {branches.map((branch) => (
                             <div
                                 key={branch.city}
-                                className="bg-white p-5 shadow-sm"
-                                style={{borderRadius: 8}}
+                                className="bg-white p-5 shadow-sm rounded-md"
                             >
-                                <h3 className="font-bold text-[#1A5BA5] mb-3 flex items-center gap-2">
-                                    <MapPin className="w-4 h-4" style={{color: '#E31E24'}}/>
+                                <h3 className="font-bold text-ts-brand-blue mb-3 flex items-center gap-2">
+                                    <MapPin className="w-4 h-4 text-ts-brand-red"/>
                                     {branch.city}
                                 </h3>
                                 <ul className="space-y-3">
                                     {branch.addresses.map((addr) => (
                                         <li key={addr.street} className="text-sm text-gray-600 space-y-1 pl-6">
-                                            <p className="font-medium text-[#2C3E50]">{addr.street}</p>
+                                            <p className="font-medium text-ts-text-primary">{addr.street}</p>
                                             <p className="flex items-center gap-1.5">
                                                 <Phone className="w-3 h-3 text-gray-400"/>
                                                 <a href={`tel:${addr.phone.replace(/\s|\(|\)|-/g, '')}`}
-                                                   className="hover:text-[#1A5BA5] transition-colors">
+                                                   className="hover:text-ts-brand-blue transition-colors">
                                                     {addr.phone}
                                                 </a>
                                             </p>
@@ -71,8 +70,7 @@ export function PickupPoints() {
 
                     {/* Right — map placeholder with red markers */}
                     <div
-                        className="bg-white overflow-hidden shadow-sm min-h-[420px] relative"
-                        style={{borderRadius: 8}}
+                        className="bg-white overflow-hidden shadow-sm min-h-[420px] relative rounded-md"
                     >
                         {/* Static map background */}
                         <div className="absolute inset-0" style={{backgroundColor: '#d4e3f0'}}>
@@ -117,14 +115,12 @@ export function PickupPoints() {
                                 style={{left: marker.x, top: marker.y, transform: 'translate(-50%, -100%)'}}
                             >
                                 <div
-                                    className="w-7 h-7 rounded-full flex items-center justify-center shadow-md border-2 border-white"
-                                    style={{backgroundColor: '#E31E24'}}
+                                    className="w-7 h-7 rounded-full flex items-center justify-center shadow-md border-2 border-white bg-ts-brand-red"
                                 >
                                     <MapPin className="w-3.5 h-3.5 text-white"/>
                                 </div>
                                 <span
-                                    className="mt-1 text-[10px] font-bold text-white px-1.5 py-0.5 shadow"
-                                    style={{backgroundColor: '#E31E24', borderRadius: 4}}
+                                    className="mt-1 text-[10px] font-bold text-white px-1.5 py-0.5 shadow bg-ts-brand-red rounded-sm"
                                 >
                                     {marker.label}
                                 </span>

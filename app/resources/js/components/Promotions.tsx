@@ -29,14 +29,13 @@ export function Promotions() {
     return (
         <section className="bg-white py-12" style={{marginBottom: 40}}>
             <div className="container mx-auto px-4">
-                <h2 className="text-2xl font-bold text-[#2C3E50] mb-8">Действующие акции</h2>
+                <h2 className="text-2xl font-bold text-ts-text-primary mb-8">Действующие акции</h2>
                 {/* align-items: stretch ensures equal card height */}
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-6 items-stretch">
                     {promotions.map((promo) => (
                         <div
                             key={promo.title}
-                            className="bg-white shadow-md overflow-hidden hover:shadow-lg transition-shadow flex flex-col"
-                            style={{borderRadius: 8}}
+                            className="bg-white shadow-md overflow-hidden hover:shadow-lg transition-shadow flex flex-col rounded-md"
                         >
                             {/* Image */}
                             <div className="relative h-48 shrink-0 overflow-hidden">
@@ -47,8 +46,7 @@ export function Promotions() {
                                 />
                                 <div className="absolute inset-0 bg-gradient-to-t from-black/70 to-transparent"/>
                                 <span
-                                    className="absolute top-3 left-3 text-white text-xs font-bold px-2 py-0.5"
-                                    style={{backgroundColor: '#E31E24', borderRadius: 4}}
+                                    className="absolute top-3 left-3 text-white text-xs font-bold px-2 py-0.5 bg-ts-brand-red rounded-sm"
                                 >
                                     {promo.label}
                                 </span>
@@ -61,12 +59,11 @@ export function Promotions() {
 
                             {/* Body — flex-1 pushes button to bottom */}
                             <div className="p-5 flex flex-col flex-1">
-                                <h3 className="font-bold text-[#2C3E50] text-sm mb-2 leading-snug">{promo.title}</h3>
+                                <h3 className="font-bold text-ts-text-primary text-sm mb-2 leading-snug">{promo.title}</h3>
                                 {/* flex-1 makes this grow and push button down */}
-                                <p className="text-xs text-gray-500 mb-4 leading-relaxed flex-1">{promo.teaser}</p>
+                                <p className="text-xs text-ts-text-secondary mb-4 leading-relaxed flex-1">{promo.teaser}</p>
                                 <button
-                                    className="w-full py-2 text-sm font-semibold text-white transition-opacity hover:opacity-90 mt-auto"
-                                    style={{backgroundColor: '#E31E24', borderRadius: 8}}
+                                    className="w-full py-2 text-sm font-semibold text-white bg-ts-brand-red transition-opacity hover:opacity-90 mt-auto rounded-md"
                                 >
                                     {promo.buttonText}
                                 </button>

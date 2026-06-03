@@ -1,9 +1,9 @@
 import { createInertiaApp } from '@inertiajs/react';
-import { ClientProviders } from '@/components/client-providers';
 import {resolvePageComponent} from "laravel-vite-plugin/inertia-helpers";
-import {ComponentType} from "react";
+import type {ComponentType} from "react";
+import { ClientProviders } from '@/components/client-providers';
 
-const appName = import.meta.env.VITE_APP_NAME || 'Laravel';
+const appName = import.meta.env.VITE_APP_NAME || 'App';
 
 createInertiaApp({
     title: (title) => (title ? `${title} - ${appName}` : appName),

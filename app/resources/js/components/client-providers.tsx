@@ -1,8 +1,9 @@
 'use client';
 
+import { useEffect, useState  } from 'react';
+import type {ReactNode} from 'react';
 import { Toaster } from '@/components/ui/sonner';
 import { TooltipProvider } from '@/components/ui/tooltip';
-import { useEffect, useState, type ReactNode } from 'react';
 
 export function ClientProviders({ children }: { children: ReactNode }) {
     const [mounted, setMounted] = useState(false);

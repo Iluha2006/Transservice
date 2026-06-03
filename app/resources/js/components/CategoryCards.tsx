@@ -21,14 +21,13 @@ const categories = [
 
 export function CategoryCards() {
     return (
-        <section className="bg-white py-8" style={{marginBottom: 40}}>
+        <section className="bg-white py-8 mb-10">
             <div className="container mx-auto px-4">
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
                     {categories.map((cat) => (
                         <div
                             key={cat.title}
-                            className="relative overflow-hidden shadow-md group"
-                            style={{borderRadius: 8}}
+                            className="relative overflow-hidden shadow-md group rounded-md"
                         >
                             <img
                                 src={cat.image}
@@ -41,8 +40,7 @@ export function CategoryCards() {
                                 <h3 className="text-white text-xl font-bold mb-1">{cat.title}</h3>
                                 <p className="text-white/80 text-xs mb-4">{cat.subtitle}</p>
                                 <button
-                                    className="px-5 py-2 text-sm font-semibold text-white transition-opacity hover:opacity-90"
-                                    style={{backgroundColor: '#E31E24', borderRadius: 8}}
+                                    className="px-5 py-2 text-sm font-semibold text-white bg-ts-brand-red transition-opacity hover:opacity-90 rounded-md"
                                 >
                                     {cat.buttonText}
                                 </button>

@@ -81,10 +81,7 @@ export function Footer() {
         window.scrollTo({top: 0, behavior: "smooth"});
 
     return (
-        <footer
-            style={{backgroundColor: "#22252A"}}
-            className="text-white relative"
-        >
+        <footer className="bg-ts-bg-footer text-white relative">
             {/* ── Bottom panel: logo/copyright | contacts | socials ── */}
             <div className="border-t border-white/10">
                 <div className="container mx-auto px-4 py-6">
@@ -105,10 +102,10 @@ export function Footer() {
                                     ТРАНССЕРВИС
                                 </span>
                             </a>
-                            <p className="text-xs" style={{color: "#A0AAB5"}}>
+                            <p className="text-xs text-ts-text-footer">
                                 © 2025. Все права защищены.
                             </p>
-                            <p className="text-xs" style={{color: "#A0AAB5"}}>
+                            <p className="text-xs text-ts-text-footer">
                                 ООО «Транссервис» · ИНН 7700000000
                             </p>
                         </div>
@@ -116,16 +113,16 @@ export function Footer() {
                         {/* Center — phone + email */}
                         <div className="flex flex-col items-center gap-2">
                             <div className="flex items-center gap-2">
-                                <Phone className="w-4 h-4" style={{color: "#1A5BA5"}}/>
+                                <Phone className="w-4 h-4 text-ts-brand-blue"/>
                                 <a href="tel:+78007776688"
                                    className="text-white font-semibold text-sm hover:opacity-80 transition-opacity">
                                     +7 800 777-66-88
                                 </a>
                             </div>
                             <div className="flex items-center gap-2">
-                                <Mail className="w-4 h-4" style={{color: "#1A5BA5"}}/>
+                                <Mail className="w-4 h-4 text-ts-brand-blue"/>
                                 <a href="mailto:info@transserv.ru"
-                                   className="text-sm hover:opacity-80 transition-opacity" style={{color: "#A0AAB5"}}>
+                                   className="text-sm text-ts-text-footer hover:opacity-80 transition-opacity">
                                     info@transserv.ru
                                 </a>
                             </div>
@@ -151,13 +148,7 @@ export function Footer() {
                     {columns.map((col) => (
                         <div key={col.title}>
                             {/* Blue badge header */}
-                            <div
-                                className="inline-block px-3 py-1.5 mb-5 text-xs font-bold uppercase tracking-wider text-white"
-                                style={{
-                                    backgroundColor: "#1A5BA5",
-                                    borderRadius: 4,
-                                }}
-                            >
+                            <div className="inline-block px-3 py-1.5 mb-5 text-xs font-bold uppercase tracking-wider text-white bg-ts-brand-blue rounded-sm">
                                 {col.title}
                             </div>
                             <ul className="space-y-2.5">
@@ -165,16 +156,7 @@ export function Footer() {
                                     <li key={link}>
                                         <a
                                             href="#"
-                                            className="text-sm transition-colors"
-                                            style={{color: "#A0AAB5"}}
-                                            onMouseEnter={(e) =>
-                                                (e.currentTarget.style.color =
-                                                    "#FFFFFF")
-                                            }
-                                            onMouseLeave={(e) =>
-                                                (e.currentTarget.style.color =
-                                                    "#A0AAB5")
-                                            }
+                                            className="text-sm text-ts-text-footer hover:text-white transition-colors"
                                         >
                                             {link}
                                         </a>
@@ -190,8 +172,7 @@ export function Footer() {
             <button
                 onClick={scrollToTop}
                 aria-label="Наверх"
-                className="fixed bottom-6 right-6 w-10 h-10 text-white shadow-lg hover:opacity-90 transition-opacity flex items-center justify-center z-50"
-                style={{backgroundColor: "#1A5BA5", borderRadius: 8}}
+                className="fixed bottom-6 right-6 w-10 h-10 text-white bg-ts-brand-blue shadow-lg hover:opacity-90 transition-opacity flex items-center justify-center z-50 rounded-md"
             >
                 <svg
                     className="w-5 h-5"
