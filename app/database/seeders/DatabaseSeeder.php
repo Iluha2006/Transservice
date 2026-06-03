@@ -21,7 +21,7 @@ class DatabaseSeeder extends Seeder
             ModeratorSeeder::class,
             DeveloperSeeder::class,
             SystemUserSeeder::class,
-            LoadTestDatabaseSeeder::class
+            LoadTestDatabaseSeeder::class,
         ]);
     }
 }
