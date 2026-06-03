@@ -12,10 +12,10 @@ export default function Home() {
     return (
         <>
             <Head title="Главная" />
-            <div className="min-h-screen bg-ts-bg-gray">
+            <div className="min-h-screen bg-ts-bg-gray overflow-x-hidden max-w-full">
                 <Header />
 
-                <main>
+                <main className="container mx-auto px-2 sm:px-3 lg:px-4 max-w-full">
                     <CategoryCards />
                     <BrandLogos />
                     <WhyChooseUs />

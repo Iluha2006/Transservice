@@ -220,17 +220,8 @@
 }
 
 @layer base {
-  * {
-    @apply border-border outline-ring/50;
-  }
-
-  body {
-    @apply bg-background text-foreground;
-    font-family: var(--font-family);
-  }
-
-  html {
-    font-size: 16px;
+  *, *::before, *::after {
+    box-sizing: border-box;
   }
 
   h1 {

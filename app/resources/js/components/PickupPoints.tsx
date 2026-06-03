@@ -30,17 +30,17 @@ const branches = [
 
 export function PickupPoints() {
     return (
-        <section className="py-12 bg-ts-bg-gray mb-10">
-            <div className="container mx-auto px-4">
-                <h2 className="text-2xl font-bold text-ts-text-primary mb-8">Пункты выдачи</h2>
-                <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+        <section className="py-6 md:py-10 lg:py-12 bg-ts-bg-gray mb-10">
+            <div className="container mx-auto px-2 sm:px-3 lg:px-4">
+                <h2 className="text-xl md:text-2xl font-bold text-ts-text-primary mb-4 md:mb-8">Пункты выдачи</h2>
+                <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 md:gap-8">
 
                     {/* Left — branch list */}
-                    <div className="space-y-4">
+                    <div className="space-y-4 min-w-0">
                         {branches.map((branch) => (
                             <div
                                 key={branch.city}
-                                className="bg-white p-5 shadow-sm rounded-md"
+                                className="bg-white p-4 md:p-5 shadow-sm rounded-md"
                             >
                                 <h3 className="font-bold text-ts-brand-blue mb-3 flex items-center gap-2">
                                     <MapPin className="w-4 h-4 text-ts-brand-red"/>
@@ -48,7 +48,7 @@ export function PickupPoints() {
                                 </h3>
                                 <ul className="space-y-3">
                                     {branch.addresses.map((addr) => (
-                                        <li key={addr.street} className="text-sm text-gray-600 space-y-1 pl-6">
+                                        <li key={addr.street} className="text-sm text-ts-text-secondary space-y-1 pl-0 sm:pl-6">
                                             <p className="font-medium text-ts-text-primary">{addr.street}</p>
                                             <p className="flex items-center gap-1.5">
                                                 <Phone className="w-3 h-3 text-gray-400"/>
@@ -70,7 +70,7 @@ export function PickupPoints() {
 
                     {/* Right — map placeholder with red markers */}
                     <div
-                        className="bg-white overflow-hidden shadow-sm min-h-[420px] relative rounded-md"
+                        className="bg-white overflow-hidden shadow-sm min-h-[280px] md:min-h-[420px] relative rounded-md min-w-0"
                     >
                         {/* Static map background */}
                         <div className="absolute inset-0" style={{backgroundColor: '#d4e3f0'}}>
@@ -128,7 +128,7 @@ export function PickupPoints() {
                         ))}
 
                         <div
-                            className="absolute bottom-4 right-4 bg-white/90 text-xs text-gray-500 px-3 py-1.5 rounded shadow">
+                            className="absolute bottom-4 right-4 bg-white/90 text-xs text-ts-text-secondary px-3 py-1.5 rounded shadow">
                             © Транссервис — схематичная карта
                         </div>
                     </div>

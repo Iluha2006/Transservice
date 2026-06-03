@@ -17,18 +17,18 @@ export function Header() {
         <header className="w-full">
             {/* ── Row 1: white bar — logo | phone+email | socials | cabinet ── */}
             <div className="bg-white border-b border-gray-200">
-                <div className="container mx-auto px-4">
-                    <div className="flex items-center justify-between gap-4 py-3">
+                <div className="container mx-auto px-2 sm:px-3 lg:px-4">
+                    <div className="flex items-center justify-between gap-2 sm:gap-4 py-1.5 md:py-3">
                         {/* Logo */}
                         <a
                             href="#"
                             className="flex items-center gap-2.5 shrink-0"
                         >
-                            <div className="relative w-10 h-10 shrink-0">
+                            <div className="relative w-9 h-9 lg:w-10 lg:h-10 shrink-0">
                                 {/* Outer ring — red/orange */}
                                 <svg
                                     viewBox="0 0 40 40"
-                                    className="w-10 h-10"
+                                    className="w-9 h-9 lg:w-10 lg:h-10"
                                     fill="none"
                                 >
                                     <circle
@@ -68,7 +68,7 @@ export function Header() {
                                 </svg>
                             </div>
                             <div className="flex flex-col leading-tight">
-                                <span className="text-[22px] font-black tracking-wide text-ts-text-primary leading-none">
+                                <span className="text-lg sm:text-xl lg:text-[22px] font-black tracking-wide text-ts-text-primary leading-none">
                                     ТРАНССЕРВИС
                                 </span>
                             </div>
@@ -78,7 +78,7 @@ export function Header() {
                         <div className="hidden sm:flex flex-col items-start">
                             <a
                                 href="tel:+78007776688"
-                                className="text-[22px] font-bold text-ts-text-primary hover:text-ts-brand-blue transition-colors leading-tight tracking-wide"
+                                className="text-base lg:text-[22px] font-bold text-ts-text-primary hover:text-ts-brand-blue transition-colors leading-tight tracking-wide"
                             >
                                 +7 800 777-66-88
                             </a>
@@ -91,16 +91,16 @@ export function Header() {
                         </div>
 
                         {/* Social icons */}
-                        <div className="hidden md:flex items-center gap-2">
+                        <div className="hidden md:flex items-center gap-1.5">
                             {/* VK */}
                             <a
                                 href="#"
                                 aria-label="ВКонтакте"
-                                className="w-9 h-9 rounded-full flex items-center justify-center transition-opacity hover:opacity-80"
+                                className="w-8 h-8 lg:w-9 lg:h-9 rounded-full flex items-center justify-center transition-opacity hover:opacity-80"
                                 style={{backgroundColor: "#4680C2"}}
                             >
                                 <svg
-                                    className="w-4 h-4"
+                                    className="w-[18px] h-[18px] lg:w-5 lg:h-5"
                                     viewBox="0 0 24 24"
                                     fill="white"
                                 >
@@ -112,11 +112,11 @@ export function Header() {
                             <a
                                 href="#"
                                 aria-label="Telegram"
-                                className="w-9 h-9 rounded-full flex items-center justify-center transition-opacity hover:opacity-80"
+                                className="w-8 h-8 lg:w-9 lg:h-9 rounded-full flex items-center justify-center transition-opacity hover:opacity-80"
                                 style={{backgroundColor: "#29A8E8"}}
                             >
                                 <svg
-                                    className="w-4 h-4"
+                                    className="w-[18px] h-[18px] lg:w-5 lg:h-5"
                                     viewBox="0 0 24 24"
                                     fill="white"
                                 >
@@ -128,11 +128,11 @@ export function Header() {
                             <a
                                 href="#"
                                 aria-label="WhatsApp"
-                                className="w-9 h-9 rounded-full flex items-center justify-center transition-opacity hover:opacity-80"
+                                className="w-8 h-8 lg:w-9 lg:h-9 rounded-full flex items-center justify-center transition-opacity hover:opacity-80"
                                 style={{backgroundColor: "#25D366"}}
                             >
                                 <svg
-                                    className="w-4 h-4"
+                                    className="w-[18px] h-[18px] lg:w-5 lg:h-5"
                                     viewBox="0 0 24 24"
                                     fill="white"
                                 >
@@ -142,11 +142,11 @@ export function Header() {
                             </a>
                         </div>
 
-                        {/* Personal cabinet button */}
-                        <div className="flex items-center gap-3">
+                        {/* Personal cabinet button + burger */}
+                        <div className="flex items-center gap-1">
                             <a
                                 href="#"
-                                className="hidden sm:flex items-center gap-2 px-4 py-2 border border-ts-brand-red-hover text-ts-brand-red-hover rounded-md text-sm font-medium hover:bg-ts-brand-red-hover hover:text-white transition-colors whitespace-nowrap"
+                                className="hidden sm:flex items-center gap-1.5 lg:gap-2 px-3 lg:px-4 py-1.5 lg:py-2 border border-ts-brand-red-hover text-ts-brand-red-hover rounded-md text-sm font-medium hover:bg-ts-brand-red-hover hover:text-white transition-colors whitespace-nowrap"
                             >
                                 <User className="w-4 h-4"/>
                                 <span>Личный кабинет</span>
@@ -171,13 +171,13 @@ export function Header() {
 
             {/* ── Row 2: navigation bar ── */}
             <nav className="hidden sm:block bg-ts-brand-blue">
-                <div className="container mx-auto px-4">
+                <div className="container mx-auto px-2 sm:px-3 lg:px-4">
                     <ul className="flex items-center">
                         {navLinks.map((link) => (
                             <li key={link.label} className="group relative">
                                 <a
                                     href={link.href}
-                                    className="block px-5 py-3.5 text-sm text-white font-medium whitespace-nowrap"
+                                    className="block px-5 py-3 text-sm text-white font-medium whitespace-nowrap"
                                 >
                                     {link.label}
                                 </a>
@@ -190,16 +190,16 @@ export function Header() {
             </nav>
 
             {/* ── Row 3: search bar ── */}
-            <div className="bg-ts-bg-search py-[15px]">
-                <div className="container mx-auto px-4">
+            <div className="bg-ts-bg-search py-3 md:py-4">
+                <div className="container mx-auto px-2 sm:px-3 lg:px-4">
                     <div className="relative flex">
                         <input
                             type="text"
                             placeholder="Введите артикул или название детали..."
-                            className="flex-1 px-5 py-3 text-sm text-ts-text-primary placeholder:text-ts-text-secondary focus:outline-none focus:ring-2 focus:ring-ts-brand-blue bg-white border border-ts-border-input rounded-l-md"
+                            className="flex-1 px-4 py-2.5 sm:px-5 sm:py-3 text-sm text-ts-text-primary placeholder:text-ts-text-secondary focus:outline-none focus:ring-2 focus:ring-ts-brand-blue bg-white border border-ts-border-input rounded-l-md"
                         />
                         <button
-                            className="px-4 text-white bg-ts-brand-blue flex items-center justify-center hover:opacity-90 transition-opacity shrink-0 rounded-r-md"
+                            className="px-3 sm:px-4 text-white bg-ts-brand-blue flex items-center justify-center hover:opacity-90 transition-opacity shrink-0 rounded-r-md"
                         >
                             <Search className="w-5 h-5"/>
                         </button>
@@ -209,8 +209,8 @@ export function Header() {
 
             {/* ── Mobile menu ── */}
             {mobileOpen && (
-                <div className="sm:hidden bg-[#1e3a5f] text-white">
-                    <div className="container mx-auto px-4 py-2">
+                <div className="sm:hidden bg-ts-bg-search text-white overflow-y-auto max-h-[calc(100dvh-110px)]">
+                    <div className="container mx-auto px-2 sm:px-3 lg:px-4 py-2">
                         <div className="py-3 border-b border-white/10 flex flex-col gap-0.5">
                             <a
                                 href="tel:+78007776688"
@@ -220,7 +220,7 @@ export function Header() {
                             </a>
                             <a
                                 href="mailto:info@transserv.ru"
-                                className="text-sm text-blue-300"
+                                className="text-sm text-white/70"
                             >
                                 info@transserv.ru
                             </a>
@@ -230,7 +230,7 @@ export function Header() {
                                 <li key={link.label}>
                                     <a
                                         href={link.href}
-                                        className="block py-2.5 text-sm border-b border-white/10 hover:text-blue-300 transition-colors"
+                                        className="block py-2.5 text-sm border-b border-white/10 hover:text-white/80 transition-colors"
                                         onClick={() => setMobileOpen(false)}
                                     >
                                         {link.label}
@@ -241,7 +241,7 @@ export function Header() {
                         <div className="py-3">
                             <a
                                 href="#"
-                                className="flex items-center gap-2 w-full px-4 py-2 border border-white/40 text-white rounded-full text-sm font-medium justify-center"
+                                className="flex items-center gap-2 w-full px-4 py-2 border border-white/40 text-white rounded-md text-sm font-medium justify-center hover:bg-white/10 transition-colors"
                             >
                                 <User className="w-4 h-4"/>
                                 Личный кабинет

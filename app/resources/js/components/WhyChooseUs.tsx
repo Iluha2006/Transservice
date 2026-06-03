@@ -25,14 +25,14 @@ const features = [
 
 export function WhyChooseUs() {
     return (
-        <section className="bg-white py-12" style={{marginBottom: 40}}>
-            <div className="container mx-auto px-4">
-                <h2 className="text-2xl font-bold text-ts-text-primary mb-8">Почему выбирают Транссервис</h2>
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+        <section className="bg-white py-6 md:py-10 lg:py-12 mb-10">
+            <div className="container mx-auto px-2 sm:px-3 lg:px-4">
+                <h2 className="text-xl md:text-2xl font-bold text-ts-text-primary mb-4 md:mb-8">Почему выбирают Транссервис</h2>
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 md:gap-6">
                     {features.map(({Icon, title, description}) => (
                         <div
                             key={title}
-                            className="flex flex-col items-start gap-4 p-6 border border-gray-100 hover:border-ts-brand-blue/30 hover:shadow-sm transition-all rounded-md"
+                            className="flex flex-col items-start gap-3 md:gap-4 p-4 md:p-6 border border-gray-100 hover:border-ts-brand-blue/30 hover:shadow-sm transition-all rounded-md min-w-0"
                         >
                             <div
                                 className="w-12 h-12 flex items-center justify-center shrink-0 rounded-md"
