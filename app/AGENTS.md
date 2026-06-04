@@ -110,7 +110,76 @@ docker compose -f docker-compose.local.yml exec app php /var/www/html/artisan mi
 - Ответ с ошибкой: `{error: {code, message, details?}}`
 - Production-ready: без хардкода и заглушек, значения из конфига, типизация через enum
 
-=== foundation rules ===
+=== security rules ===
+
+# OWASP Top 10 — Практические правила безопасности
+
+## A01: Broken Access Control
+- Проверять права доступа в каждом контроллере/сервисе через Gate или Policy. Никогда не полагаться только на скрытие UI-элементов.
+- IDOR-защита: при запросе ресурса по `{id}` всегда проверять `$user->can('view', $resource)` или `$request->user()->id === $resource->user_id`.
+- API: использовать `spatie/laravel-permission` или кастомные middleware для разграничения ролей.
+
+## A02: Cryptographic Failures
+- Пароли: только `Hash::make()` / `bcrypt()`, никогда `md5()`, `sha1()`, собственные алгоритмы.
+- Все HTTPS (уже настроено через Traefik). `config('app.force_https')` должен быть `true` в production.
+- API-ключи и секреты: хранить в `.env`, никогда в коде. Использовать `config('services.*')` для доступа.
+- Использовать `\Illuminate\Support\Str::random(64)` для генерации токенов, а не `uniqid()` или `mt_rand()`.
+
+## A03: Injection
+- **SQL Injection**: всегда использовать Eloquent/Query Builder с PDO-параметрами. Никогда — `DB::raw()` с данными от пользователя. Если `DB::raw()` неизбежен — оборачивать через `bind()`.
+- **XSS**: React/Inertia экранирует данные по умолчанию через JSX. Не использовать `dangerouslySetInnerHTML`. Если нужно вывести HTML — использовать `DOMPurify` (установить и проверять).
+- **Command Injection**: `exec()`, `shell_exec()`, `system()`, `passthru()` запрещены без `escapeshellarg()`/`escapeshellcmd()`. Предпочитать `Process` из Symfony.
+- **NoSQL Injection**: при использовании MongoDB — валидировать типы полей, экранировать regex-символы.
+
+## A04: Insecure Design
+- Rate limiting на всех публичных endpoint'ах (`Route::middleware('throttle:60,1')`, `RateLimiter::for()`).
+- Валидация входных данных через Form Request или Spatie DTO. Никогда не доверять `$request->all()`.
+- CQRS: Команды и Query разделены — в Query никогда не делать write-операций.
+- Idempotency: POST endpoint'ы обрабатывать через idempotency-key (UUID запроса) для защиты от дублей.
+
+## A05: Security Misconfiguration
+- `APP_DEBUG=false` в production. Проверено в `.env.production`.
+- CORS: настроен только для нужных origin'ов через `config/cors.php`.
+- HTTP Headers: `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Strict-Transport-Security`, `X-XSS-Protection` — настроены через middleware.
+- Отключить регистрацию (Fortify) если B2B-платформа: только приглашения администратором.
+
+## A06: Vulnerable and Outdated Components
+- Регулярно запускать `composer audit` и `npm audit`.
+- Обновления: `composer update` с проверкой `composer outdated`.
+- После обновления пакета — проверять changelog на breaking changes и security fixes.
+
+## A07: Identification and Authentication Failures
+- Fortify: `'login' => ['username' => 'email']`. Логин только по email + пароль.
+- Блокировка аккаунта после N неудачных попыток (через Fortify или кастомный `LoginResponse`).
+- Session timeout: `config('session.lifetime')` = 120 минут. Привилегированные действия требуют повторной аутентификации.
+- Уведомление при входе с нового устройства (email/telegram).
+- Пароль: минимум 12 символов, регулярное выражение на сложность, плюс `password` в `compromised()` (HaveIBeenPwned).
+- 2FA: реализовать через Laravel Fortify (TwoFactorAuthenticatable).
+
+## A08: Software and Data Integrity Failures
+- Подписанные compose-образы: проверять digest в docker-compose.
+- CSP (Content Security Policy) хеши: генерировать через middleware, не инлайнить скрипты без nonce.
+- S3/CDN: проверять checksum файлов при загрузке, не доверять Content-Type из заголовка запроса.
+
+## A09: Security Logging and Monitoring Failures
+- Все значимые события логировать: логины, импорты, экспорты, блокировки, ошибки 403/404/500.
+- Использовать `Log::channel('security')` для security-событий.
+- Horizon: мониторинг очередей через дашборд.
+- Мониторинг: Sentry или аналог для ошибок 500, алерты на email/slack при аномалиях.
+
+## A10: Server-Side Request Forgery (SSRF)
+- Если приложение делает HTTP-запросы к внешним сервисам — валидировать URL (allowlist доменов).
+- Запрещено передавать пользовательский ввод в URL внешних запросов без строгой валидации (regex/пул разрешённых).
+- Использовать `guzzlehttp/guzzle` с таймаутами: `timeout => 5, connect_timeout => 3`.
+- При запросах к внутренним сервисам — изолировать через сетевые политики Docker.
+
+## General PHP/Laravel Security
+- Массовое присвоение: `$fillable` или `$guarded` в моделях обязательны.
+- Serialization: не использовать `unserialize()` с внешними данными.
+- File uploads: валидировать MIME через `mimes:pdf,doc,docx,jpg,png`, max размер через `max:10240`.
+- Environment: никогда не выводить `$_ENV`, `$_SERVER`, `config()` в debug-ответах.
+- UUID: валидация UUIDv4 через `Str::isUuid()` или `Ramsey\Uuid\Uuid::isValid()`.
+- Octane: не использовать `singleton` с изменяемым состоянием — только `scoped`.
 
 # Laravel Boost Guidelines
 

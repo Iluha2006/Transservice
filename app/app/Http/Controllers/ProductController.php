@@ -8,6 +8,7 @@ use App\Queries\Product\GetProductDetailQuery;
 use GeekCo\CommerceJson\Bus\QueryBusInterface;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Http\Request;
+use Illuminate\Support\Str;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -19,6 +20,10 @@ class ProductController extends Controller
 
     public function __invoke(Request $request, string $product): Response
     {
+        if (! Str::isUuid($product)) {
+            abort(404);
+        }
+
         try {
             $detail = $this->queryBus->ask(new GetProductDetailQuery(id: $product));
         } catch (ModelNotFoundException) {

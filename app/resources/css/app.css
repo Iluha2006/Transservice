@@ -267,3 +267,25 @@
     line-height: 1.5;
   }
 }
+
+/* SVG-анимации для страниц ошибок */
+@media (prefers-reduced-motion: no-preference) {
+  .anim-float { animation: none; }
+  .anim-fade-in { animation: none; }
+  .anim-slide-up { animation: none; }
+  .anim-dash { animation: none; }
+  .anim-spin-slow { animation: none; }
+  .anim-spin-slower { animation: none; }
+  .anim-glow-pulse { animation: none; }
+  .anim-wiggle { animation: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .anim-float, .anim-fade-in, .anim-slide-up,
+  .anim-dash, .anim-spin-slow, .anim-spin-slower,
+  .anim-glow-pulse, .anim-wiggle {
+    opacity: 1;
+    transform: none;
+    animation: none;
+  }
+}
