@@ -3,6 +3,7 @@
 use App\Enums\UserStatusEnum;
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
@@ -38,8 +39,10 @@ return new class extends Migration
             $table->comment('Пользователи');
         });
 
-        DB::statement('CREATE EXTENSION IF NOT EXISTS "uuid-ossp"');
-        DB::statement('ALTER TABLE users ALTER COLUMN uuid SET DEFAULT uuid_generate_v4()');
+        if (DB::getDriverName() === 'pgsql') {
+            DB::statement('CREATE EXTENSION IF NOT EXISTS "uuid-ossp"');
+            DB::statement('ALTER TABLE users ALTER COLUMN uuid SET DEFAULT uuid_generate_v4()');
+        }
     }
 
     /**
