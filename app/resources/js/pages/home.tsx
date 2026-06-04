@@ -1,12 +1,12 @@
 import { Head } from '@inertiajs/react';
-import { BrandLogos } from '@/components/BrandLogos';
-import { CategoryCards } from '@/components/CategoryCards';
 import { Footer } from '@/components/Footer';
 import { Header } from '@/components/Header';
-import { News } from '@/components/News';
-import { PickupPoints } from '@/components/PickupPoints';
-import { Promotions } from '@/components/Promotions';
-import { WhyChooseUs } from '@/components/WhyChooseUs';
+import { BrandLogos } from '@/components/home/BrandLogos';
+import { CategoryCards } from '@/components/home/CategoryCards';
+import { News } from '@/components/home/News';
+import { PickupPoints } from '@/components/home/PickupPoints';
+import { Promotions } from '@/components/home/Promotions';
+import { WhyChooseUs } from '@/components/home/WhyChooseUs';
 
 export default function Home() {
     return (

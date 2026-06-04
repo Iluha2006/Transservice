@@ -2,7 +2,7 @@ import {Head} from '@inertiajs/react';
 import {AlertCircle} from 'lucide-react';
 import {Footer} from '@/components/Footer';
 import {Header} from '@/components/Header';
-import {Pagination} from '@/components/Pagination';
+import {Pagination} from '@/components/search/Pagination';
 
 interface SearchProduct {
     id: string;
