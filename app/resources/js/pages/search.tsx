@@ -1,5 +1,5 @@
-import {Head} from '@inertiajs/react';
-import {AlertCircle} from 'lucide-react';
+import {Head, Link} from '@inertiajs/react';
+import {AlertCircle, Eye} from 'lucide-react';
 import {Footer} from '@/components/Footer';
 import {Header} from '@/components/Header';
 import {Pagination} from '@/components/search/Pagination';
@@ -112,6 +112,7 @@ export default function SearchResults({query, products}: Props) {
                                             <th className="px-4 py-3 text-left">Категория</th>
                                             <th className="px-4 py-3 text-right">Цена</th>
                                             <th className="px-4 py-3 text-center">Наличие</th>
+                                            <th className="px-4 py-3 text-center"></th>
                                         </tr>
                                         </thead>
                                         <tbody>
@@ -121,7 +122,10 @@ export default function SearchResults({query, products}: Props) {
                                                 className="border-t border-ts-border-input text-sm text-ts-text-primary hover:[background-color:rgba(26,79,126,0.08)] transition-colors"
                                             >
                                                 <td className="px-4 py-3">
-                                                    <p className="font-medium leading-tight">{product.name}</p>
+                                                    <Link href={`/products/${product.id}`}
+                                                          className="font-medium leading-tight text-ts-text-primary hover:text-ts-brand-blue transition-colors">
+                                                        {product.name}
+                                                    </Link>
                                                     {product.barcode && (
                                                         <p className="text-xs text-ts-text-secondary mt-0.5">
                                                             Штрихкод: {product.barcode}
@@ -158,6 +162,13 @@ export default function SearchResults({query, products}: Props) {
                                                                 Под заказ
                                                             </span>
                                                     )}
+                                                </td>
+                                                <td className="px-4 py-3 text-center">
+                                                    <Link href={`/products/${product.id}`}
+                                                          className="inline-flex items-center justify-center w-9 h-9 rounded-md text-ts-text-secondary hover:text-ts-brand-blue hover:bg-ts-brand-blue/10 transition-colors"
+                                                          title="Подробнее">
+                                                        <Eye className="w-4 h-4"/>
+                                                    </Link>
                                                 </td>
                                             </tr>
                                         ))}

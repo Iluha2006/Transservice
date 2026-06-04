@@ -2,7 +2,9 @@
 
 namespace App\Providers;
 
+use App\Handlers\Queries\Product\GetProductDetailHandler;
 use App\Handlers\Queries\SearchProductsHandler;
+use App\Queries\Product\GetProductDetailQuery;
 use App\Queries\SearchProductsQuery;
 use App\Support\Faker\RuPhoneProvider;
 use Carbon\CarbonImmutable;
@@ -41,9 +43,16 @@ class AppServiceProvider extends ServiceProvider
 
     protected function configureQueryBus(): void
     {
-        $this->app->make(QueryBusInterface::class)->register(
+        $bus = $this->app->make(QueryBusInterface::class);
+
+        $bus->register(
             SearchProductsQuery::class,
             fn ($query) => $this->app->make(SearchProductsHandler::class)->handle($query),
+        );
+
+        $bus->register(
+            GetProductDetailQuery::class,
+            fn ($query) => $this->app->make(GetProductDetailHandler::class)->handle($query),
         );
     }
 
