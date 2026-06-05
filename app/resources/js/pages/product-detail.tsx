@@ -1,23 +1,24 @@
-import {useState} from 'react';
+import {Head} from '@inertiajs/react';
 import {
     ChevronRight, ShoppingCart, Truck, Package,
     Copy, Check,
     AlertCircle,
 } from 'lucide-react';
-import {Head} from '@inertiajs/react';
+import {useState} from 'react';
 import {Footer} from '@/components/Footer';
 import {Header} from '@/components/Header';
-import {TechSpecs} from '@/components/product/TechSpecs';
 import {OffersTable} from '@/components/product/OffersTable';
-import {formatPrice, stockLabel} from '@/utils/format';
+import {TechSpecs} from '@/components/product/TechSpecs';
 import type {ProductDetail, Recommendation} from '@/types/product';
+import {formatPrice, stockLabel} from '@/utils/format';
 
 interface Props {
     product: ProductDetail;
 }
 
-function Breadcrumbs({name}: {name: string}) {
+function Breadcrumbs({name}: { name: string }) {
     const crumbs = ['Главная', 'Ассортимент', name];
+
     return (
         <nav className="flex items-center gap-1 text-xs py-3" aria-label="Хлебные крошки">
             {crumbs.map((crumb, i) => (
@@ -33,14 +34,18 @@ function Breadcrumbs({name}: {name: string}) {
     );
 }
 
-function ProductCard({product}: {product: ProductDetail}) {
+function ProductCard({product}: { product: ProductDetail }) {
     const [copied, setCopied] = useState(false);
     const [qty, setQty] = useState(1);
     const [addedToCart, setAddedToCart] = useState(false);
 
     const handleCopy = () => {
-        if (!product.article) return;
-        navigator.clipboard.writeText(product.article).catch(() => {});
+        if (!product.article) {
+            return;
+        }
+
+        navigator.clipboard.writeText(product.article).catch(() => {
+        });
         setCopied(true);
         setTimeout(() => setCopied(false), 2000);
     };
@@ -72,7 +77,8 @@ function ProductCard({product}: {product: ProductDetail}) {
                                         className="ml-1 p-1 rounded hover:bg-[#F5F7F9] transition-colors text-[#6B7C93] hover:text-[#1A4F7E]"
                                         title="Скопировать артикул"
                                     >
-                                        {copied ? <Check className="w-3.5 h-3.5 text-green-600"/> : <Copy className="w-3.5 h-3.5"/>}
+                                        {copied ? <Check className="w-3.5 h-3.5 text-green-600"/> :
+                                            <Copy className="w-3.5 h-3.5"/>}
                                     </button>
                                 </div>
                             )}
@@ -103,11 +109,13 @@ function ProductCard({product}: {product: ProductDetail}) {
                                 <>
                                     <div className="mb-3">
                                         <div className="flex items-baseline gap-2">
-                                            <span className="text-3xl font-bold text-[#2C3E50]">{formatPrice(product.price)}</span>
+                                            <span
+                                                className="text-3xl font-bold text-[#2C3E50]">{formatPrice(product.price)}</span>
                                         </div>
                                         {product.original_price != null && product.discount_percent != null && (
                                             <div className="flex items-center gap-2 mt-0.5">
-                                                <span className="text-sm line-through text-[#6B7C93]">{formatPrice(product.original_price)}</span>
+                                                <span
+                                                    className="text-sm line-through text-[#6B7C93]">{formatPrice(product.original_price)}</span>
                                                 <span className="text-xs font-semibold text-white px-1.5 py-0.5 rounded"
                                                       style={{backgroundColor: '#E31E24'}}>
                                                     &minus;{product.discount_percent}%
@@ -126,7 +134,8 @@ function ProductCard({product}: {product: ProductDetail}) {
                                         {product.in_stock && (
                                             <div className="flex items-center gap-2 text-sm">
                                                 <Truck className="w-4 h-4 text-[#1A4F7E] shrink-0"/>
-                                                <span className="text-[#6B7C93]">Доставка: <strong className="text-[#2C3E50]">завтра</strong></span>
+                                                <span className="text-[#6B7C93]">Доставка: <strong
+                                                    className="text-[#2C3E50]">завтра</strong></span>
                                             </div>
                                         )}
                                         <div className="flex items-center gap-2 text-xs text-[#6B7C93]">
@@ -136,12 +145,17 @@ function ProductCard({product}: {product: ProductDetail}) {
                                     </div>
 
                                     <div className="flex items-center gap-2 mb-3">
-                                        <div className="flex items-center border border-[#D0D5DD] rounded-lg overflow-hidden">
-                                            <button className="px-3 py-2 text-[#6B7C93] hover:bg-[#F5F7F9] transition-colors font-semibold text-lg leading-none"
-                                                    onClick={() => setQty(Math.max(1, qty - 1))}>&minus;</button>
-                                            <span className="px-4 py-2 text-sm font-semibold text-[#2C3E50] min-w-[2.5rem] text-center">{qty}</span>
-                                            <button className="px-3 py-2 text-[#6B7C93] hover:bg-[#F5F7F9] transition-colors font-semibold text-lg leading-none"
-                                                    onClick={() => setQty(qty + 1)}>+</button>
+                                        <div
+                                            className="flex items-center border border-[#D0D5DD] rounded-lg overflow-hidden">
+                                            <button
+                                                className="px-3 py-2 text-[#6B7C93] hover:bg-[#F5F7F9] transition-colors font-semibold text-lg leading-none"
+                                                onClick={() => setQty(Math.max(1, qty - 1))}>&minus;</button>
+                                            <span
+                                                className="px-4 py-2 text-sm font-semibold text-[#2C3E50] min-w-[2.5rem] text-center">{qty}</span>
+                                            <button
+                                                className="px-3 py-2 text-[#6B7C93] hover:bg-[#F5F7F9] transition-colors font-semibold text-lg leading-none"
+                                                onClick={() => setQty(qty + 1)}>+
+                                            </button>
                                         </div>
                                         <button onClick={handleAddToCart}
                                                 className="flex-1 flex items-center justify-center gap-2 py-2.5 text-sm font-semibold text-white rounded-lg transition-colors"
@@ -153,7 +167,8 @@ function ProductCard({product}: {product: ProductDetail}) {
                                         </button>
                                     </div>
 
-                                    <a href="#offers" className="block text-center text-sm text-[#1A4F7E] hover:underline font-medium">
+                                    <a href="#offers"
+                                       className="block text-center text-sm text-[#1A4F7E] hover:underline font-medium">
                                         Все предложения ({product.offers_total}) &rarr;
                                     </a>
                                 </>
@@ -170,8 +185,10 @@ function ProductCard({product}: {product: ProductDetail}) {
     );
 }
 
-function Recommendations({items}: {items: Recommendation[]}) {
-    if (items.length === 0) return null;
+function Recommendations({items}: { items: Recommendation[] }) {
+    if (items.length === 0) {
+        return null;
+    }
 
     return (
         <section className="mb-10">
@@ -191,7 +208,8 @@ function Recommendations({items}: {items: Recommendation[]}) {
                             )}
                         </div>
                         <div className="p-3 flex flex-col flex-1">
-                            {item.brand && <p className="text-xs font-semibold mb-0.5" style={{color: '#1A4F7E'}}>{item.brand}</p>}
+                            {item.brand &&
+                                <p className="text-xs font-semibold mb-0.5" style={{color: '#1A4F7E'}}>{item.brand}</p>}
                             {item.article && <p className="text-xs font-mono text-[#6B7C93] mb-1">{item.article}</p>}
                             <p className="text-xs text-[#2C3E50] mb-3 flex-1 leading-relaxed">{item.name}</p>
                             <div className="flex items-center justify-between mt-auto">
@@ -215,7 +233,7 @@ export default function ProductDetailPage({product}: Props) {
         <>
             <Head title={`${product.name} — ТРАНССЕРВИС`}/>
             <div className="min-h-screen bg-[#F5F7F9] overflow-x-hidden max-w-full">
-                <Header />
+                <Header/>
 
                 <main className="container mx-auto px-2 sm:px-3 lg:px-4 py-2 max-w-[1200px]">
                     <Breadcrumbs name={product.name}/>
@@ -223,7 +241,8 @@ export default function ProductDetailPage({product}: Props) {
                     <h1 className="text-xl font-semibold text-[#2C3E50] mb-4 leading-snug">
                         {product.name}
                         {product.article && (
-                            <span className="ml-2 text-sm font-mono text-[#6B7C93] font-normal">(Арт: {product.article})</span>
+                            <span
+                                className="ml-2 text-sm font-mono text-[#6B7C93] font-normal">(Арт: {product.article})</span>
                         )}
                     </h1>
 
@@ -233,7 +252,7 @@ export default function ProductDetailPage({product}: Props) {
                     <Recommendations items={product.recommendations}/>
                 </main>
 
-                <Footer />
+                <Footer/>
             </div>
         </>
     );

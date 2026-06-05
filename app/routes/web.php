@@ -12,6 +12,8 @@ Route::get('/search', SearchController::class)
 
 Route::get('/products/{product}', ProductController::class)->name('products.show');
 
+Route::inertia('/politics', 'legal/politics')->name('politics');
+
 Route::redirect('/login', '/admin/login')->name('login');
 Route::redirect('/register', '/admin/login');
 

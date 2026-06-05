@@ -1,5 +1,5 @@
-import {useState} from 'react';
 import {ChevronDown, ChevronUp} from 'lucide-react';
+import {useState} from 'react';
 import type {ProductSpec} from '@/types/product';
 
 interface Props {
@@ -12,7 +12,7 @@ function isHexColor(value: string): boolean {
     return HEX_COLOR_RE.test(value.trim());
 }
 
-function SpecValue({value}: {value: string}) {
+function SpecValue({value}: { value: string }) {
     if (isHexColor(value)) {
         return (
             <span className="inline-block w-5 h-5 rounded-full border border-[#D0D5DD] shrink-0"
@@ -30,7 +30,9 @@ export function TechSpecs({specs}: Props) {
     const valid = specs.filter((s) => s.name.trim() !== '' && s.value.trim() !== '');
     const visible = collapsed ? valid.slice(0, 4) : valid;
 
-    if (valid.length === 0) return null;
+    if (valid.length === 0) {
+        return null;
+    }
 
     return (
         <section className="mb-10 bg-white rounded-lg border border-[#D0D5DD] overflow-hidden">

@@ -1,17 +1,27 @@
-const socialLinks = [
+import type {ReactNode} from 'react';
+
+interface SocialLink {
+    name: string;
+    ariaLabel: string;
+    bg: string;
+    icon: ReactNode;
+}
+
+const socialLinks: SocialLink[] = [
     {
-        name: "Telegram",
+        name: "telegram",
         ariaLabel: "Telegram",
         bg: "#29A8E8",
         icon: (
-            <svg className="w-4 h-4 lg:w-[18px] lg:h-[18px]" viewBox="0 0 24 24" fill="white">
+            <svg className="w-4 h-4 lg:w-[18px] lg:h-[18px]" viewBox="0 0 24 24" fill="white"
+                 style={{transform: 'scale(1.2)'}}>
                 <path
                     d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm4.64 6.8l-1.68 7.93c-.12.56-.45.7-.91.44l-2.52-1.86-1.22 1.17c-.13.13-.25.25-.5.25l.18-2.56 4.6-4.16c.2-.18-.04-.28-.31-.1L7.77 14.5l-2.46-.77c-.53-.17-.54-.53.11-.78l9.63-3.71c.44-.16.83.11.59.56z"/>
             </svg>
         ),
     },
     {
-        name: "VK",
+        name: "vk",
         ariaLabel: "ВКонтакте",
         bg: "#4680C2",
         icon: (
@@ -22,7 +32,7 @@ const socialLinks = [
         ),
     },
     {
-        name: "Дзен",
+        name: "dzen",
         ariaLabel: "Дзен",
         bg: "#202022",
         icon: (
@@ -38,15 +48,18 @@ const socialLinks = [
 
 interface SocialIconsProps {
     className?: string;
+    hrefs?: Record<string, string>;
 }
 
-export function SocialIcons({className = ""}: SocialIconsProps) {
+export function SocialIcons({className = "", hrefs}: SocialIconsProps) {
     return (
         <div className={`flex items-center gap-1 ${className}`}>
             {socialLinks.map((s) => (
                 <a
                     key={s.name}
-                    href="#"
+                    href={hrefs?.[s.name] ?? "#"}
+                    target="_blank"
+                    rel="noopener noreferrer"
                     aria-label={s.ariaLabel}
                     className="w-7 h-7 lg:w-8 lg:h-8 rounded-full flex items-center justify-center hover:opacity-80 transition-opacity"
                     style={{backgroundColor: s.bg}}

@@ -1,13 +1,13 @@
-import {useState} from 'react';
 import {ShoppingCart, SlidersHorizontal} from 'lucide-react';
-import {formatPrice, stockLabel} from '@/utils/format';
+import {useState} from 'react';
 import type {OfferItem} from '@/types/product';
+import {formatPrice, stockLabel} from '@/utils/format';
 
 interface Props {
     offers: OfferItem[];
 }
 
-function OfferRow({offer, idx}: {offer: OfferItem; idx: number}) {
+function OfferRow({offer, idx}: { offer: OfferItem; idx: number }) {
     const [qty, setQty] = useState(1);
     const bg = idx % 2 === 0 ? '#FFFFFF' : '#F5F7F9';
 
@@ -38,19 +38,24 @@ function OfferRow({offer, idx}: {offer: OfferItem; idx: number}) {
                 <span className="font-bold text-sm text-[#2C3E50]">{formatPrice(offer.price)}</span>
             </td>
             <td className="py-2.5 px-3 text-xs whitespace-nowrap">
-                <span className={offer.stock_quantity > 0 ? 'text-green-700 font-medium' : 'text-[#6B7C93]'}>{stockLabel(offer.stock_quantity)}</span>
+                <span
+                    className={offer.stock_quantity > 0 ? 'text-green-700 font-medium' : 'text-[#6B7C93]'}>{stockLabel(offer.stock_quantity)}</span>
             </td>
             <td className="py-2.5 px-3">
                 <div className="flex items-center gap-1">
                     <div className="flex items-center border border-[#D0D5DD] rounded overflow-hidden text-xs">
-                        <button className="px-2 py-1.5 hover:bg-[#F5F7F9] leading-none" onClick={() => setQty(Math.max(1, qty - 1))}>&minus;</button>
+                        <button className="px-2 py-1.5 hover:bg-[#F5F7F9] leading-none"
+                                onClick={() => setQty(Math.max(1, qty - 1))}>&minus;</button>
                         <span className="px-3 py-1.5 min-w-[2.5rem] text-center leading-none">{qty}</span>
-                        <button className="px-2 py-1.5 hover:bg-[#F5F7F9] leading-none" onClick={() => setQty(qty + 1)}>+</button>
+                        <button className="px-2 py-1.5 hover:bg-[#F5F7F9] leading-none"
+                                onClick={() => setQty(qty + 1)}>+
+                        </button>
                     </div>
-                    <button className="flex items-center gap-1.5 px-4 py-2 text-xs font-semibold text-white rounded whitespace-nowrap leading-none"
-                            style={{backgroundColor: '#1A4F7E'}}
-                            onMouseEnter={(e) => (e.currentTarget.style.backgroundColor = '#15406A')}
-                            onMouseLeave={(e) => (e.currentTarget.style.backgroundColor = '#1A4F7E')}>
+                    <button
+                        className="flex items-center gap-1.5 px-4 py-2 text-xs font-semibold text-white rounded whitespace-nowrap leading-none"
+                        style={{backgroundColor: '#1A4F7E'}}
+                        onMouseEnter={(e) => (e.currentTarget.style.backgroundColor = '#15406A')}
+                        onMouseLeave={(e) => (e.currentTarget.style.backgroundColor = '#1A4F7E')}>
                         <ShoppingCart className="w-3 h-3"/> В корзину
                     </button>
                 </div>
@@ -59,7 +64,7 @@ function OfferRow({offer, idx}: {offer: OfferItem; idx: number}) {
     );
 }
 
-function OfferCard({offer}: {offer: OfferItem}) {
+function OfferCard({offer}: { offer: OfferItem }) {
     return (
         <div className="bg-white border border-[#D0D5DD] rounded-lg p-4">
             <div className="flex items-start justify-between mb-2">
@@ -87,38 +92,34 @@ function OfferCard({offer}: {offer: OfferItem}) {
     );
 }
 
-export function OffersTable({offers}: Props) {
-    const brands = [...new Set(offers.map((o) => o.brand).filter(Boolean))] as string[];
-    const [filters, setFilters] = useState({
-        onlyInStock: false,
-        brands: Object.fromEntries(brands.map((b) => [b, false])) as Record<string, boolean>,
-    });
-    const [drawerOpen, setDrawerOpen] = useState(false);
-    const [visibleCount, setVisibleCount] = useState(8);
+interface SidebarContentProps {
+    onlyInStock: boolean;
+    brands: string[];
+    brandsState: Record<string, boolean>;
+    offerCounts: Record<string, number>;
+    onToggleOnlyInStock: () => void;
+    onToggleBrand: (brand: string) => void;
+    onReset: () => void;
+}
 
-    const activeBrands = Object.entries(filters.brands).filter(([, v]) => v).map(([k]) => k);
-    const filtered = offers.filter((o) => {
-        if (filters.onlyInStock && o.stock_quantity <= 0) return false;
-        if (activeBrands.length > 0 && !activeBrands.includes(o.brand)) return false;
-        return true;
-    });
-    const visible = filtered.slice(0, visibleCount);
+function SidebarContent({
+                            onlyInStock,
+                            brands,
+                            brandsState,
+                            offerCounts,
+                            onToggleOnlyInStock,
+                            onToggleBrand,
+                            onReset
+                        }: SidebarContentProps) {
+    const activeBrands = Object.entries(brandsState).filter(([, v]) => v).map(([k]) => k);
+    const hasActiveFilters = onlyInStock || activeBrands.length > 0;
 
-    const toggleBrand = (b: string) => setFilters((f) => ({...f, brands: {...f.brands, [b]: !f.brands[b]}}));
-
-    const resetFilters = () => setFilters({
-        onlyInStock: false,
-        brands: Object.fromEntries(brands.map((b) => [b, false])),
-    });
-
-    const hasActiveFilters = filters.onlyInStock || activeBrands.length > 0;
-
-    const SidebarContent = () => (
+    return (
         <div className="space-y-4">
             <div>
                 <label className="flex items-center gap-2 cursor-pointer group">
-                    <input type="checkbox" checked={filters.onlyInStock}
-                           onChange={(e) => setFilters((f) => ({...f, onlyInStock: e.target.checked}))}
+                    <input type="checkbox" checked={onlyInStock}
+                           onChange={onToggleOnlyInStock}
                            className="w-4 h-4 accent-[#1A4F7E] cursor-pointer"/>
                     <span className="text-sm text-[#2C3E50] group-hover:text-[#1A4F7E] transition-colors font-medium">Только в наличии</span>
                 </label>
@@ -130,11 +131,13 @@ export function OffersTable({offers}: Props) {
                     <div className="space-y-2.5">
                         {brands.map((brand) => (
                             <label key={brand} className="flex items-center gap-2 cursor-pointer group">
-                                <input type="checkbox" checked={filters.brands[brand]}
-                                       onChange={() => toggleBrand(brand)}
+                                <input type="checkbox" checked={brandsState[brand]}
+                                       onChange={() => onToggleBrand(brand)}
                                        className="w-4 h-4 accent-[#1A4F7E] cursor-pointer"/>
-                                <span className="text-sm text-[#2C3E50] group-hover:text-[#1A4F7E] transition-colors">{brand}</span>
-                                <span className="ml-auto text-xs text-[#6B7C93]">{offers.filter((o) => o.brand === brand).length}</span>
+                                <span
+                                    className="text-sm text-[#2C3E50] group-hover:text-[#1A4F7E] transition-colors">{brand}</span>
+                                <span
+                                    className="ml-auto text-xs text-[#6B7C93]">{offerCounts[brand] ?? 0}</span>
                             </label>
                         ))}
                     </div>
@@ -142,15 +145,50 @@ export function OffersTable({offers}: Props) {
             )}
 
             {hasActiveFilters && (
-                <button onClick={resetFilters}
+                <button onClick={onReset}
                         className="w-full py-2 text-sm text-[#E31E24] border border-[#E31E24] rounded-lg hover:bg-[#E31E24]/5 transition-colors font-medium">
                     Сбросить фильтры
                 </button>
             )}
         </div>
     );
+}
 
-    if (offers.length === 0) return null;
+export function OffersTable({offers}: Props) {
+    const brands = [...new Set(offers.map((o) => o.brand).filter(Boolean))] as string[];
+    const [filters, setFilters] = useState({
+        onlyInStock: false,
+        brands: Object.fromEntries(brands.map((b) => [b, false])) as Record<string, boolean>,
+    });
+    const [drawerOpen, setDrawerOpen] = useState(false);
+    const [visibleCount, setVisibleCount] = useState(8);
+
+    const activeBrands = Object.entries(filters.brands).filter(([, v]) => v).map(([k]) => k);
+    const filtered = offers.filter((o) => {
+        if (filters.onlyInStock && o.stock_quantity <= 0) {
+            return false;
+        }
+
+        if (activeBrands.length > 0 && !activeBrands.includes(o.brand)) {
+            return false;
+        }
+
+        return true;
+    });
+    const visible = filtered.slice(0, visibleCount);
+
+    const offerCounts = Object.fromEntries(brands.map((b) => [b, offers.filter((o) => o.brand === b).length]));
+
+    const toggleBrand = (b: string) => setFilters((f) => ({...f, brands: {...f.brands, [b]: !f.brands[b]}}));
+
+    const resetFilters = () => setFilters({
+        onlyInStock: false,
+        brands: Object.fromEntries(brands.map((b) => [b, false])),
+    });
+
+    if (offers.length === 0) {
+        return null;
+    }
 
     return (
         <section id="offers" className="mb-10">
@@ -166,16 +204,26 @@ export function OffersTable({offers}: Props) {
                     <SlidersHorizontal className="w-4 h-4"/>
                     Фильтры
                     {activeBrands.length > 0 && (
-                        <span className="w-5 h-5 flex items-center justify-center text-xs text-white font-bold rounded-full"
-                              style={{backgroundColor: '#E31E24'}}>{activeBrands.length}</span>
+                        <span
+                            className="w-5 h-5 flex items-center justify-center text-xs text-white font-bold rounded-full"
+                            style={{backgroundColor: '#E31E24'}}>{activeBrands.length}</span>
                     )}
                 </button>
             </div>
 
             <div className="flex gap-6 items-start">
-                <aside className="hidden xl:block w-56 shrink-0 bg-white rounded-lg border border-[#D0D5DD] p-4 sticky top-4">
+                <aside
+                    className="hidden xl:block w-56 shrink-0 bg-white rounded-lg border border-[#D0D5DD] p-4 sticky top-4">
                     <h3 className="text-sm font-semibold text-[#2C3E50] mb-4">Фильтры</h3>
-                    <SidebarContent/>
+                    <SidebarContent
+                        onlyInStock={filters.onlyInStock}
+                        brands={brands}
+                        brandsState={filters.brands}
+                        offerCounts={offerCounts}
+                        onToggleOnlyInStock={() => setFilters((f) => ({...f, onlyInStock: !f.onlyInStock}))}
+                        onToggleBrand={toggleBrand}
+                        onReset={resetFilters}
+                    />
                 </aside>
 
                 <div className="flex-1 min-w-0">
@@ -218,9 +266,18 @@ export function OffersTable({offers}: Props) {
                     <div className="absolute right-0 top-0 bottom-0 w-80 bg-white shadow-xl flex flex-col">
                         <div className="flex items-center justify-between px-5 py-4 border-b border-[#D0D5DD]">
                             <span className="font-semibold text-[#2C3E50]">Фильтры</span>
-                            <button onClick={() => setDrawerOpen(false)} className="text-[#6B7C93] hover:text-[#2C3E50]">&#10005;</button>
+                            <button onClick={() => setDrawerOpen(false)}
+                                    className="text-[#6B7C93] hover:text-[#2C3E50]">&#10005;</button>
                         </div>
-                        <div className="flex-1 overflow-y-auto px-5 py-4"><SidebarContent/></div>
+                        <div className="flex-1 overflow-y-auto px-5 py-4"><SidebarContent
+                            onlyInStock={filters.onlyInStock}
+                            brands={brands}
+                            brandsState={filters.brands}
+                            offerCounts={offerCounts}
+                            onToggleOnlyInStock={() => setFilters((f) => ({...f, onlyInStock: !f.onlyInStock}))}
+                            onToggleBrand={toggleBrand}
+                            onReset={resetFilters}
+                        /></div>
                         <div className="px-5 py-4 border-t border-[#D0D5DD]">
                             <button onClick={() => setDrawerOpen(false)}
                                     className="w-full py-3 text-sm font-bold text-white rounded-lg"

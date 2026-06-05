@@ -1,4 +1,4 @@
-import {Link, router} from '@inertiajs/react';
+import {Link, router, usePage} from '@inertiajs/react';
 import {User, Menu, X} from "lucide-react";
 import {useState} from "react";
 import type {SyntheticEvent} from "react";
@@ -20,6 +20,7 @@ interface HeaderProps {
 }
 
 export function Header({query = ''}: HeaderProps) {
+    const {company} = usePage().props;
     const [mobileOpen, setMobileOpen] = useState(false);
     const [searchQuery, setSearchQuery] = useState(query);
 
@@ -58,21 +59,21 @@ export function Header({query = ''}: HeaderProps) {
                         {/* Phone + email — center */}
                         <div className="hidden sm:flex flex-col items-start">
                             <a
-                                href="tel:+78007776688"
+                                href={`tel:${company.tel}`}
                                 className="text-base lg:text-[22px] font-bold text-ts-text-primary hover:text-ts-brand-blue transition-colors leading-tight tracking-wide"
                             >
-                                +7 800 777-66-88
+                                {company.phone}
                             </a>
                             <a
-                                href="mailto:info@transserv.ru"
+                                href={`mailto:${company.email}`}
                                 className="text-sm text-ts-text-secondary hover:text-ts-brand-blue transition-colors"
                             >
-                                info@transserv.ru
+                                {company.email}
                             </a>
                         </div>
 
                         {/* Social icons */}
-                        <SocialIcons className="hidden md:flex"/>
+                        <SocialIcons className="hidden md:flex" hrefs={company.socials}/>
 
                         {/* Personal cabinet button + burger */}
                         <div className="flex items-center gap-1">
@@ -135,19 +136,19 @@ export function Header({query = ''}: HeaderProps) {
             {/* ── Mobile menu ── */}
             {mobileOpen && (
                 <div className="sm:hidden bg-ts-bg-search text-white overflow-y-auto max-h-[calc(100dvh-110px)]">
-                    <div className="container mx-auto px-2 sm:px-3 lg:px-4 py-2">
+                    <div className="container mx-auto px-4 sm:px-3 lg:px-4 py-2">
                         <div className="py-3 border-b border-white/10 flex flex-col gap-0.5">
                             <a
-                                href="tel:+78007776688"
+                                href={`tel:${company.tel}`}
                                 className="font-bold text-base"
                             >
-                                +7 800 777-66-88
+                                {company.phone}
                             </a>
                             <a
-                                href="mailto:info@transserv.ru"
+                                href={`mailto:${company.email}`}
                                 className="text-sm text-white/70"
                             >
-                                info@transserv.ru
+                                {company.email}
                             </a>
                         </div>
                         <ul className="py-2">

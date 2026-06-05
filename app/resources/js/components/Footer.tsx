@@ -1,4 +1,4 @@
-import {Link} from '@inertiajs/react';
+import {Link, usePage} from '@inertiajs/react';
 import {Phone, Mail} from "lucide-react";
 import {SocialIcons} from '@/components/SocialIcons';
 
@@ -23,12 +23,13 @@ const columns = [
         links: [
             "Акции",
             "Новости",
-            "Обработка персональных данных",
+            {label: "Обработка персональных данных", href: "/politics"},
         ],
     },
 ];
 
 export function Footer() {
+    const {company} = usePage().props;
     const scrollToTop = () =>
         window.scrollTo({top: 0, behavior: "smooth"});
 
@@ -36,7 +37,7 @@ export function Footer() {
         <footer className="bg-ts-bg-footer text-white relative">
             {/* ── Bottom panel: logo/copyright | contacts | socials ── */}
             <div className="border-t border-white/10">
-                <div className="container mx-auto px-2 sm:px-3 lg:px-4 py-6">
+                <div className="container mx-auto px-4 sm:px-3 lg:px-4 py-6">
                     <div className="flex flex-col md:flex-row items-center justify-between gap-6">
                         {/* Left — logo + copyright */}
                         <div className="flex flex-col items-center md:items-start gap-3">
@@ -51,7 +52,7 @@ export function Footer() {
                                 © {new Date().getFullYear()}. Все права защищены.
                             </p>
                             <p className="text-xs text-ts-text-footer">
-                                ООО «Транссервис» · ИНН 7700000000
+                                {company.full_name} · ИНН {company.inn}
                             </p>
                         </div>
 
@@ -59,28 +60,28 @@ export function Footer() {
                         <div className="flex flex-col items-center gap-2">
                             <div className="flex items-center gap-2">
                                 <Phone className="w-4 h-4 text-ts-brand-blue"/>
-                                <a href="tel:+78007776688"
+                                <a href={`tel:${company.tel}`}
                                    className="text-white font-semibold text-sm hover:opacity-80 transition-opacity">
-                                    +7 800 777-66-88
+                                    {company.phone}
                                 </a>
                             </div>
                             <div className="flex items-center gap-2">
                                 <Mail className="w-4 h-4 text-ts-brand-blue"/>
-                                <a href="mailto:info@transserv.ru"
+                                <a href={`mailto:${company.email}`}
                                    className="text-sm text-ts-text-footer hover:opacity-80 transition-opacity">
-                                    info@transserv.ru
+                                    {company.email}
                                 </a>
                             </div>
                         </div>
 
                         {/* Right — socials */}
-                        <SocialIcons />
+                        <SocialIcons hrefs={company.socials}/>
                     </div>
                 </div>
             </div>
 
             {/* ── Top level: 4 columns ── */}
-            <div className="container mx-auto px-2 sm:px-3 lg:px-4 pt-8 md:pt-10 pb-8">
+            <div className="container mx-auto px-4 sm:px-3 lg:px-4 pt-8 md:pt-10 pb-8">
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 md:gap-8">
                     {columns.map((col) => (
                         <div key={col.title} className="min-w-0">
@@ -89,16 +90,21 @@ export function Footer() {
                                 {col.title}
                             </div>
                             <ul className="space-y-2.5">
-                                {col.links.map((link) => (
-                                    <li key={link}>
-                                        <a
-                                            href="#"
-                                            className="text-sm text-ts-text-footer hover:text-white transition-colors"
-                                        >
-                                            {link}
-                                        </a>
-                                    </li>
-                                ))}
+                                {col.links.map((link) => {
+                                    const label = typeof link === 'string' ? link : link.label;
+                                    const href = typeof link === 'string' ? '#' : link.href;
+
+                                    return (
+                                        <li key={label}>
+                                            <Link
+                                                href={href}
+                                                className="text-sm text-ts-text-footer hover:text-white transition-colors"
+                                            >
+                                                {label}
+                                            </Link>
+                                        </li>
+                                    );
+                                })}
                             </ul>
                         </div>
                     ))}
