@@ -16,6 +16,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
+use Illuminate\Support\Str;
 use Laravel\Sanctum\HasApiTokens;
 use Spatie\OneTimePasswords\Models\Concerns\HasOneTimePasswords;
 use Spatie\Permission\Traits\HasRoles;
@@ -96,8 +97,22 @@ class User extends Authenticatable implements FilamentUser
         return $this->hasPermissionTo(UserPermissionEnum::AdminPanel);
     }
 
+    protected static function boot(): void
+    {
+        parent::boot();
+
+        static::creating(function (User $user) {
+            $user->uuid ??= (string) Str::uuid();
+        });
+    }
+
     public function isActive(): bool
     {
         return $this->status === UserStatusEnum::Active;
+    }
+
+    public function isAdmin(): bool
+    {
+        return $this->isActive() && $this->hasPermissionTo(UserPermissionEnum::AdminPanel);
     }
 }

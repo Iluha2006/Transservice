@@ -68,6 +68,14 @@ class AppServiceProvider extends ServiceProvider
      */
     protected function configureRateLimiting(): void
     {
+        RateLimiter::for('login', fn (Request $request): Limit => Limit::perMinute(5)
+            ->by($request->input('email').$request->ip())
+        );
+
+        RateLimiter::for('register', fn (Request $request): Limit => Limit::perMinute(10)
+            ->by($request->input('email').$request->ip())
+        );
+
         RateLimiter::for('search', fn (Request $request): Limit => Limit::perMinute(30)
             ->by($request->user()?->id ?: $request->ip())
         );

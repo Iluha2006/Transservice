@@ -1,12 +1,19 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Providers;
 
+use App\Actions\Fortify\CreateNewUser;
+use App\Models\User;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
 use Illuminate\Routing\Redirector;
+use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\ServiceProvider;
 use Laravel\Fortify\Contracts\LoginResponse;
 use Laravel\Fortify\Contracts\LogoutResponse;
+use Laravel\Fortify\Fortify;
 
 class FortifyServiceProvider extends ServiceProvider
 {
@@ -16,11 +23,7 @@ class FortifyServiceProvider extends ServiceProvider
         {
             public function toResponse($request): Redirector|RedirectResponse
             {
-                return redirect()->intended(
-                    $request->user()?->isAdmin()
-                        ? route('filament.admin.pages.dashboard')
-                        : '/'
-                );
+                return redirect()->to('/');
             }
         });
 
@@ -35,6 +38,20 @@ class FortifyServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
-        //
+        Fortify::createUsersUsing(CreateNewUser::class);
+
+        Fortify::authenticateUsing(function (Request $request) {
+            $user = User::where('email', $request->email)->first();
+
+            if (! $user || ! $user->isActive()) {
+                return null;
+            }
+
+            if (Hash::check($request->password, $user->password)) {
+                return $user;
+            }
+
+            return null;
+        });
     }
 }

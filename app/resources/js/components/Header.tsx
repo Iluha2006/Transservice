@@ -1,9 +1,12 @@
 import {Link, router, usePage} from '@inertiajs/react';
-import {User, Menu, X} from "lucide-react";
-import {useState} from "react";
+import {User, Menu, X, Phone, LogOut} from "lucide-react";
+import {useState, useEffect, useRef} from "react";
 import type {SyntheticEvent} from "react";
 import {SearchBar} from '@/components/SearchBar';
 import {SocialIcons} from '@/components/SocialIcons';
+import {useCallbackModal, useAuthModal} from '@/contexts/modal-context';
+import {appRoutes} from '@/lib/app-routes';
+import type {Auth} from '@/types/auth';
 
 const navLinks = [
     {label: "Ассортимент", href: "#"},
@@ -20,9 +23,46 @@ interface HeaderProps {
 }
 
 export function Header({query = ''}: HeaderProps) {
-    const {company} = usePage().props;
+    const {company, auth} = usePage<{company: Record<string, string>; auth: Auth}>().props;
     const [mobileOpen, setMobileOpen] = useState(false);
     const [searchQuery, setSearchQuery] = useState(query);
+    const [userMenuOpen, setUserMenuOpen] = useState(false);
+    const userMenuRef = useRef<HTMLDivElement>(null);
+    const callbackModal = useCallbackModal();
+    const authModal = useAuthModal();
+
+    const isAuthenticated = !!auth.user;
+
+    useEffect(() => {
+        function onClick(e: MouseEvent) {
+            if (userMenuRef.current && !userMenuRef.current.contains(e.target as Node)) {
+                setUserMenuOpen(false);
+            }
+        }
+        document.addEventListener('mousedown', onClick);
+
+        return () => document.removeEventListener('mousedown', onClick);
+    }, []);
+
+    function handleLogout() {
+        router.post(appRoutes.logout.url());
+    }
+
+    useEffect(() => {
+        if (!mobileOpen) {
+            return;
+        }
+
+        function onKeyDown(e: KeyboardEvent) {
+            if (e.key === 'Escape') {
+                setMobileOpen(false);
+            }
+        }
+
+        document.addEventListener('keydown', onKeyDown);
+
+        return () => document.removeEventListener('keydown', onKeyDown);
+    }, [mobileOpen]);
 
     function handleSearchSubmit(e: SyntheticEvent<HTMLFormElement>) {
         e.preventDefault();
@@ -75,15 +115,61 @@ export function Header({query = ''}: HeaderProps) {
                         {/* Social icons */}
                         <SocialIcons className="hidden md:flex" hrefs={company.socials}/>
 
-                        {/* Personal cabinet button + burger */}
-                        <div className="flex items-center gap-1">
-                            <a
-                                href="#"
-                                className="hidden sm:flex items-center gap-1.5 lg:gap-2 px-3 lg:px-4 py-1.5 lg:py-2 border border-ts-brand-red-hover text-ts-brand-red-hover rounded-md text-sm font-medium hover:bg-ts-brand-red-hover hover:text-white transition-colors whitespace-nowrap"
-                            >
-                                <User className="w-4 h-4"/>
-                                <span>Личный кабинет</span>
-                            </a>
+                        {/* Callback button */}
+                        <button
+                            onClick={() => callbackModal.open()}
+                            className="hidden sm:flex items-center gap-1.5 lg:gap-2 px-3 lg:px-4 py-1.5 lg:py-2 border border-ts-brand-blue text-ts-brand-blue rounded-md text-sm font-medium hover:bg-ts-brand-blue hover:text-white transition-colors whitespace-nowrap shrink-0"
+                        >
+                            <Phone className="w-4 h-4"/>
+                            <span>Заказать звонок</span>
+                        </button>
+
+                            {/* Personal cabinet button + phone icon + burger */}
+                            <div className="flex items-center gap-1">
+                                <button
+                                    onClick={() => callbackModal.open()}
+                                    className="sm:hidden p-2 text-ts-brand-blue hover:text-ts-brand-blue-hover transition-colors"
+                                    aria-label="Заказать звонок"
+                                >
+                                    <Phone className="w-5 h-5"/>
+                                </button>
+                                {isAuthenticated ? (
+                                    <div className="relative" ref={userMenuRef}>
+                                        <button
+                                            onClick={() => setUserMenuOpen(!userMenuOpen)}
+                                            className="hidden sm:flex items-center gap-1.5 lg:gap-2 px-3 lg:px-4 py-1.5 lg:py-2 border border-ts-brand-red-hover text-ts-brand-red-hover rounded-md text-sm font-medium hover:bg-ts-brand-red-hover hover:text-white transition-colors whitespace-nowrap"
+                                        >
+                                            <User className="w-4 h-4"/>
+                                            <span>{auth.user.name}</span>
+                                        </button>
+                                        {userMenuOpen && (
+                                            <div className="absolute right-0 mt-1 w-48 bg-white rounded-md shadow-lg border border-gray-200 py-1 z-50">
+                                                <Link
+                                                    href={appRoutes.profile.url()}
+                                                    className="block px-4 py-2 text-sm text-ts-text-primary hover:bg-ts-bg-gray transition-colors"
+                                                    onClick={() => setUserMenuOpen(false)}
+                                                >
+                                                    Профиль
+                                                </Link>
+                                                <button
+                                                    onClick={handleLogout}
+                                                    className="flex items-center gap-2 w-full px-4 py-2 text-sm text-ts-text-primary hover:bg-ts-bg-gray transition-colors"
+                                                >
+                                                    <LogOut className="w-4 h-4"/>
+                                                    Выйти
+                                                </button>
+                                            </div>
+                                        )}
+                                    </div>
+                                ) : (
+                                    <button
+                                        onClick={() => authModal.open(true, true)}
+                                        className="hidden sm:flex items-center gap-1.5 lg:gap-2 px-3 lg:px-4 py-1.5 lg:py-2 border border-ts-brand-red-hover text-ts-brand-red-hover rounded-md text-sm font-medium hover:bg-ts-brand-red-hover hover:text-white transition-colors whitespace-nowrap"
+                                    >
+                                        <User className="w-4 h-4"/>
+                                        <span>Личный кабинет</span>
+                                    </button>
+                                )}
 
                             {/* Mobile burger */}
                             <button
@@ -150,6 +236,15 @@ export function Header({query = ''}: HeaderProps) {
                             >
                                 {company.email}
                             </a>
+                            <button
+                                onClick={() => {
+                                    setMobileOpen(false);
+                                    callbackModal.open();
+                                }}
+                                className="text-xs text-white/60 hover:text-white transition-colors underline underline-offset-2 text-left"
+                            >
+                                Заказать звонок
+                            </button>
                         </div>
                         <ul className="py-2">
                             {navLinks.map((link) => (
@@ -165,13 +260,39 @@ export function Header({query = ''}: HeaderProps) {
                             ))}
                         </ul>
                         <div className="py-3">
-                            <a
-                                href="#"
-                                className="flex items-center gap-2 w-full px-4 py-2 border border-white/40 text-white rounded-md text-sm font-medium justify-center hover:bg-white/10 transition-colors"
-                            >
-                                <User className="w-4 h-4"/>
-                                Личный кабинет
-                            </a>
+                            {isAuthenticated ? (
+                                <div className="space-y-2">
+                                    <Link
+                                        href={appRoutes.profile.url()}
+                                        onClick={() => setMobileOpen(false)}
+                                        className="flex items-center gap-2 w-full px-4 py-2 border border-white/40 text-white rounded-md text-sm font-medium justify-center hover:bg-white/10 transition-colors"
+                                    >
+                                        <User className="w-4 h-4"/>
+                                        {auth.user.name}
+                                    </Link>
+                                    <button
+                                        onClick={() => {
+                                            setMobileOpen(false);
+                                            handleLogout();
+                                        }}
+                                        className="flex items-center gap-2 w-full px-4 py-2 text-sm text-white/70 hover:text-white transition-colors justify-center"
+                                    >
+                                        <LogOut className="w-4 h-4"/>
+                                        Выйти
+                                    </button>
+                                </div>
+                            ) : (
+                                <button
+                                    onClick={() => {
+                                        setMobileOpen(false);
+                                        authModal.open(true, true);
+                                    }}
+                                    className="flex items-center gap-2 w-full px-4 py-2 border border-white/40 text-white rounded-md text-sm font-medium justify-center hover:bg-white/10 transition-colors"
+                                >
+                                    <User className="w-4 h-4"/>
+                                    Личный кабинет
+                                </button>
+                            )}
                         </div>
                     </div>
                 </div>

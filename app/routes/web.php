@@ -1,6 +1,8 @@
 <?php
 
+use App\Http\Controllers\CallbackRequestController;
 use App\Http\Controllers\ProductController;
+use App\Http\Controllers\RegisterController;
 use App\Http\Controllers\SearchController;
 use Illuminate\Support\Facades\Route;
 
@@ -14,8 +16,20 @@ Route::get('/products/{product}', ProductController::class)->name('products.show
 
 Route::inertia('/politics', 'legal/politics')->name('politics');
 
-Route::redirect('/login', '/admin/login')->name('login');
-Route::redirect('/register', '/admin/login');
+Route::get('/login', fn () => redirect('/admin/login'))->name('login');
+Route::get('/register', fn () => redirect('/admin/login'));
+
+Route::post('/register', RegisterController::class)
+    ->middleware('throttle:10,1')
+    ->name('register');
+
+Route::post('/callback-request', CallbackRequestController::class)
+    ->middleware('throttle:10,1')
+    ->name('callback-request');
+
+Route::inertia('/profile', 'profile')
+    ->middleware('auth')
+    ->name('profile');
 
 Route::middleware(['auth'])->group(function () {
     Route::get('/api/documentation', function () {
