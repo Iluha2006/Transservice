@@ -133,4 +133,16 @@ return [
         'store' => env('APP_MAINTENANCE_STORE', 'database'),
     ],
 
+    /*
+    |--------------------------------------------------------------------------
+    | Application Maintenance Mode Enabled
+    |--------------------------------------------------------------------------
+    |
+    | This value determines whether the custom application maintenance mode
+    | is currently enabled. When true, all users without specific roles
+    | will be redirected to a maintenance page.
+    |
+    */
+
+    'maintenance_enabled' => env('APP_MAINTENANCE_ENABLED', false),
 ];

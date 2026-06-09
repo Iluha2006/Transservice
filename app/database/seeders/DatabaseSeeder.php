@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Database\Seeders;
 
+use GeekCo\CommerceJson\Database\Seeders\LoadTestDatabaseSeeder;
 use Illuminate\Database\Seeder;
 
 class DatabaseSeeder extends Seeder
@@ -20,6 +21,7 @@ class DatabaseSeeder extends Seeder
             ModeratorSeeder::class,
             DeveloperSeeder::class,
             SystemUserSeeder::class,
+            LoadTestDatabaseSeeder::class,
         ]);
     }
 }

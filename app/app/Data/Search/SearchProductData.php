@@ -1,0 +1,23 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Data\Search;
+
+use Spatie\LaravelData\Data;
+
+class SearchProductData extends Data
+{
+    public function __construct(
+        public string $id,
+        public string $name,
+        public ?string $code = null,
+        public ?string $barcode = null,
+        public ?string $brand = null,
+        public ?string $category = null,
+        public ?string $image = null,
+        public ?float $min_price = null,
+        public bool $in_stock = false,
+        public float $stock_quantity = 0,
+    ) {}
+}

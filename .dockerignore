@@ -35,6 +35,18 @@ docker-compose.test.yml
 /app/.phpunit.result.cache
 /app/.env
 
+# AI Agent configs (not needed in production)
+/app/AGENTS.md
+/app/CLAUDE.md
+/app/GEMINI.md
+/app/DESIGN.md
+/app/.agents/
+/app/.codex/
+/app/.cursor/
+/app/.gemini/
+/app/.junie/
+/app/.mcp.json
+
 # Build
 /app/public/hot
 /app/public/storage

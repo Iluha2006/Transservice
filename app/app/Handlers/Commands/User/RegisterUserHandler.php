@@ -9,6 +9,7 @@ use App\Enums\UserRoleEnum;
 use App\Enums\UserStatusEnum;
 use App\Handlers\Commands\BaseCommandHandler;
 use App\Interfaces\CommandInterface;
+use App\Jobs\SendRegistrationNotifications;
 use App\Models\User;
 use App\Repositories\UserRepository;
 use Illuminate\Database\Eloquent\Model;
@@ -43,6 +44,10 @@ final class RegisterUserHandler extends BaseCommandHandler
             ]);
 
             $user->assignRole(UserRoleEnum::User);
+
+            SendRegistrationNotifications::dispatch(
+                user: $user,
+            );
 
             return $user;
         });

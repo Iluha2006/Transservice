@@ -2,11 +2,19 @@
 
 namespace App\Providers;
 
+use App\Handlers\Queries\Product\GetProductDetailHandler;
+use App\Handlers\Queries\SearchProductsHandler;
+use App\Queries\Product\GetProductDetailQuery;
+use App\Queries\SearchProductsQuery;
 use App\Support\Faker\RuPhoneProvider;
 use Carbon\CarbonImmutable;
 use Faker\Generator;
+use GeekCo\CommerceJson\Bus\QueryBusInterface;
+use Illuminate\Cache\RateLimiting\Limit;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\URL;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Validation\Rules\Password;
@@ -28,7 +36,24 @@ class AppServiceProvider extends ServiceProvider
     {
         $this->configureFaker();
         $this->configureDefaults();
+        $this->configureQueryBus();
+        $this->configureRateLimiting();
         URL::forceScheme('https');
+    }
+
+    protected function configureQueryBus(): void
+    {
+        $bus = $this->app->make(QueryBusInterface::class);
+
+        $bus->register(
+            SearchProductsQuery::class,
+            fn ($query) => $this->app->make(SearchProductsHandler::class)->handle($query),
+        );
+
+        $bus->register(
+            GetProductDetailQuery::class,
+            fn ($query) => $this->app->make(GetProductDetailHandler::class)->handle($query),
+        );
     }
 
     protected function configureFaker(): void
@@ -41,6 +66,21 @@ class AppServiceProvider extends ServiceProvider
     /**
      * Configure default behaviors for production-ready applications.
      */
+    protected function configureRateLimiting(): void
+    {
+        RateLimiter::for('login', fn (Request $request): Limit => Limit::perMinute(5)
+            ->by($request->input('email').$request->ip())
+        );
+
+        RateLimiter::for('register', fn (Request $request): Limit => Limit::perMinute(10)
+            ->by($request->input('email').$request->ip())
+        );
+
+        RateLimiter::for('search', fn (Request $request): Limit => Limit::perMinute(30)
+            ->by($request->user()?->id ?: $request->ip())
+        );
+    }
+
     protected function configureDefaults(): void
     {
         Date::use(CarbonImmutable::class);

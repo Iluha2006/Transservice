@@ -1,17 +1,40 @@
 <?php
 
+use App\Http\Controllers\CallbackRequestController;
+use App\Http\Controllers\ProductController;
+use App\Http\Controllers\RegisterController;
+use App\Http\Controllers\SearchController;
 use Illuminate\Support\Facades\Route;
-use Laravel\Fortify\Features;
 
-Route::inertia('/', 'welcome', [
-    'canRegister' => Features::enabled(Features::registration()),
-])->name('home');
+Route::inertia('/', 'home')->name('home');
 
-Route::middleware(['auth', 'verified'])->group(function () {
-    Route::inertia('dashboard', 'dashboard')->name('dashboard');
-});
+Route::get('/maintenance', function () {
+    return response()->view('maintenance');
+})->name('maintenance');
 
-// Документация API
+Route::get('/search', SearchController::class)
+    ->middleware('throttle:search')
+    ->name('search');
+
+Route::get('/products/{product}', ProductController::class)->name('products.show');
+
+Route::inertia('/politics', 'legal/politics')->name('politics');
+
+Route::get('/login', fn () => redirect('/admin/login'))->name('login');
+Route::get('/register', fn () => redirect('/admin/login'));
+
+Route::post('/register', RegisterController::class)
+    ->middleware('throttle:10,1')
+    ->name('register');
+
+Route::post('/callback-request', CallbackRequestController::class)
+    ->middleware('throttle:10,1')
+    ->name('callback-request');
+
+Route::inertia('/profile', 'profile')
+    ->middleware('auth')
+    ->name('profile');
+
 Route::middleware(['auth'])->group(function () {
     Route::get('/api/documentation', function () {
         return view('api.documentation');
@@ -21,5 +44,3 @@ Route::middleware(['auth'])->group(function () {
         return response()->file(resource_path('api/spec.yaml'));
     })->name('api.spec');
 });
-
-require __DIR__.'/settings.php';
