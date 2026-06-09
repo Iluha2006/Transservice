@@ -8,6 +8,10 @@ use Illuminate\Support\Facades\Route;
 
 Route::inertia('/', 'home')->name('home');
 
+Route::get('/maintenance', function () {
+    return response()->view('maintenance');
+})->name('maintenance');
+
 Route::get('/search', SearchController::class)
     ->middleware('throttle:search')
     ->name('search');
