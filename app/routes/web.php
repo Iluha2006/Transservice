@@ -16,7 +16,7 @@ Route::get('/search', SearchController::class)
     ->middleware('throttle:search')
     ->name('search');
 
-Route::get('/products/{product}', ProductController::class)->name('products.show');
+
 
 Route::inertia('/politics', 'legal/politics')->name('politics');
 
@@ -34,6 +34,13 @@ Route::post('/callback-request', CallbackRequestController::class)
 Route::inertia('/profile', 'profile')
     ->middleware('auth')
     ->name('profile');
+
+ Route::get('/products', [ProductController::class, 'index'])->name('products.index');
+
+
+Route::get('/products/filter', [ProductController::class, 'filter'])->name('products.filter');
+
+
 
 Route::middleware(['auth'])->group(function () {
     Route::get('/api/documentation', function () {

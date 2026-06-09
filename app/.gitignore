@@ -43,3 +43,13 @@ frankenphp-worker.php
 .github
 .claude
 .agents
+
+# AI assistant files
+AGENTS.md
+CLAUDE.md
+.cursor/
+.claude/
+
+# Composer local
+composer.json
+composer.lock

@@ -10,6 +10,7 @@ import type {Auth} from '@/types/auth';
 
 const navLinks = [
     {label: "Ассортимент", href: "#"},
+     { label: "Каталог", href: "/product" },
     {label: "Оплата и доставка", href: "#"},
     {label: "Гарантия и возврат", href: "#"},
     {label: "О компании", href: "#"},
