@@ -23,6 +23,13 @@
             --ts-space-8: 2rem;
             --ts-space-10: 2.5rem;
             --ts-space-12: 3rem;
+            --ts-font-size-xs: 0.75rem;
+            --ts-font-size-sm: 0.875rem;
+            --ts-font-size-base: 1rem;
+            --ts-font-size-xl: 1.25rem;
+            --ts-font-size-2xl: 1.5rem;
+            --ts-font-weight-medium: 500;
+            --ts-font-weight-semibold: 600;
             --ts-radius-md: 0.5rem;
             --ts-radius-lg: 0.75rem;
             --ts-shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
@@ -75,14 +82,14 @@
         .logo path { transition: fill 250ms ease; }
 
         h1 {
-            font-size: 1.5rem;
-            font-weight: 600;
+            font-size: var(--ts-font-size-2xl);
+            font-weight: var(--ts-font-weight-semibold);
             margin-bottom: var(--ts-space-4);
             color: var(--ts-color-brand-blue);
         }
 
         p {
-            font-size: 0.875rem;
+            font-size: var(--ts-font-size-sm);
             line-height: 1.5;
             color: var(--ts-color-text-secondary);
             margin-bottom: var(--ts-space-6);
@@ -103,8 +110,8 @@
             padding: 0.5rem 1rem;
             background-color: var(--ts-color-bg-gray);
             border-radius: var(--ts-radius-md);
-            font-size: 0.75rem;
-            font-weight: 500;
+            font-size: var(--ts-font-size-xs);
+            font-weight: var(--ts-font-weight-medium);
             color: var(--ts-color-text-secondary);
             transition: background-color 250ms ease;
         }
