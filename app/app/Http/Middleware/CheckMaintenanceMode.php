@@ -48,6 +48,10 @@ class CheckMaintenanceMode
             ], 503);
         }
 
+        if (class_exists('\Debugbar')) {
+            \Debugbar::disable();
+        }
+
         return response()->view('maintenance', [], 503);
     }
 }
