@@ -8,6 +8,7 @@ use App\Enums\UserRoleEnum;
 use Closure;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Log;
 use Symfony\Component\HttpFoundation\Response;
 
 class CheckMaintenanceMode
@@ -21,8 +22,22 @@ class CheckMaintenanceMode
             return $next($request);
         }
 
-        // Allow health check, maintenance page preview, login, admin panel, and CommerceJSON API (auth:sanctum)
-        if ($request->is('up', 'maintenance', 'login', 'admin', 'admin/*', 'api/commercejson*')) {
+        // Allow health check, maintenance preview, login, admin panel (Livewire, Filament, Horizon),
+        // and CommerceJSON API (auth:sanctum)
+        if ($request->is(
+            'up',
+            'maintenance',
+            'login',
+            'admin',
+            'admin/*',
+            'livewire-*',
+            'api/commercejson',
+            'api/commercejson/*',
+            'horizon',
+            'horizon/*',
+            'filament/exports/*',
+            'filament/imports/*',
+        )) {
             return $next($request);
         }
 
@@ -35,6 +50,13 @@ class CheckMaintenanceMode
                 UserRoleEnum::Admin->value,
                 UserRoleEnum::Moderator->value,
             ])) {
+                Log::warning('Maintenance mode bypassed by user role', [
+                    'user_id' => $user->id,
+                    'role' => $user->roles->pluck('name')->implode(', '),
+                    'path' => $request->path(),
+                    'ip' => $request->ip(),
+                ]);
+
                 return $next($request);
             }
         }
@@ -45,13 +67,15 @@ class CheckMaintenanceMode
                     'code' => 503,
                     'message' => 'Service Unavailable',
                 ],
-            ], 503);
+            ], 503)
+                ->header('Cache-Control', 'no-cache, no-store, must-revalidate');
         }
 
-        if (class_exists('\Debugbar')) {
-            \Debugbar::disable();
+        if (app()->bound('debugbar')) {
+            app('debugbar')->disable();
         }
 
-        return response()->view('maintenance', [], 503);
+        return response()->view('maintenance', [], 503)
+            ->header('Cache-Control', 'no-cache, no-store, must-revalidate');
     }
 }
