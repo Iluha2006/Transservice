@@ -115,65 +115,83 @@ docker compose -f docker-compose.local.yml exec app php /var/www/html/artisan mi
 # OWASP Top 10 — Практические правила безопасности
 
 ## A01: Broken Access Control
-- Проверять права доступа в каждом контроллере/сервисе через Gate или Policy. Никогда не полагаться только на скрытие UI-элементов.
-- IDOR-защита: при запросе ресурса по `{id}` всегда проверять `$user->can('view', $resource)` или `$request->user()->id === $resource->user_id`.
+
+- Проверять права доступа в каждом контроллере/сервисе через Gate или Policy. Никогда не полагаться только на скрытие
+  UI-элементов.
+- IDOR-защита: при запросе ресурса по `{id}` всегда проверять `$user->can('view', $resource)` или
+  `$request->user()->id === $resource->user_id`.
 - API: использовать `spatie/laravel-permission` или кастомные middleware для разграничения ролей.
 
 ## A02: Cryptographic Failures
+
 - Пароли: только `Hash::make()` / `bcrypt()`, никогда `md5()`, `sha1()`, собственные алгоритмы.
 - Все HTTPS (уже настроено через Traefik). `config('app.force_https')` должен быть `true` в production.
 - API-ключи и секреты: хранить в `.env`, никогда в коде. Использовать `config('services.*')` для доступа.
 - Использовать `\Illuminate\Support\Str::random(64)` для генерации токенов, а не `uniqid()` или `mt_rand()`.
 
 ## A03: Injection
-- **SQL Injection**: всегда использовать Eloquent/Query Builder с PDO-параметрами. Никогда — `DB::raw()` с данными от пользователя. Если `DB::raw()` неизбежен — оборачивать через `bind()`.
-- **XSS**: React/Inertia экранирует данные по умолчанию через JSX. Не использовать `dangerouslySetInnerHTML`. Если нужно вывести HTML — использовать `DOMPurify` (установить и проверять).
-- **Command Injection**: `exec()`, `shell_exec()`, `system()`, `passthru()` запрещены без `escapeshellarg()`/`escapeshellcmd()`. Предпочитать `Process` из Symfony.
+
+- **SQL Injection**: всегда использовать Eloquent/Query Builder с PDO-параметрами. Никогда — `DB::raw()` с данными от
+  пользователя. Если `DB::raw()` неизбежен — оборачивать через `bind()`.
+- **XSS**: React/Inertia экранирует данные по умолчанию через JSX. Не использовать `dangerouslySetInnerHTML`. Если нужно
+  вывести HTML — использовать `DOMPurify` (установить и проверять).
+- **Command Injection**: `exec()`, `shell_exec()`, `system()`, `passthru()` запрещены без `escapeshellarg()`/
+  `escapeshellcmd()`. Предпочитать `Process` из Symfony.
 - **NoSQL Injection**: при использовании MongoDB — валидировать типы полей, экранировать regex-символы.
 
 ## A04: Insecure Design
+
 - Rate limiting на всех публичных endpoint'ах (`Route::middleware('throttle:60,1')`, `RateLimiter::for()`).
 - Валидация входных данных через Form Request или Spatie DTO. Никогда не доверять `$request->all()`.
 - CQRS: Команды и Query разделены — в Query никогда не делать write-операций.
 - Idempotency: POST endpoint'ы обрабатывать через idempotency-key (UUID запроса) для защиты от дублей.
 
 ## A05: Security Misconfiguration
+
 - `APP_DEBUG=false` в production. Проверено в `.env.production`.
 - CORS: настроен только для нужных origin'ов через `config/cors.php`.
-- HTTP Headers: `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Strict-Transport-Security`, `X-XSS-Protection` — настроены через middleware.
+- HTTP Headers: `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Strict-Transport-Security`,
+  `X-XSS-Protection` — настроены через middleware.
 - Отключить регистрацию (Fortify) если B2B-платформа: только приглашения администратором.
 
 ## A06: Vulnerable and Outdated Components
+
 - Регулярно запускать `composer audit` и `npm audit`.
 - Обновления: `composer update` с проверкой `composer outdated`.
 - После обновления пакета — проверять changelog на breaking changes и security fixes.
 
 ## A07: Identification and Authentication Failures
+
 - Fortify: `'login' => ['username' => 'email']`. Логин только по email + пароль.
 - Блокировка аккаунта после N неудачных попыток (через Fortify или кастомный `LoginResponse`).
-- Session timeout: `config('session.lifetime')` = 120 минут. Привилегированные действия требуют повторной аутентификации.
+- Session timeout: `config('session.lifetime')` = 120 минут. Привилегированные действия требуют повторной
+  аутентификации.
 - Уведомление при входе с нового устройства (email/telegram).
 - Пароль: минимум 12 символов, регулярное выражение на сложность, плюс `password` в `compromised()` (HaveIBeenPwned).
 - 2FA: реализовать через Laravel Fortify (TwoFactorAuthenticatable).
 
 ## A08: Software and Data Integrity Failures
+
 - Подписанные compose-образы: проверять digest в docker-compose.
 - CSP (Content Security Policy) хеши: генерировать через middleware, не инлайнить скрипты без nonce.
 - S3/CDN: проверять checksum файлов при загрузке, не доверять Content-Type из заголовка запроса.
 
 ## A09: Security Logging and Monitoring Failures
+
 - Все значимые события логировать: логины, импорты, экспорты, блокировки, ошибки 403/404/500.
 - Использовать `Log::channel('security')` для security-событий.
 - Horizon: мониторинг очередей через дашборд.
 - Мониторинг: Sentry или аналог для ошибок 500, алерты на email/slack при аномалиях.
 
 ## A10: Server-Side Request Forgery (SSRF)
+
 - Если приложение делает HTTP-запросы к внешним сервисам — валидировать URL (allowlist доменов).
 - Запрещено передавать пользовательский ввод в URL внешних запросов без строгой валидации (regex/пул разрешённых).
 - Использовать `guzzlehttp/guzzle` с таймаутами: `timeout => 5, connect_timeout => 3`.
 - При запросах к внутренним сервисам — изолировать через сетевые политики Docker.
 
 ## General PHP/Laravel Security
+
 - Массовое присвоение: `$fillable` или `$guarded` в моделях обязательны.
 - Serialization: не использовать `unserialize()` с внешними данными.
 - File uploads: валидировать MIME через `mimes:pdf,doc,docx,jpg,png`, max размер через `max:10240`.
@@ -318,6 +336,15 @@ work in that domain—don't wait until you're stuck.
 - Laravel can be deployed using [Laravel Cloud](https://cloud.laravel.com/), which is the fastest way to deploy and
   scale production Laravel applications.
 
+=== tests rules ===
+
+# Test Enforcement
+
+- Every change must be programmatically tested. Write a new test or update an existing test, then run the affected tests
+  to make sure they pass.
+- Run the minimum number of tests needed to ensure code quality and speed. Use `php artisan test --compact` with a
+  specific filename or filter.
+
 === inertia-laravel/core rules ===
 
 # Inertia
@@ -388,22 +415,17 @@ work in that domain—don't wait until you're stuck.
 
 === octane/core rules ===
 
-# Octane
+# Laravel Octane
 
-- Octane boots the application once and reuses it across requests, so singletons persist between requests.
-- The Laravel container's `scoped` method may be used as a safe alternative to `singleton`.
-- Never inject the container, request, or config repository into a singleton's constructor; use a resolver closure or
-  `bind()` instead:
+This application uses Laravel Octane, a long-running PHP server. The application bootstraps once and handles many
+requests within the same process.
 
-```php
-// Bad
-$this->app->singleton(Service::class, fn (Application $app) => new Service($app['request']));
+- Never store request-specific state in singletons or static properties, because it can leak across requests.
+- Use `config('octane.server')` to detect the active driver (`swoole`, `roadrunner`, or `frankenphp`).
+- Prefer scoped bindings (`$this->app->scoped()`) over singletons for per-request services.
 
-// Good
-$this->app->singleton(Service::class, fn () => new Service(fn () => request()));
-```
-
-- Never append to static properties, as they accumulate in memory across requests.
+When working on Octane-specific features (concurrency, shared tables, memory, driver configuration, testing), invoke
+`octane-development` for detailed rules.
 
 === wayfinder/core rules ===
 
