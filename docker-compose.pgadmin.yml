@@ -12,8 +12,7 @@ services:
           cpus: '0.5'
           memory: 512M
     volumes:
-      - pgadmin-data:/pgadmin4
-      - pgadmin-sessions:/var/lib/pgadmin/sessions
+      - pgadmin-data:/var/lib/pgadmin
     environment:
       - PGADMIN_DEFAULT_EMAIL=${PGADMIN_EMAIL:?PGADMIN_EMAIL is required}
       - PGADMIN_DEFAULT_PASSWORD=${PGADMIN_PASSWORD:?PGADMIN_PASSWORD is required}
@@ -43,4 +42,3 @@ services:
 
 volumes:
   pgadmin-data:
-  pgadmin-sessions:
