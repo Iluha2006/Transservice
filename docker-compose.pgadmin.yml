@@ -1,0 +1,47 @@
+services:
+
+  pgadmin:
+    restart: always
+    image: dpage/pgadmin4:9.15
+    deploy:
+      resources:
+        limits:
+          cpus: '1'
+          memory: 1G
+        reservations:
+          cpus: '0.5'
+          memory: 512M
+    volumes:
+      - pgadmin-data:/pgadmin4
+      - pgadmin-sessions:/var/lib/pgadmin/sessions
+    environment:
+      - PGADMIN_DEFAULT_EMAIL=${PGADMIN_EMAIL:?PGADMIN_EMAIL is required}
+      - PGADMIN_DEFAULT_PASSWORD=${PGADMIN_PASSWORD:?PGADMIN_PASSWORD is required}
+      - PGADMIN_CONFIG_SERVER_MODE=True
+      - PGADMIN_CONFIG_MASTER_PASSWORD_REQUIRED=True
+      - PGADMIN_CONFIG_ENHANCED_COOKIE_PROTECTION=True
+      - PGADMIN_CONFIG_CONSOLE_LOG_LEVEL=${PGADMIN_LOG_LEVEL:-WARNING}
+      - PGADMIN_CONFIG_LOGIN_BANNER="Authorized access only. All activity is logged."
+      - PGADMIN_CONFIG_ALLOW_SAVE_PASSWORD=${PGADMIN_ALLOW_SAVE_PASSWORD:-False}
+      - PGADMIN_CONFIG_MAX_LOGIN_ATTEMPTS=${PGADMIN_MAX_LOGIN_ATTEMPTS:-5}
+      - PGADMIN_CONFIG_SESSION_EXPIRATION_TIME=${PGADMIN_SESSION_EXPIRATION:-24}
+      - PGADMIN_CONFIG_GLOBALLY_DELIVERABLE=False
+      - PGADMIN_CONFIG_SERVER_ADMIN_EMAIL=${PGADMIN_ADMIN_EMAIL:-${PGADMIN_EMAIL}}
+      - TZ=${TZ:-Europe/Moscow}
+    healthcheck:
+      test: wget --no-verbose --tries=1 --spider http://127.0.0.1/misc/ping || exit 1
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+    security_opt:
+      - no-new-privileges:true
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+volumes:
+  pgadmin-data:
+  pgadmin-sessions:
