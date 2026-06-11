@@ -1855,12 +1855,12 @@
             "source": {
                 "type": "git",
                 "url": "https://github.com/geekcodev/laravel-commercejson.git",
-                "reference": "e30e8e888a78e7ab99fdee7f681edefd1b0367f3"
+                "reference": "e0d43197f860b15442635c7a1808e1ed34806b46"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/geekcodev/laravel-commercejson/zipball/e30e8e888a78e7ab99fdee7f681edefd1b0367f3",
-                "reference": "e30e8e888a78e7ab99fdee7f681edefd1b0367f3",
+                "url": "https://api.github.com/repos/geekcodev/laravel-commercejson/zipball/e0d43197f860b15442635c7a1808e1ed34806b46",
+                "reference": "e0d43197f860b15442635c7a1808e1ed34806b46",
                 "shasum": ""
             },
             "require": {
@@ -1919,7 +1919,7 @@
                 "issues": "https://github.com/geekcodev/laravel-commercejson/issues",
                 "source": "https://github.com/geekcodev/laravel-commercejson/tree/main"
             },
-            "time": "2026-06-11T07:31:49+00:00"
+            "time": "2026-06-11T08:03:30+00:00"
         },
         {
             "name": "graham-campbell/result-type",
