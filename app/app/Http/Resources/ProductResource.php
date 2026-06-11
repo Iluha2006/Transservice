@@ -2,7 +2,7 @@
 
 namespace App\Http\Resources;
 
-use App\Data\DeliveryDaysData;
+use GeekCo\CommerceJson\Enums\CurrencyEnum;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
@@ -13,11 +13,11 @@ class ProductResource extends JsonResource
         $offer = $this->offers->first();
 
         $price = 0;
-        $currency = 'RUB';
+        $currency = CurrencyEnum::RUB;
         if ($offer && $offer->prices) {
             $offerPrice = $offer->prices->first();
             $price = $offerPrice?->price_amount ?? 0;
-            $currency = $offerPrice?->price_currency ?? 'RUB';
+            $currency = CurrencyEnum::tryFrom($offerPrice?->price_currency) ?? CurrencyEnum::RUB;
         }
 
         $stock = 0;
@@ -25,18 +25,15 @@ class ProductResource extends JsonResource
             $stock = $offer->stocks->sum('quantity');
         }
 
-  
-     
-
         return [
-            'id'  => $this->id,
-            'name'=> $this->name,
-            'article'=> $this->code ,
-            'supplier' => $this->manufacturer_brand ,
-            'price'  => (float) $price,
+            'id' => $this->id,
+            'name' => $this->name,
+            'article' => $this->code,
+            'supplier' => $this->manufacturer_brand,
+            'price' => (float) $price,
             'stock' => (int) $stock,
-            'delivery_days' => 3 ,     
-            'currency'  => $currency,
+            'delivery_days' => 3,
+            'currency' => $currency->value,
         ];
     }
 }

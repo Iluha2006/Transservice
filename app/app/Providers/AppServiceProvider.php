@@ -4,10 +4,8 @@ namespace App\Providers;
 
 use App\Handlers\Queries\Product\GetProductDetailHandler;
 use App\Handlers\Queries\SearchProductsHandler;
-use App\Interfaces\ProductRepositoryInterface;
 use App\Queries\Product\GetProductDetailQuery;
 use App\Queries\SearchProductsQuery;
-use App\Repositories\ProductRepository;
 use App\Support\Faker\RuPhoneProvider;
 use Carbon\CarbonImmutable;
 use Faker\Generator;
@@ -26,13 +24,7 @@ class AppServiceProvider extends ServiceProvider
     /**
      * Register any application services.
      */
-    public function register(): void
-    {
-        $this->app->bind(
-            ProductRepositoryInterface::class,
-          ProductRepository::class
-        );
-    }
+    public function register(): void {}
 
     /**
      * Bootstrap any application services.

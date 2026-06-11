@@ -16,8 +16,6 @@ Route::get('/search', SearchController::class)
     ->middleware('throttle:search')
     ->name('search');
 
-
-
 Route::inertia('/politics', 'legal/politics')->name('politics');
 
 Route::get('/login', fn () => redirect('/admin/login'))->name('login');
@@ -35,12 +33,8 @@ Route::inertia('/profile', 'profile')
     ->middleware('auth')
     ->name('profile');
 
- Route::get('/products', [ProductController::class, 'index'])->name('products.index');
-
-
+Route::get('/products', [ProductController::class, 'index'])->name('products.index');
 Route::get('/products/filter', [ProductController::class, 'filter'])->name('products.filter');
-
-
 
 Route::middleware(['auth'])->group(function () {
     Route::get('/api/documentation', function () {

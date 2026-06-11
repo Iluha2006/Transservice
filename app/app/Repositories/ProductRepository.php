@@ -1,149 +1,101 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Repositories;
 
 use App\Data\Product\GetFilteredProductsQueryData;
-use App\Interfaces\ProductRepositoryInterface;
-use Illuminate\Database\Eloquent\Builder;
-use GeekCo\CommerceJson\Models\Product;
+use App\Data\Product\Option\PriceRangeData;
+use App\Data\Product\Option\SortOptionData;
 use GeekCo\CommerceJson\Models\OfferPrice;
-use GeekCo\CommerceJson\Models\Category;
-use GeekCo\CommerceJson\Models\Counterparty;
-use GeekCo\CommerceJson\Models\Warehouse;
+use GeekCo\CommerceJson\Models\Product;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
-use Illuminate\Support\Facades\DB;
+use Illuminate\Database\Eloquent\Builder;
 
-class ProductRepository implements ProductRepositoryInterface
+class ProductRepository extends BaseRepository
 {
-    public function getActiveProductsQuery(): Builder
+    public function __construct(Product $model)
     {
-        return Product::query()->where('is_active', true);
+        parent::__construct($model);
     }
-    
-    public function applyFilters(Builder $query, array $filters): Builder
+
+    public function getFilteredProducts(GetFilteredProductsQueryData $data): LengthAwarePaginator
     {
-        if (!empty($filters['price_min']) || !empty($filters['price_max'])) {
-            $query->whereHas('offers.prices', function ($q) use ($filters) {
-                if (!empty($filters['price_min'])) {
-                    $q->where('price_amount', '>=', (float) $filters['price_min']);
-                }
-                if (!empty($filters['price_max'])) {
-                    $q->where('price_amount', '<=', (float) $filters['price_max']);
-                }
-            });
-        }
-        
-        if (!empty($filters['category_id'])) {
-            $query->where('category_id', $filters['category_id']);
-        }
-    
-        if (!empty($filters['partner_id'])) {
-            $query->where('manufacturer_id', $filters['partner_id']);
-        }
- 
-        if (!empty($filters['warehouse_id'])) {
-            $query->whereHas('offers.stocks', function ($q) use ($filters) {
-                $q->where('warehouse_id', $filters['warehouse_id']);
-            });
-        }
-        
-        return $query;
-    }
-    
-    public function paginateWithRelations(Builder $query, int $perPage): LengthAwarePaginator
-    {
+        $query = $this->newQuery()->where('is_active', true);
+
+        $query = $this->applyFilters($query, $data);
+        $query = $this->applySorting($query, $data->sort ?? 'default');
+
         return $query
             ->with(['offers.prices', 'offers.stocks'])
-            ->paginate($perPage);
+            ->paginate($data->perPage);
     }
-    
-    public function getFilteredProducts(GetFilteredProductsQueryData $query): LengthAwarePaginator
+
+    private function applyFilters(Builder $query, GetFilteredProductsQueryData $filters): Builder
     {
-        $queryBuilder = $this->getActiveProductsQuery();
-    
-        $filters = array_filter([
-            'price_min' => $query->price_min,
-            'price_max' => $query->price_max,
-            'category_id' => $query->category_id,
-            'partner_id' => $query->partner_id,
-            'warehouse_id' => $query->warehouse_id,
-        ], fn($value) => !is_null($value));
-        
-        if (!empty($filters)) {
-            $queryBuilder = $this->applyFilters($queryBuilder, $filters);
+        if ($filters->price_min !== null || $filters->price_max !== null) {
+            $query->whereHas('offers.prices', function ($q) use ($filters) {
+                if ($filters->price_min !== null) {
+                    $q->where('price_amount', '>=', $filters->price_min);
+                }
+                if ($filters->price_max !== null) {
+                    $q->where('price_amount', '<=', $filters->price_max);
+                }
+            });
         }
-        
-      
-        $sort = $query->sort ?? 'default';
-        $queryBuilder = $this->applySorting($queryBuilder, $sort);
-        
-        return $this->paginateWithRelations($queryBuilder, $query->perPage);
+
+        if ($filters->category_id !== null) {
+            $query->where('category_id', $filters->category_id);
+        }
+
+        if ($filters->partner_id !== null) {
+            $query->where('manufacturer_id', $filters->partner_id);
+        }
+
+        if ($filters->warehouse_id !== null) {
+            $query->whereHas('offers.stocks', function ($q) use ($filters) {
+                $q->where('warehouse_id', $filters->warehouse_id);
+            });
+        }
+
+        return $query;
     }
-    
-    
+
     private function applySorting(Builder $query, string $sort): Builder
     {
-        switch ($sort) {
-            case 'price_asc':
-                return $query->leftJoin('offers', 'products.id', '=', 'offers.product_id')
-                    ->leftJoin('offer_prices', 'offers.id', '=', 'offer_prices.offer_id')
-                    ->select('products.*')
-                    ->groupBy('products.id')
-                    ->orderByRaw('MIN(offer_prices.price_amount) ASC');
-                    
-            case 'price_desc':
-                return $query->leftJoin('offers', 'products.id', '=', 'offers.product_id')
-                    ->leftJoin('offer_prices', 'offers.id', '=', 'offer_prices.offer_id')
-                    ->select('products.*')
-                    ->groupBy('products.id')
-                    ->orderByRaw('MAX(offer_prices.price_amount) DESC');
-                    
-            default:
-                return $query->orderBy('products.id', 'desc');
-        }
+        return match ($sort) {
+            'price_asc' => $query
+                ->leftJoin('offers', 'products.id', '=', 'offers.product_id')
+                ->leftJoin('offer_prices', 'offers.id', '=', 'offer_prices.offer_id')
+                ->select('products.*')
+                ->groupBy('products.id')
+                ->orderByRaw('MIN(offer_prices.price_amount) ASC'),
+
+            'price_desc' => $query
+                ->leftJoin('offers', 'products.id', '=', 'offers.product_id')
+                ->leftJoin('offer_prices', 'offers.id', '=', 'offer_prices.offer_id')
+                ->select('products.*')
+                ->groupBy('products.id')
+                ->orderByRaw('MAX(offer_prices.price_amount) DESC'),
+
+            default => $query->orderBy('products.id', 'desc'),
+        };
     }
-    
-    public function getPriceRange(): array
+
+    public function getPriceRange(): PriceRangeData
     {
-        return [
-            'min' => (float) (OfferPrice::min('price_amount') ?? 0),
-            'max' => (float) (OfferPrice::max('price_amount') ?? 0),
-        ];
+        return new PriceRangeData(
+            min: (float) (OfferPrice::min('price_amount') ?? 0),
+            max: (float) (OfferPrice::max('price_amount') ?? 0),
+        );
     }
-    
+
     public function getAvailableSorts(): array
     {
         return [
-            ['value' => 'default', 'label' => 'По умолчанию'],
-            ['value' => 'price_asc', 'label' => 'Цена: по возрастанию'],
-            ['value' => 'price_desc', 'label' => 'Цена: по убыванию'],
+            new SortOptionData(value: 'default', label: 'По умолчанию'),
+            new SortOptionData(value: 'price_asc', label: 'Цена: по возрастанию'),
+            new SortOptionData(value: 'price_desc', label: 'Цена: по убыванию'),
         ];
-    }
-    
-    public function getCategories(): array
-    {
-        return Category::where('is_active', true)
-            ->orderBy('name')
-            ->get(['id', 'name'])
-            ->map(fn($c) => ['value' => $c->id, 'label' => $c->name])
-            ->toArray();
-    }
-    
-    public function getPartners(): array
-    {
-        return Counterparty::where('is_active', true)
-            ->orderBy('name')
-            ->get(['id', 'name'])
-            ->map(fn($c) => ['value' => $c->id, 'label' => $c->name])
-            ->toArray();
-    }
-    
-    public function getWarehouses(): array
-    {
-        return Warehouse::where('is_active', true)
-            ->orderBy('name')
-            ->get(['id', 'name'])
-            ->map(fn($w) => ['value' => $w->id, 'label' => $w->name])
-            ->toArray();
     }
 }

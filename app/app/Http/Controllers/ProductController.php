@@ -5,13 +5,17 @@ declare(strict_types=1);
 namespace App\Http\Controllers;
 
 use App\Data\Product\GetFilteredProductsQueryData;
+use App\Handlers\Queries\Product\GetFilteredProductsHandler;
+use App\Handlers\Queries\Product\GetFilterOptionsHandler;
 use App\Http\Resources\ProductResource;
-use App\Queries\Product\GetFilteredProductsHandler;
-use App\Queries\Product\GetFilterOptionsQuery;
 use App\Queries\Product\GetProductDetailQuery;
+use App\Repositories\CategoryRepository;
+use App\Repositories\CounterpartyRepository;
+use App\Repositories\ProductRepository;
+use App\Repositories\WarehouseRepository;
 use GeekCo\CommerceJson\Bus\QueryBusInterface;
-use GeekCo\CommerceJson\Models\Product as ModelsProduct;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
 use Inertia\Inertia;
@@ -21,47 +25,31 @@ class ProductController extends Controller
 {
     public function __construct(
         private readonly QueryBusInterface $queryBus,
+        private readonly GetFilteredProductsHandler $filteredProductsHandler,
+        private readonly GetFilterOptionsHandler $filterOptionsHandler,
+        private readonly ProductRepository $productRepository,
+        private readonly CategoryRepository $categoryRepository,
+        private readonly CounterpartyRepository $counterpartyRepository,
+        private readonly WarehouseRepository $warehouseRepository,
     ) {}
 
-    /**
-     * Главная страница товаров (список)
-     */
-    public function index()
+    public function filter(): JsonResponse
     {
-        $products = ModelsProduct::with([
-                'offers.stocks',      
-                'offers.prices',      
-            ])
-            ->where('is_active', true)
-            ->paginate(20);
-        
-        $optionsHandler = app(GetFilterOptionsQuery::class);
-        $options = $optionsHandler->handle();
-        
+        return response()->json(
+            $this->filterOptionsHandler->handle(),
+        );
+    }
+
+    public function index(GetFilteredProductsQueryData $query)
+    {
+        $products = $this->filteredProductsHandler->handle($query);
+
         return Inertia::render('Products/Index', [
             'products' => ProductResource::collection($products),
-            ...$options
+            ...$this->filterOptionsHandler->handle(),
         ]);
     }
-    
-   
-    public function filter(
-        GetFilteredProductsQueryData $query,  
-        GetFilteredProductsHandler $productsHandler,
-        GetFilterOptionsQuery $optionsHandler
-    ) {
-        $products = $productsHandler->handle($query);
-        $options = $optionsHandler->handle();
-        
-        return Inertia::render('Products/Index', [
-            'products' => ProductResource::collection($products), 
-            ...$options 
-        ]);
-    }
-    
-    /**
-     * Детальная страница товара (один товар)
-     */
+
     public function __invoke(Request $request, string $product): Response
     {
         if (! Str::isUuid($product)) {
