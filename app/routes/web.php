@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\CallbackRequestController;
 use App\Http\Controllers\CartController;
+use App\Http\Controllers\CheckoutController;
 use App\Http\Controllers\ProductController;
 use App\Http\Controllers\RegisterController;
 use App\Http\Controllers\SearchController;
@@ -18,7 +19,6 @@ Route::get('/search', SearchController::class)
     ->name('search');
 
 Route::inertia('/politics', 'legal/politics')->name('politics');
-Route::get('/cart', [CartController::class, 'index'])->name('cart.index');
 Route::get('/login', fn () => redirect('/admin/login'))->name('login');
 Route::get('/register', fn () => redirect('/admin/login'));
 
@@ -38,7 +38,22 @@ Route::get('/products', [ProductController::class, 'index'])->name('products.ind
 Route::get('/products/filter', [ProductController::class, 'filter'])->name('products.filter');
 Route::get('/products/{product}', [ProductController::class, '__invoke'])->name('products.show');
 
-Route::middleware(['auth'])->group(function () {
+Route::middleware(['auth', 'throttle:60,1'])->group(function () {
+    Route::get('/cart', [CartController::class, 'index'])->name('cart.index');
+    Route::post('/cart/add', [CartController::class, 'add'])
+        ->middleware('commercejson.idempotency')
+        ->name('cart.add');
+    Route::patch('/cart/{cartItem}', [CartController::class, 'update'])
+        ->middleware('commercejson.idempotency')
+        ->name('cart.update');
+    Route::delete('/cart/{cartItem}', [CartController::class, 'remove'])
+        ->middleware('commercejson.idempotency')
+        ->name('cart.remove');
+
+    Route::post('/checkout', CheckoutController::class)
+        ->middleware('commercejson.idempotency')
+        ->name('checkout');
+
     Route::get('/api/documentation', function () {
         return view('api.documentation');
     })->name('api.documentation');

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use App\Providers\AppServiceProvider;
 use App\Providers\CallbackServiceProvider;
+use App\Providers\CartServiceProvider;
 use App\Providers\Filament\AdminPanelProvider;
 use App\Providers\FortifyServiceProvider;
 use App\Providers\HorizonServiceProvider;
@@ -16,6 +17,7 @@ return [
     FortifyServiceProvider::class,
     HorizonServiceProvider::class,
     CallbackServiceProvider::class,
+    CartServiceProvider::class,
     UserServiceProvider::class,
     CommerceJsonServiceProvider::class,
 ];
