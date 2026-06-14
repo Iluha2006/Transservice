@@ -1,6 +1,6 @@
 import { ShoppingCart, Check } from 'lucide-react';
 import { memo } from 'react';
-import { formatPrice } from '../../utils/Cart/PriceFormatter';
+import { formatPrice } from '../../utils/format';
 
 interface ProductFooterProps {
     price: number;

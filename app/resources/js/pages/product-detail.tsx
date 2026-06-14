@@ -9,9 +9,9 @@ import {Footer} from '@/components/Footer';
 import {Header} from '@/components/Header';
 import {OffersTable} from '@/components/product/OffersTable';
 import {TechSpecs} from '@/components/product/TechSpecs';
+import {cartApi} from '@/services/cartApi';
 import type {ProductDetail, Recommendation} from '@/types/product';
 import {formatPrice, stockLabel} from '@/utils/format';
-import {cartApi} from '@/services/cartApi';
 
 interface Props {
     product: ProductDetail;
@@ -54,7 +54,9 @@ function ProductCard({product}: { product: ProductDetail }) {
     const handleAddToCart = () => {
         const offerId = (product.offers?.[0] as Record<string, string> | undefined)?.id;
 
-        if (!offerId) return;
+        if (!offerId)  {
+                return
+            }
 
         cartApi.add(offerId, qty);
 
