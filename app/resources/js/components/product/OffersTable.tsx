@@ -2,6 +2,7 @@ import {ShoppingCart, SlidersHorizontal} from 'lucide-react';
 import {useState} from 'react';
 import type {OfferItem} from '@/types/product';
 import {formatPrice, stockLabel} from '@/utils/format';
+import {cartApi} from '@/services/cartApi';
 
 interface Props {
     offers: OfferItem[];
@@ -9,7 +10,14 @@ interface Props {
 
 function OfferRow({offer, idx}: { offer: OfferItem; idx: number }) {
     const [qty, setQty] = useState(1);
+    const [adding, setAdding] = useState(false);
     const bg = idx % 2 === 0 ? '#FFFFFF' : '#F5F7F9';
+
+    const handleAddToCart = () => {
+        cartApi.add(offer.id, qty);
+        setAdding(true);
+        setTimeout(() => setAdding(false), 1500);
+    };
 
     return (
         <tr className="transition-colors cursor-pointer"
@@ -51,12 +59,12 @@ function OfferRow({offer, idx}: { offer: OfferItem; idx: number }) {
                                 onClick={() => setQty(qty + 1)}>+
                         </button>
                     </div>
-                    <button
-                        className="flex items-center gap-1.5 px-4 py-2 text-xs font-semibold text-white rounded whitespace-nowrap leading-none"
-                        style={{backgroundColor: '#1A4F7E'}}
-                        onMouseEnter={(e) => (e.currentTarget.style.backgroundColor = '#15406A')}
-                        onMouseLeave={(e) => (e.currentTarget.style.backgroundColor = '#1A4F7E')}>
-                        <ShoppingCart className="w-3 h-3"/> В корзину
+                    <button onClick={handleAddToCart}
+                        className="flex items-center gap-1.5 px-4 py-2 text-xs font-semibold text-white rounded whitespace-nowrap leading-none transition-colors"
+                        style={{backgroundColor: adding ? '#16a34a' : '#1A4F7E'}}
+                        onMouseEnter={(e) => !adding && (e.currentTarget.style.backgroundColor = '#15406A')}
+                        onMouseLeave={(e) => !adding && (e.currentTarget.style.backgroundColor = '#1A4F7E')}>
+                        <ShoppingCart className="w-3 h-3"/> {adding ? 'Добавлено' : 'В корзину'}
                     </button>
                 </div>
             </td>
@@ -65,6 +73,14 @@ function OfferRow({offer, idx}: { offer: OfferItem; idx: number }) {
 }
 
 function OfferCard({offer}: { offer: OfferItem }) {
+    const [adding, setAdding] = useState(false);
+
+    const handleAddToCart = () => {
+        cartApi.add(offer.id, 1);
+        setAdding(true);
+        setTimeout(() => setAdding(false), 1500);
+    };
+
     return (
         <div className="bg-white border border-[#D0D5DD] rounded-lg p-4">
             <div className="flex items-start justify-between mb-2">
@@ -83,9 +99,10 @@ function OfferCard({offer}: { offer: OfferItem }) {
                     <span className="font-bold text-base text-[#2C3E50]">{formatPrice(offer.price)}</span>
                     <span className="text-xs text-green-700 font-medium ml-2">{stockLabel(offer.stock_quantity)}</span>
                 </div>
-                <button className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-white rounded"
-                        style={{backgroundColor: '#1A4F7E'}}>
-                    <ShoppingCart className="w-3.5 h-3.5"/> В корзину
+                <button onClick={handleAddToCart}
+                        className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-white rounded transition-colors"
+                        style={{backgroundColor: adding ? '#16a34a' : '#1A4F7E'}}>
+                    <ShoppingCart className="w-3.5 h-3.5"/> {adding ? 'Добавлено' : 'В корзину'}
                 </button>
             </div>
         </div>

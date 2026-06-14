@@ -4,13 +4,15 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers;
 
-use App\Data\Cart\AddOfferData;
 use App\Data\Cart\CartData;
 use App\Models\CartItem;
 use App\Services\CartService;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
+use Inertia\Inertia;
+use Inertia\Response;
 
 class CartController extends Controller
 {
@@ -18,37 +20,36 @@ class CartController extends Controller
         private readonly CartService $cartService,
     ) {}
 
-    public function index(Request $request): JsonResponse
+    public function index(Request $request): Response
     {
         $cart = $this->cartService->getCart(
-            userId: $request->user()->id,
-            sessionId: null,
+            userId: $request->user()?->id,
+            sessionId: $request->session()->getId(),
         );
 
-        if (! $cart) {
-            return response()->json((new CartData(items: [], total: 0, count: 0))->toArray());
-        }
-
-        return response()->json(CartData::fromModel($cart)->toArray());
-    }
-
-    public function add(Request $request, AddOfferData $data): JsonResponse
-    {
-        $cart = $this->cartService->addOffer(
-            userId: $request->user()->id,
-            sessionId: null,
-            offerId: $data->offer_id,
-            quantity: $data->quantity,
-        );
-
-        return response()->json([
-            'message' => 'Item added to cart',
-            'count' => $cart->items->sum('quantity'),
-            'total' => $cart->total,
+        return Inertia::render('Cart/ProductCart', [
+            'cart' => $cart ? CartData::fromModel($cart) : null,
         ]);
     }
 
-    public function update(Request $request, CartItem $cartItem): JsonResponse
+    public function add(Request $request): RedirectResponse
+    {
+        $validated = $request->validate([
+            'offer_id' => ['required', 'string', 'uuid'],
+            'quantity' => ['required', 'integer', 'min:1', 'max:99'],
+        ]);
+
+        $this->cartService->addOffer(
+            userId: $request->user()->id,
+            sessionId: null,
+            offerId: $validated['offer_id'],
+            quantity: (int) $validated['quantity'],
+        );
+
+        return redirect()->back();
+    }
+
+    public function update(Request $request, CartItem $cartItem): RedirectResponse
     {
         Gate::authorize('update', $cartItem->cart);
 
@@ -56,20 +57,31 @@ class CartController extends Controller
             'quantity' => ['required', 'integer', 'min:1', 'max:99'],
         ]);
 
-        $item = $this->cartService->updateItemQuantity($cartItem, (int) $validated['quantity']);
+        $this->cartService->updateItemQuantity($cartItem, (int) $validated['quantity']);
 
-        return response()->json([
-            'message' => 'Quantity updated',
-            'subtotal' => $item->subtotal,
-        ]);
+        return redirect()->back();
     }
 
-    public function remove(Request $request, CartItem $cartItem): JsonResponse
+    public function remove(Request $request, CartItem $cartItem): RedirectResponse
     {
         Gate::authorize('delete', $cartItem->cart);
 
         $this->cartService->removeItem($cartItem);
 
-        return response()->json(['message' => 'Item removed from cart']);
+        return redirect()->back();
+    }
+
+    public function clear(Request $request): RedirectResponse
+    {
+        $cart = $this->cartService->getCart(
+            userId: $request->user()?->id,
+            sessionId: $request->session()->getId(),
+        );
+
+        if ($cart) {
+            $this->cartService->clearCart($cart);
+        }
+
+        return redirect()->back();
     }
 }

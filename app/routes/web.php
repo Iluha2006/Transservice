@@ -18,7 +18,6 @@ Route::get('/search', SearchController::class)
     ->name('search');
 
 Route::inertia('/politics', 'legal/politics')->name('politics');
-
 Route::get('/login', fn () => redirect('/admin/login'))->name('login');
 Route::get('/register', fn () => redirect('/admin/login'));
 
@@ -36,9 +35,11 @@ Route::inertia('/profile', 'profile')
 
 Route::get('/products', [ProductController::class, 'index'])->name('products.index');
 Route::get('/products/filter', [ProductController::class, 'filter'])->name('products.filter');
+Route::get('/products/{product}', [ProductController::class, '__invoke'])->name('products.show');
+
+Route::get('/cart', [CartController::class, 'index'])->name('cart.index');
 
 Route::middleware(['auth', 'throttle:60,1'])->group(function () {
-    Route::get('/cart', [CartController::class, 'index'])->name('cart.index');
     Route::post('/cart/add', [CartController::class, 'add'])
         ->middleware('commercejson.idempotency')
         ->name('cart.add');
@@ -48,6 +49,8 @@ Route::middleware(['auth', 'throttle:60,1'])->group(function () {
     Route::delete('/cart/{cartItem}', [CartController::class, 'remove'])
         ->middleware('commercejson.idempotency')
         ->name('cart.remove');
+    Route::post('/cart/clear', [CartController::class, 'clear'])
+        ->name('cart.clear');
 
     Route::get('/api/documentation', function () {
         return view('api.documentation');

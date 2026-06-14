@@ -4,7 +4,7 @@ import type { Product } from '@/types/product';
 import ProductDelivery from './ProductDelivery';
 import ProductFooter from './ProductFooter';
 import ProductHeader from './ProductHeader';
-
+import { cartApi } from '@/services/cartApi';
 
 interface ProductCardProps {
     product: Product;
@@ -13,35 +13,28 @@ interface ProductCardProps {
 const ProductCard = ({ product }: ProductCardProps) => {
     const [isAdding, setIsAdding] = useState(false);
 
-   
-
-   
-
     const handleAddToCart = () => {
-        if (isAdding) { 
+        if (isAdding) {
             return;
         }
 
         setIsAdding(true);
-        
-        console.log('Добавление в корзину:', product);
-        
-        
+        cartApi.add(product.id, 1);
 
-       setTimeout(() => setIsAdding(false), 1500);
+        setTimeout(() => setIsAdding(false), 1500);
     };
 
     return (
         <div className="bg-white rounded-lg shadow-md hover:shadow-xl transition-shadow duration-300 border border-gray-200 flex flex-col h-full p-4">
-            <ProductHeader 
-                article={product.article} 
-                name={product.name} 
-                supplier={product.supplier} 
+            <ProductHeader
+                article={product.article}
+                name={product.name}
+                supplier={product.supplier}
             />
-            
+
             <ProductDelivery days={product.delivery_days} />
-            
-            <ProductFooter 
+
+            <ProductFooter
                 price={product.price}
                 currency={product.currency}
                 stock={product.stock}
