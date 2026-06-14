@@ -1,6 +1,5 @@
 
-
-import type { PriceRange } from '@/types/filters';
+import type { PriceRange } from '../../types/filters';
 
 interface PriceRangeFilterProps {
     priceRange?: PriceRange;  

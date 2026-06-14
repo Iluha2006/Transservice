@@ -5,17 +5,12 @@ declare(strict_types=1);
 namespace App\Http\Controllers;
 
 use App\Data\Product\GetFilteredProductsQueryData;
-use App\Handlers\Queries\Product\GetFilteredProductsHandler;
 use App\Handlers\Queries\Product\GetFilterOptionsHandler;
 use App\Http\Resources\ProductResource;
 use App\Queries\Product\GetProductDetailQuery;
-use App\Repositories\CategoryRepository;
-use App\Repositories\CounterpartyRepository;
-use App\Repositories\ProductRepository;
-use App\Repositories\WarehouseRepository;
 use GeekCo\CommerceJson\Bus\QueryBusInterface;
+use GeekCo\CommerceJson\Models\Product as ModelsProduct;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
-use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
 use Inertia\Inertia;
@@ -25,34 +20,44 @@ class ProductController extends Controller
 {
     public function __construct(
         private readonly QueryBusInterface $queryBus,
-        private readonly GetFilteredProductsHandler $filteredProductsHandler,
-        private readonly GetFilterOptionsHandler $filterOptionsHandler,
-        private readonly ProductRepository $productRepository,
-        private readonly CategoryRepository $categoryRepository,
-        private readonly CounterpartyRepository $counterpartyRepository,
-        private readonly WarehouseRepository $warehouseRepository,
-    ) {}
-
-    public function filter(): JsonResponse
-    {
-        return response()->json(
-            $this->filterOptionsHandler->handle(),
-        );
+    ) {
     }
 
-    public function index(GetFilteredProductsQueryData $query)
+    public function index()
     {
-        $products = $this->filteredProductsHandler->handle($query);
+        $products = ModelsProduct::with([
+            'offers.stocks',
+            'offers.prices',
+        ])
+            ->where('is_active', true)
+            ->paginate(20);
+
+        $optionsHandler = app(GetFilterOptionsHandler::class);
+        $options = $optionsHandler->handle();
 
         return Inertia::render('Products/Index', [
             'products' => ProductResource::collection($products),
-            ...$this->filterOptionsHandler->handle(),
+            ...$options->toArray()
+        ]);
+    }
+
+    public function filter(
+        GetFilteredProductsQueryData $query,
+        \App\Handlers\Queries\Product\GetFilteredProductsHandler $productsHandler,
+        GetFilterOptionsHandler $optionsHandler
+    ) {
+        $products = $productsHandler->handle($query);
+        $options = $optionsHandler->handle();
+
+        return Inertia::render('Products/Index', [
+            'products' => ProductResource::collection($products),
+            ...$options->toArray()
         ]);
     }
 
     public function __invoke(Request $request, string $product): Response
     {
-        if (! Str::isUuid($product)) {
+        if (!Str::isUuid($product)) {
             abort(404);
         }
 

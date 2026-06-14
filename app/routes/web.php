@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\CallbackRequestController;
+use App\Http\Controllers\CartController;
 use App\Http\Controllers\ProductController;
 use App\Http\Controllers\RegisterController;
 use App\Http\Controllers\SearchController;
@@ -17,7 +18,7 @@ Route::get('/search', SearchController::class)
     ->name('search');
 
 Route::inertia('/politics', 'legal/politics')->name('politics');
-
+Route::get('/cart', [CartController::class, 'index'])->name('cart.index');
 Route::get('/login', fn () => redirect('/admin/login'))->name('login');
 Route::get('/register', fn () => redirect('/admin/login'));
 
@@ -35,6 +36,7 @@ Route::inertia('/profile', 'profile')
 
 Route::get('/products', [ProductController::class, 'index'])->name('products.index');
 Route::get('/products/filter', [ProductController::class, 'filter'])->name('products.filter');
+Route::get('/products/{product}', [ProductController::class, '__invoke'])->name('products.show');
 
 Route::middleware(['auth'])->group(function () {
     Route::get('/api/documentation', function () {

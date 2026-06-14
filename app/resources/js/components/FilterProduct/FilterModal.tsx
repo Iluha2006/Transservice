@@ -1,8 +1,4 @@
 import { memo, useState, useEffect } from 'react';
-import FilterModalFooter from './FilterModalFooter';
-import FilterModalHeader from './FilterModalHeader';
-import FilterSelect from './FilterSelect';
-import PriceRangeFilter from './PriceRangeFilter';
 import type {
     PriceRange,
     SortOption,
@@ -11,6 +7,10 @@ import type {
     PartnerOption,
     WarehouseOption,
 } from '../../types/filters';
+import FilterModalFooter from './FilterModalFooter';
+import FilterModalHeader from './FilterModalHeader';
+import FilterSelect from './FilterSelect';
+import PriceRangeFilter from './PriceRangeFilter';
 
 interface FilterModalProps {
     isOpen: boolean;
@@ -61,15 +61,14 @@ const FilterModal = memo(({
         if (sort && sort !== 'default') {
             newFilters.sort = sort;
         }
-
+    
         if (priceMin) {
-            newFilters.price_min = parseFloat(priceMin);
+            newFilters.price_min = Math.floor(parseFloat(priceMin));
         }
 
         if (priceMax) {
-            newFilters.price_max = parseFloat(priceMax);
+            newFilters.price_max = Math.floor(parseFloat(priceMax));
         }
-
     
         if (categoryId) {
             newFilters.category_id = categoryId;
@@ -87,7 +86,6 @@ const FilterModal = memo(({
         onClose();
     };
 
-  
     const handleReset = () => {
         setSort('default');
         setPriceMin('');
@@ -124,9 +122,13 @@ const FilterModal = memo(({
                         />
                     )}
 
+                
                     {priceRange && (
                         <PriceRangeFilter
-                            priceRange={priceRange}
+                            priceRange={{
+                                min: Math.floor(priceRange.min),
+                                max: Math.floor(priceRange.max)
+                            }}
                             min={priceMin}
                             max={priceMax}
                             onMinChange={setPriceMin}
@@ -134,7 +136,6 @@ const FilterModal = memo(({
                         />
                     )}
 
-             
                     {categories && categories.length > 0 && (
                         <FilterSelect
                             label="Категория"
@@ -145,13 +146,12 @@ const FilterModal = memo(({
                         />
                     )}
 
-                
                     {partners && partners.length > 0 && (
                         <FilterSelect
-                            label="Производитель"
+                            label="Поставщик"
                             value={partnerId}
                             options={partners}
-                            placeholder="Все производители"
+                            placeholder="Все поставщики"
                             onChange={setPartnerId}
                         />
                     )}

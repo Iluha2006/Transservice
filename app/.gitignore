@@ -50,6 +50,5 @@ CLAUDE.md
 .cursor/
 .claude/
 
-# Composer local
-composer.json
-composer.lock
+node_modules/
+package-lock.json
