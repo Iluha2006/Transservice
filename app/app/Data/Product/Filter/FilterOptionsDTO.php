@@ -6,8 +6,6 @@ namespace App\Data\Product\Filter;
 
 use App\Data\Product\Option\PriceRangeData;
 
-
-
 class FilterOptionsDTO
 {
     public function __construct(
@@ -17,8 +15,7 @@ class FilterOptionsDTO
         public readonly array $partners,
         public readonly array $warehouses,
     ) {}
-    
-   
+
     public function toArray(): array
     {
         return [

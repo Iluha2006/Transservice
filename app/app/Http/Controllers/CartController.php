@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Http\Controllers;
 
 use App\Data\Cart\AddOfferData;
-use App\Data\Cart\CartData;
 use App\Models\CartItem;
 use App\Services\CartService;
 use Illuminate\Http\JsonResponse;
@@ -22,14 +21,7 @@ class CartController extends Controller
 
     public function index(Request $request): Response
     {
-        $cart = $this->cartService->getCart(
-            userId: $request->user()->id,
-            sessionId: null,
-        );
-
-        return Inertia::render('Cart/ProductCart', [
-            'cart' => $cart ? CartData::fromModel($cart)->toArray() : null,
-        ]);
+        return Inertia::render('Cart/ProductCart');
     }
 
     public function add(Request $request, AddOfferData $data): JsonResponse

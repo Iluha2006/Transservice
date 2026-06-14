@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Controllers;
 
 use App\Data\Product\GetFilteredProductsQueryData;
+use App\Handlers\Queries\Product\GetFilteredProductsHandler;
 use App\Handlers\Queries\Product\GetFilterOptionsHandler;
 use App\Http\Resources\ProductResource;
 use App\Queries\Product\GetProductDetailQuery;
@@ -20,8 +21,7 @@ class ProductController extends Controller
 {
     public function __construct(
         private readonly QueryBusInterface $queryBus,
-    ) {
-    }
+    ) {}
 
     public function index()
     {
@@ -37,13 +37,13 @@ class ProductController extends Controller
 
         return Inertia::render('Products/Index', [
             'products' => ProductResource::collection($products),
-            ...$options->toArray()
+            ...$options->toArray(),
         ]);
     }
 
     public function filter(
         GetFilteredProductsQueryData $query,
-        \App\Handlers\Queries\Product\GetFilteredProductsHandler $productsHandler,
+        GetFilteredProductsHandler $productsHandler,
         GetFilterOptionsHandler $optionsHandler
     ) {
         $products = $productsHandler->handle($query);
@@ -51,13 +51,13 @@ class ProductController extends Controller
 
         return Inertia::render('Products/Index', [
             'products' => ProductResource::collection($products),
-            ...$options->toArray()
+            ...$options->toArray(),
         ]);
     }
 
     public function __invoke(Request $request, string $product): Response
     {
-        if (!Str::isUuid($product)) {
+        if (! Str::isUuid($product)) {
             abort(404);
         }
 
