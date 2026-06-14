@@ -7,12 +7,12 @@ namespace App\Http\Controllers;
 use App\Data\Cart\CartData;
 use App\Models\CartItem;
 use App\Services\CartService;
-use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
 use Inertia\Inertia;
 use Inertia\Response;
+use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
 
 class CartController extends Controller
 {
@@ -40,8 +40,8 @@ class CartController extends Controller
         ]);
 
         $this->cartService->addOffer(
-            userId: $request->user()->id,
-            sessionId: null,
+            userId: $request->user()?->id,
+            sessionId: $request->session()->getId(),
             offerId: $validated['offer_id'],
             quantity: (int) $validated['quantity'],
         );
@@ -51,7 +51,7 @@ class CartController extends Controller
 
     public function update(Request $request, CartItem $cartItem): RedirectResponse
     {
-        Gate::authorize('update', $cartItem->cart);
+        $this->authorizeCartAction($request, $cartItem);
 
         $validated = $request->validate([
             'quantity' => ['required', 'integer', 'min:1', 'max:99'],
@@ -64,11 +64,23 @@ class CartController extends Controller
 
     public function remove(Request $request, CartItem $cartItem): RedirectResponse
     {
-        Gate::authorize('delete', $cartItem->cart);
+        $this->authorizeCartAction($request, $cartItem);
 
         $this->cartService->removeItem($cartItem);
 
         return redirect()->back();
+    }
+
+    private function authorizeCartAction(Request $request, CartItem $cartItem): void
+    {
+        $cart = $cartItem->cart;
+        $userId = $request->user()?->id;
+
+        if ($userId) {
+            Gate::authorize('update', $cart);
+        } elseif ($cart->session_id !== $request->session()->getId()) {
+            throw new AccessDeniedHttpException;
+        }
     }
 
     public function clear(Request $request): RedirectResponse

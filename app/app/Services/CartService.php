@@ -27,7 +27,7 @@ class CartService
             return null;
         }
 
-        return $cart?->load('items.offer.stocks', 'items.offer.product.images');
+        return $cart?->load(['items' => fn ($q) => $q->orderBy('id'), 'items.offer.stocks', 'items.offer.product.images']);
     }
 
     public function addOffer(?int $userId, ?string $sessionId, string $offerId, int $quantity = 1): Cart
@@ -38,7 +38,7 @@ class CartService
 
         $this->repository->addOffer($cart, $offer, $quantity);
 
-        return $cart->fresh()->load('items.offer.stocks', 'items.offer.product.images');
+        return $cart->fresh()->load(['items' => fn ($q) => $q->orderBy('id'), 'items.offer.stocks', 'items.offer.product.images']);
     }
 
     public function updateItemQuantity(CartItem $item, int $quantity): CartItem
@@ -80,7 +80,7 @@ class CartService
 
             $guestCart->delete();
 
-            return $userCart->fresh()->load('items');
+            return $userCart->fresh()->load(['items' => fn ($q) => $q->orderBy('id')]);
         });
     }
 

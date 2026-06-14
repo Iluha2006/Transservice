@@ -39,7 +39,7 @@ Route::get('/products/{product}', [ProductController::class, '__invoke'])->name(
 
 Route::get('/cart', [CartController::class, 'index'])->name('cart.index');
 
-Route::middleware(['auth', 'throttle:60,1'])->group(function () {
+Route::middleware('throttle:60,1')->group(function () {
     Route::post('/cart/add', [CartController::class, 'add'])
         ->middleware('commercejson.idempotency')
         ->name('cart.add');

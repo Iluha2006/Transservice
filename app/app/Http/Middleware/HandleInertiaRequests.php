@@ -17,19 +17,12 @@ class HandleInertiaRequests extends Middleware
 
     public function share(Request $request): array
     {
-        $cartCount = 0;
+        $cartService = app(CartService::class);
+        $cart = $request->user()
+            ? $cartService->getCart(userId: $request->user()->id, sessionId: null)
+            : $cartService->getCart(userId: null, sessionId: $request->session()->getId());
 
-        if ($request->user()) {
-            $cartService = app(CartService::class);
-            $cart = $cartService->getCart(
-                userId: $request->user()->id,
-                sessionId: null,
-            );
-
-            if ($cart) {
-                $cartCount = $cart->items->sum('quantity');
-            }
-        }
+        $cartCount = $cart ? $cart->items->sum('quantity') : 0;
 
         return [
             ...parent::share($request),

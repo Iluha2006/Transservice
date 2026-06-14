@@ -19,7 +19,7 @@ const ProductCard = ({ product }: ProductCardProps) => {
         }
 
         setIsAdding(true);
-        cartApi.add(product.id, 1);
+        cartApi.add(product.offer_id, 1);
 
         setTimeout(() => setIsAdding(false), 1500);
     };

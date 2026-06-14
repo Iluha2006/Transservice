@@ -1,5 +1,6 @@
 export interface Product {
     id: string;
+    offer_id: string;
     name: string;
     article: string;
     supplier: string;
@@ -7,6 +8,16 @@ export interface Product {
     stock: number;
     delivery_days: number;
     currency: string;
+}
+
+export interface Recommendation {
+    id: string;
+    offer_id: string;
+    name: string;
+    article: string | null;
+    brand: string | null;
+    price: number | null;
+    image: string | null;
 }
 
 export interface PaginationMeta {

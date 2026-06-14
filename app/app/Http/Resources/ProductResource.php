@@ -27,6 +27,7 @@ class ProductResource extends JsonResource
 
         return [
             'id' => $this->id,
+            'offer_id' => $offer?->id,
             'name' => $this->name,
             'article' => $this->code,
             'supplier' => $this->manufacturer_brand,

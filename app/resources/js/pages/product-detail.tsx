@@ -199,6 +199,13 @@ function Recommendations({items}: { items: Recommendation[] }) {
         return null;
     }
 
+    const handleAddToCart = (e: React.MouseEvent, item: Recommendation) => {
+        e.preventDefault();
+        if (item.offer_id) {
+            cartApi.add(item.offer_id, 1);
+        }
+    };
+
     return (
         <section className="mb-10">
             <h2 className="text-xl font-semibold text-[#2C3E50] mb-4">Рекомендуем также купить</h2>
@@ -225,7 +232,7 @@ function Recommendations({items}: { items: Recommendation[] }) {
                                 <span className="font-bold text-sm text-[#2C3E50]">{formatPrice(item.price)}</span>
                                 <button className="p-1.5 rounded text-white transition-colors"
                                         style={{backgroundColor: '#1A4F7E'}}
-                                        onClick={(e) => e.preventDefault()}>
+                                        onClick={(e) => handleAddToCart(e, item)}>
                                     <ShoppingCart className="w-3.5 h-3.5"/>
                                 </button>
                             </div>
