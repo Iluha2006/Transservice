@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\CallbackRequestController;
+use App\Http\Controllers\CartController;
 use App\Http\Controllers\ProductController;
 use App\Http\Controllers\RegisterController;
 use App\Http\Controllers\SearchController;
@@ -36,7 +37,18 @@ Route::inertia('/profile', 'profile')
 Route::get('/products', [ProductController::class, 'index'])->name('products.index');
 Route::get('/products/filter', [ProductController::class, 'filter'])->name('products.filter');
 
-Route::middleware(['auth'])->group(function () {
+Route::middleware(['auth', 'throttle:60,1'])->group(function () {
+    Route::get('/cart', [CartController::class, 'index'])->name('cart.index');
+    Route::post('/cart/add', [CartController::class, 'add'])
+        ->middleware('commercejson.idempotency')
+        ->name('cart.add');
+    Route::patch('/cart/{cartItem}', [CartController::class, 'update'])
+        ->middleware('commercejson.idempotency')
+        ->name('cart.update');
+    Route::delete('/cart/{cartItem}', [CartController::class, 'remove'])
+        ->middleware('commercejson.idempotency')
+        ->name('cart.remove');
+
     Route::get('/api/documentation', function () {
         return view('api.documentation');
     })->name('api.documentation');
