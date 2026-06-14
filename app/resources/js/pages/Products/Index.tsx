@@ -8,6 +8,8 @@ import { getPaginationRange, isEllipsis } from '@/utils/pagination';
 import ProductGrid from '../../components/ProductGrid';
 import { productApi } from '../../services/productApi';
 import type { CategoryOption, PartnerOption, PriceRange, ProductFilters, SortOption, WarehouseOption } from '../../types/filters';
+import { Footer } from '@/components/Footer';
+
 
 interface PageProps {
     [key: string]: unknown;
@@ -141,8 +143,9 @@ const Index = () => {
                         </div>
                     )}
                 </div>
+            
             </div>
-
+<Footer/>
             <FilterModal
                 isOpen={isModalOpen}
                 onClose={() => setIsModalOpen(false)}
@@ -155,6 +158,8 @@ const Index = () => {
                 warehouses={warehouses}
                 currentFilters={currentFilters}
             />
+
+
         </>
     );
 };

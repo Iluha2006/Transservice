@@ -20,13 +20,13 @@ final readonly class GetFilterOptionsHandler
     ) {}
 
     public function handle(): FilterOptionsDTO
-{
-    return new FilterOptionsDTO(
-        price_range: $this->productRepository->getPriceRange(),
-        available_sorts: $this->productRepository->getAvailableSorts(),
-        categories: $this->categoryRepository->getActiveAsOptions(),
-        partners: $this->counterpartyRepository->getActiveAsOptions(),
-        warehouses: $this->warehouseRepository->getActiveAsOptions(),
-    );
-}
+    {
+        return new FilterOptionsDTO(
+            price_range: $this->productRepository->getPriceRange(),
+            available_sorts: $this->productRepository->getAvailableSorts(),
+            categories: $this->categoryRepository->getActiveAsOptions(),
+            partners: $this->counterpartyRepository->getActiveAsOptions(),
+            warehouses: $this->warehouseRepository->getActiveAsOptions(),
+        );
+    }
 }

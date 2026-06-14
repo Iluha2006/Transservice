@@ -14,7 +14,6 @@ class CounterpartyRepository extends BaseRepository
         parent::__construct($model);
     }
 
-   
     public function getActiveAsOptions(): array
     {
         return $this->model

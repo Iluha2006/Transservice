@@ -14,16 +14,16 @@ class CategoryRepository extends BaseRepository
         parent::__construct($model);
     }
 
-   public function getActiveAsOptions(): array
-{
-    return $this->model
-        ->where('is_active', true)
-        ->orderBy('name')
-        ->get(['id', 'name'])
-        ->map(fn (Category $category) => new FilterOptionData(
-            value: $category->id,
-            label: $category->name,
-        ))
-        ->all();
-}
+    public function getActiveAsOptions(): array
+    {
+        return $this->model
+            ->where('is_active', true)
+            ->orderBy('name')
+            ->get(['id', 'name'])
+            ->map(fn (Category $category) => new FilterOptionData(
+                value: $category->id,
+                label: $category->name,
+            ))
+            ->all();
+    }
 }

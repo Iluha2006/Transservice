@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Handlers\Queries\Product;
 
 use App\Data\Product\Option\PriceRangeData as OptionPriceRangeData;
-use App\Data\Product\PriceRangeData;
 use App\Repositories\ProductRepository;
 
 final readonly class GetPriceRangeHandler

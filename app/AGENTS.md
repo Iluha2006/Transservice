@@ -78,8 +78,10 @@ docker compose -f docker-compose.local.yml exec app php /var/www/html/artisan mi
 - **Controller** → **Command/Query** → **Handler** → **Repository** → **Eloquent Model**
 - Репозитории инжектятся через конструктор, имена в camelCase (`$productRepository`, `$orderRepository`)
 - Handler'ы не содержат HTTP-зависимостей, используют `DB::transaction()`
-- 23 модели (UUID primary key, HasUuids, SoftDeletes), 49 DTO (Spatie Data v4, snake_case свойства), 10 репозиториев, 24
+- 23 модели (UUID primary key, HasUuids, SoftDeletes), 53 DTO (Spatie Data v4, snake_case свойства), 12 репозиториев, 24
   миграции
+- Новые DTO (Session 8): `LinkedDocumentData`, `ProductComponentData`, `RepresentativeData`, `WarehouseImportData`
+- Новые репозитории (Session 8): `OfferPriceRepository`, `StockRepository`
 
 ### Доступные сущности
 
@@ -109,6 +111,10 @@ docker compose -f docker-compose.local.yml exec app php /var/www/html/artisan mi
 - Валюта — только через `CurrencyEnum`, запрещены строки `'RUB'`/`'USD'`
 - Ответ с ошибкой: `{error: {code, message, details?}}`
 - Production-ready: без хардкода и заглушек, значения из конфига, типизация через enum
+- Query-параметр пагинации — `limit` (не `per_page`). Формат ответа:
+  `{entity: [...], pagination: {page, limit, total, has_next}}`
+- Rate limiting через `throttle` middleware на всех auth-роутах (конфиг `rate_limit`/`rate_limit_decay`)
+- Идемпотентность на POST/PATCH/DELETE через `IdempotencyMiddleware` (X-Idempotency-Key + cache, TTL из конфига)
 
 === security rules ===
 

@@ -17,7 +17,7 @@ class ProductResource extends JsonResource
         if ($offer && $offer->prices) {
             $offerPrice = $offer->prices->first();
             $price = $offerPrice?->price_amount ?? 0;
-            $currency = CurrencyEnum::tryFrom($offerPrice?->price_currency) ?? CurrencyEnum::RUB;
+            $currency = $offerPrice?->price_currency ?? CurrencyEnum::RUB;
         }
 
         $stock = 0;

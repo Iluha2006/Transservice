@@ -87,6 +87,7 @@ class ProductRepository extends BaseRepository
         return new PriceRangeData(
             min: (float) (OfferPrice::min('price_amount') ?? 0),
             max: (float) (OfferPrice::max('price_amount') ?? 0),
+
         );
     }
 
