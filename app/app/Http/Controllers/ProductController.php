@@ -16,6 +16,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Str;
 use Inertia\Inertia;
 use Inertia\Response;
+use Spatie\LaravelData\PaginatedDataCollection;
 
 class ProductController extends Controller
 {
@@ -36,7 +37,7 @@ class ProductController extends Controller
         $options = $optionsHandler->handle();
 
         return Inertia::render('Products/Index', [
-            'products' => ProductData::collect($products),
+            'products' => ProductData::collect($products, PaginatedDataCollection::class),
             ...$options->toArray(),
         ]);
     }
@@ -50,7 +51,7 @@ class ProductController extends Controller
         $options = $optionsHandler->handle();
 
         return Inertia::render('Products/Index', [
-            'products' => ProductData::collect($products),
+            'products' => ProductData::collect($products, PaginatedDataCollection::class),
             ...$options->toArray(),
         ]);
     }
