@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Handlers\Queries\Product;
 
-use App\Data\Product\Filter\FilterOptionsDTO;
+use App\Data\Product\Filter\FilterOptionsData;
 use App\Repositories\CategoryRepository;
 use App\Repositories\CounterpartyRepository;
 use App\Repositories\ProductRepository;
@@ -19,9 +19,9 @@ final readonly class GetFilterOptionsHandler
         private WarehouseRepository $warehouseRepository,
     ) {}
 
-    public function handle(): FilterOptionsDTO
+    public function handle(): FilterOptionsData
     {
-        return new FilterOptionsDTO(
+        return new FilterOptionsData(
             price_range: $this->productRepository->getPriceRange(),
             available_sorts: $this->productRepository->getAvailableSorts(),
             categories: $this->categoryRepository->getActiveAsOptions(),

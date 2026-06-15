@@ -4,28 +4,33 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers;
 
+use App\Commands\Cart\AddOfferCommand;
+use App\Commands\Cart\ClearCartCommand;
+use App\Commands\Cart\RemoveCartItemCommand;
+use App\Commands\Cart\UpdateCartItemCommand;
 use App\Data\Cart\CartData;
 use App\Models\CartItem;
-use App\Services\CartService;
+use App\Queries\Cart\GetCartQuery;
+use GeekCo\CommerceJson\Bus\QueryBusInterface;
+use Illuminate\Bus\Dispatcher;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
 use Inertia\Inertia;
 use Inertia\Response;
-use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
 
 class CartController extends Controller
 {
     public function __construct(
-        private readonly CartService $cartService,
+        private readonly Dispatcher $commandBus,
+        private readonly QueryBusInterface $queryBus,
     ) {}
 
     public function index(Request $request): Response
     {
-        $cart = $this->cartService->getCart(
-            userId: $request->user()?->id,
-            sessionId: $request->session()->getId(),
-        );
+        $cart = $this->queryBus->ask(new GetCartQuery(
+            userId: $request->user()->id,
+        ));
 
         return Inertia::render('Cart/ProductCart', [
             'cart' => $cart ? CartData::fromModel($cart) : null,
@@ -39,59 +44,50 @@ class CartController extends Controller
             'quantity' => ['required', 'integer', 'min:1', 'max:99'],
         ]);
 
-        $this->cartService->addOffer(
-            userId: $request->user()?->id,
-            sessionId: $request->session()->getId(),
+        $this->commandBus->dispatch(new AddOfferCommand(
+            userId: $request->user()->id,
             offerId: $validated['offer_id'],
             quantity: (int) $validated['quantity'],
-        );
+        ));
 
         return redirect()->back();
     }
 
     public function update(Request $request, CartItem $cartItem): RedirectResponse
     {
-        $this->authorizeCartAction($request, $cartItem);
+        Gate::authorize('update', $cartItem->cart);
 
         $validated = $request->validate([
             'quantity' => ['required', 'integer', 'min:1', 'max:99'],
         ]);
 
-        $this->cartService->updateItemQuantity($cartItem, (int) $validated['quantity']);
+        $this->commandBus->dispatch(new UpdateCartItemCommand(
+            cartItemId: $cartItem->id,
+            quantity: (int) $validated['quantity'],
+        ));
 
         return redirect()->back();
     }
 
     public function remove(Request $request, CartItem $cartItem): RedirectResponse
     {
-        $this->authorizeCartAction($request, $cartItem);
+        Gate::authorize('update', $cartItem->cart);
 
-        $this->cartService->removeItem($cartItem);
+        $this->commandBus->dispatch(new RemoveCartItemCommand(
+            cartItemId: $cartItem->id,
+        ));
 
         return redirect()->back();
     }
 
-    private function authorizeCartAction(Request $request, CartItem $cartItem): void
-    {
-        $cart = $cartItem->cart;
-        $userId = $request->user()?->id;
-
-        if ($userId) {
-            Gate::authorize('update', $cart);
-        } elseif ($cart->session_id !== $request->session()->getId()) {
-            throw new AccessDeniedHttpException;
-        }
-    }
-
     public function clear(Request $request): RedirectResponse
     {
-        $cart = $this->cartService->getCart(
-            userId: $request->user()?->id,
-            sessionId: $request->session()->getId(),
-        );
+        $cart = $this->queryBus->ask(new GetCartQuery(
+            userId: $request->user()->id,
+        ));
 
         if ($cart) {
-            $this->cartService->clearCart($cart);
+            $this->commandBus->dispatch(new ClearCartCommand(cart: $cart));
         }
 
         return redirect()->back();

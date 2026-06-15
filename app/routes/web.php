@@ -37,9 +37,11 @@ Route::get('/products', [ProductController::class, 'index'])->name('products.ind
 Route::get('/products/filter', [ProductController::class, 'filter'])->name('products.filter');
 Route::get('/products/{product}', [ProductController::class, '__invoke'])->name('products.show');
 
-Route::get('/cart', [CartController::class, 'index'])->name('cart.index');
+Route::middleware('auth')->group(function () {
+    Route::get('/cart', [CartController::class, 'index'])->name('cart.index');
+});
 
-Route::middleware('throttle:60,1')->group(function () {
+Route::middleware(['auth', 'throttle:60,1'])->group(function () {
     Route::post('/cart/add', [CartController::class, 'add'])
         ->middleware('commercejson.idempotency')
         ->name('cart.add');

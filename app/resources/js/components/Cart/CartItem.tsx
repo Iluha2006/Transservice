@@ -13,7 +13,7 @@ export const CartItem = ({ item }: CartItemProps) => {
     const productArticle = item.product?.code ?? '';
 
     return (
-        <div className="bg-white rounded-lg shadow-sm border border-gray-200 hover:shadow-md transition-shadow duration-200 overflow-hidden">
+        <div className="bg-white rounded-lg shadow-sm border border-ts-border-input hover:shadow-md transition-shadow duration-200 overflow-hidden">
             <div className="p-4 sm:p-5">
                 <div className="flex flex-col sm:flex-row gap-4">
 
@@ -26,11 +26,11 @@ export const CartItem = ({ item }: CartItemProps) => {
 
                                 <div className="flex flex-wrap gap-3 text-xs text-ts-text-secondary mb-2">
                                     <span className="flex items-center gap-1">
-                                        <Package className="w-3 h-3" style={{ color: '#1A4F7E' }} />
+                                        <Package className="w-3 h-3 text-ts-brand-blue" />
                                         <span>Артикул: {productArticle}</span>
                                     </span>
                                     <span className="flex items-center gap-1">
-                                        <Truck className="w-3 h-3" style={{ color: '#1A4F7E' }} />
+                                        <Truck className="w-3 h-3 text-ts-brand-blue" />
                                         <span>Доставка: 1 дн.</span>
                                     </span>
                                 </div>
@@ -63,8 +63,7 @@ export const CartItem = ({ item }: CartItemProps) => {
 
                             <button
                                 onClick={() => cartApi.remove(item.id)}
-                                className="flex items-center justify-center w-9 h-9 rounded-md transition-all duration-150 hover:bg-red-50 focus:outline-none focus:ring-2 focus:ring-[#E31E24] focus:ring-offset-2"
-                                style={{ color: '#E31E24' }}
+                                className="flex items-center justify-center w-9 h-9 rounded-md transition-all duration-150 hover:bg-ts-brand-red/[0.08] focus:outline-none focus:ring-2 focus:ring-ts-brand-red focus:ring-offset-2 text-ts-brand-red"
                                 title="Удалить товар"
                                 aria-label="Удалить товар"
                             >

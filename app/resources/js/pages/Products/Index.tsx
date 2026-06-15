@@ -63,12 +63,12 @@ const Index = () => {
             <Header />
             <Head title="Каталог автозапчастей" />
 
-            <div className="min-h-screen bg-gray-50 py-8">
+            <div className="min-h-screen bg-ts-bg-gray py-8">
                 <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
                     <div className="mb-8 flex items-center justify-between">
                         <div>
-                            <h1 className="text-3xl font-bold text-gray-900">Автозапчасти</h1>
-                            <p className="mt-2 text-gray-600">
+                            <h1 className="text-3xl font-bold text-ts-text-primary">Автозапчасти</h1>
+                            <p className="mt-2 text-ts-text-secondary">
                                 Найдено товаров: <span className="font-semibold">{totalItems}</span>
                             </p>
                         </div>
@@ -76,12 +76,7 @@ const Index = () => {
 
                         <button
                             onClick={() => setIsModalOpen(true)}
-                            className="flex items-center gap-2 px-5 py-2.5 rounded-lg transition-all font-medium shadow-sm hover:translate-y-[-1px] active:translate-y-0"
-                            style={{
-                                backgroundColor: 'rgb(26, 79, 126)',
-                                color: 'var(--color-white)',
-                                fontWeight: 'var(--font-weight-semibold)'
-                            }}
+                            className="flex items-center gap-2 px-5 py-2.5 rounded-lg transition-all font-medium shadow-sm hover:translate-y-[-1px] active:translate-y-0 bg-ts-brand-blue text-white font-semibold"
 
                         >
                             <Filter className="w-5 h-5" />
@@ -97,8 +92,8 @@ const Index = () => {
                                 onClick={() => handleGoToPage(currentPage - 1)}
                                 disabled={currentPage === 1}
                                 className={`flex items-center justify-center w-9 h-9 rounded-lg transition-colors ${currentPage > 1
-                                        ? 'bg-white border border-gray-300 text-gray-700 hover:bg-gray-50'
-                                        : 'bg-gray-100 border border-gray-200 text-gray-400 cursor-not-allowed'
+                                        ? 'bg-white border border-ts-border-input text-ts-text-primary hover:bg-ts-bg-gray'
+                                        : 'bg-ts-bg-gray border border-ts-border-input text-ts-text-secondary cursor-not-allowed'
                                     }`}
                                 aria-label="Предыдущая страница"
                             >
@@ -109,7 +104,7 @@ const Index = () => {
                                 isEllipsis(page) ? (
                                     <span
                                         key={`ellipsis-${index}`}
-                                        className="flex items-center justify-center w-9 h-9 text-gray-400"
+                                        className="flex items-center justify-center w-9 h-9 text-ts-text-secondary"
                                     >
                                         ...
                                     </span>
@@ -119,10 +114,9 @@ const Index = () => {
                                         key={page}
                                         onClick={() => handleGoToPage(page)}
                                         className={`flex items-center justify-center w-9 h-9 rounded-lg transition-colors font-medium text-sm ${currentPage === page
-                                                ? 'text-white border border-blue-600'
-                                                : 'bg-white border border-gray-300 text-gray-700 hover:bg-gray-50'
+                                                ? 'text-white border border-ts-brand-blue bg-ts-brand-blue'
+                                                : 'bg-white border border-ts-border-input text-ts-text-primary hover:bg-ts-bg-gray'
                                             }`}
-                                        style={currentPage === page ? { backgroundColor: 'rgb(26, 79, 126)' } : {}}
                                     >
                                         {page}
                                     </button>
@@ -133,8 +127,8 @@ const Index = () => {
                                 onClick={() => handleGoToPage(currentPage + 1)}
                                 disabled={currentPage === totalPages}
                                 className={`flex items-center justify-center w-9 h-9 rounded-lg transition-colors ${currentPage < totalPages
-                                        ? 'bg-white border border-gray-300 text-gray-700 hover:bg-gray-50'
-                                        : 'bg-gray-100 border border-gray-200 text-gray-400 cursor-not-allowed'
+                                        ? 'bg-white border border-ts-border-input text-ts-text-primary hover:bg-ts-bg-gray'
+                                        : 'bg-ts-bg-gray border border-ts-border-input text-ts-text-secondary cursor-not-allowed'
                                     }`}
                                 aria-label="Следующая страница"
                             >

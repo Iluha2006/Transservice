@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace App\Http\Controllers;
 
 use App\Data\Product\GetFilteredProductsQueryData;
+use App\Data\Product\ProductData;
 use App\Handlers\Queries\Product\GetFilteredProductsHandler;
 use App\Handlers\Queries\Product\GetFilterOptionsHandler;
-use App\Http\Resources\ProductResource;
 use App\Queries\Product\GetProductDetailQuery;
 use GeekCo\CommerceJson\Bus\QueryBusInterface;
 use GeekCo\CommerceJson\Models\Product as ModelsProduct;
@@ -36,7 +36,7 @@ class ProductController extends Controller
         $options = $optionsHandler->handle();
 
         return Inertia::render('Products/Index', [
-            'products' => ProductResource::collection($products),
+            'products' => ProductData::collect($products),
             ...$options->toArray(),
         ]);
     }
@@ -50,7 +50,7 @@ class ProductController extends Controller
         $options = $optionsHandler->handle();
 
         return Inertia::render('Products/Index', [
-            'products' => ProductResource::collection($products),
+            'products' => ProductData::collect($products),
             ...$options->toArray(),
         ]);
     }

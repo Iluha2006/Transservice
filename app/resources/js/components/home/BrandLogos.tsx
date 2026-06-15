@@ -1,22 +1,22 @@
 const brands = [
     {
         name: 'BOSCH',
-        color: '#E31E24',
+        color: 'var(--ts-color-brand-red)',
         description: 'Электрооборудование и системы впрыска для грузовиков',
     },
     {
         name: 'ZF',
-        color: '#1A5BA5',
+        color: 'var(--ts-color-brand-blue)',
         description: 'Трансмиссии, мосты и системы подвески',
     },
     {
         name: 'VOLVO',
-        color: '#003057',
+        color: 'var(--ts-color-brand-blue)',
         description: 'Оригинальные запчасти для грузовых автомобилей Volvo',
     },
     {
         name: 'SCANIA',
-        color: '#E31E24',
+        color: 'var(--ts-color-brand-red)',
         description: 'Запчасти и расходники для грузовиков Scania',
     },
 ];

@@ -20,6 +20,7 @@ return new class extends Migration
             $table->char('price_currency', 3)->default(CurrencyEnum::RUB->value);
             $table->timestamps();
 
+            $table->index('cart_id');
             $table->index('offer_id');
             $table->foreign('offer_id')->references('id')->on('offers')->cascadeOnDelete();
         });

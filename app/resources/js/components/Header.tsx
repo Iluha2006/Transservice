@@ -84,7 +84,7 @@ export function Header({query = ''}: HeaderProps) {
     return (
         <header className="w-full">
             {/* ── Row 1: white bar — logo | phone+email | socials | cabinet ── */}
-            <div className="bg-white border-b border-gray-200 gap-80">
+            <div className="bg-white border-b border-ts-border-input gap-80">
                 <div className="container mx-auto px-2 sm:px-3 lg:px-4 ">
                     <div className="flex items-center justify-between gap-96  sm:gap-4 py-1.5 md:py-3">
                         {/* Logo */}
@@ -139,19 +139,20 @@ export function Header({query = ''}: HeaderProps) {
                             </button>
 
 
-                            <Link
-                                href="/cart"
-                                className="relative flex items-center m-3 justify-center w-10 h-10 rounded-full hover:bg-gray-100 transition-colors"
-                                title="Корзина"
-                            >
-                                <ShoppingCart className="w-6 h-6 text-[#2c3e50]" />
-                                {cartItemsCount > 0 && (
-                                    <span className="absolute -top-1 -right-1 min-w-5 h-5 px-1 flex items-center justify-center rounded-full text-xs font-bold text-white"
-                                        style={{ backgroundColor: '#E31E24' }}>
-                                        {cartItemsCount > 99 ? '99+' : cartItemsCount}
-                                    </span>
-                                )}
-                            </Link>
+                            {isAuthenticated && (
+                                <Link
+                                    href="/cart"
+                                    className="relative flex items-center m-3 justify-center w-10 h-10 rounded-full hover:bg-ts-bg-gray transition-colors"
+                                    title="Корзина"
+                                >
+                                    <ShoppingCart className="w-6 h-6 text-ts-text-primary" />
+                                    {cartItemsCount > 0 && (
+                                        <span className="absolute -top-1 -right-1 min-w-5 h-5 px-1 flex items-center justify-center rounded-full text-xs font-bold text-white bg-ts-brand-red">
+                                            {cartItemsCount > 99 ? '99+' : cartItemsCount}
+                                        </span>
+                                    )}
+                                </Link>
+                            )}
 
 
                             {isAuthenticated ? (
@@ -164,7 +165,7 @@ export function Header({query = ''}: HeaderProps) {
                                         <span>{user?.name || 'Пользователь'}</span>
                                     </button>
                                     {userMenuOpen && (
-                                        <div className="absolute right-0 mt-1 w-48 bg-white rounded-md shadow-lg border border-gray-200 py-1 z-50">
+                                        <div className="absolute right-0 mt-1 w-48 bg-white rounded-md shadow-lg border border-ts-border-input py-1 z-dropdown">
                                             <Link
                                                 href={appRoutes.profile.url()}
                                                 className="block px-4 py-2 text-sm text-ts-text-primary hover:bg-ts-bg-gray transition-colors"

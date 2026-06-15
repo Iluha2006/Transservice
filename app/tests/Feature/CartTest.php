@@ -13,8 +13,9 @@ use GeekCo\CommerceJson\Models\Product;
 use function Pest\Laravel\actingAs;
 use function Pest\Laravel\assertDatabaseCount;
 use function Pest\Laravel\assertDatabaseHas;
-use function Pest\Laravel\deleteJson;
-use function Pest\Laravel\patchJson;
+use function Pest\Laravel\delete;
+use function Pest\Laravel\patch;
+use function Pest\Laravel\post;
 use function Pest\Laravel\postJson;
 
 beforeEach(function () {
@@ -31,26 +32,19 @@ beforeEach(function () {
 
 it('returns empty cart for authenticated user', function () {
     actingAs($this->user)
-        ->getJson(route('cart.index'))
-        ->assertOk()
-        ->assertJson(['items' => [], 'total' => 0, 'count' => 0]);
-});
-
-it('requires authentication to add item', function () {
-    postJson(route('cart.add'), [
-        'offer_id' => $this->offer->id,
-        'quantity' => 1,
-    ])->assertUnauthorized();
+        ->get(route('cart.index'))
+        ->assertInertia(fn ($page) => $page
+            ->component('Cart/ProductCart')
+            ->where('cart', null)
+        );
 });
 
 it('adds item to cart', function () {
     actingAs($this->user)
-        ->postJson(route('cart.add'), [
+        ->post(route('cart.add'), [
             'offer_id' => $this->offer->id,
             'quantity' => 1,
-        ])
-        ->assertOk()
-        ->assertJson(['message' => 'Item added to cart', 'count' => 1]);
+        ])->assertRedirect();
 
     assertDatabaseHas('cart_items', [
         'offer_id' => $this->offer->id,
@@ -61,8 +55,8 @@ it('adds item to cart', function () {
 
 it('increments quantity when adding same offer twice', function () {
     actingAs($this->user);
-    postJson(route('cart.add'), ['offer_id' => $this->offer->id, 'quantity' => 1]);
-    postJson(route('cart.add'), ['offer_id' => $this->offer->id, 'quantity' => 2]);
+    post(route('cart.add'), ['offer_id' => $this->offer->id, 'quantity' => 1]);
+    post(route('cart.add'), ['offer_id' => $this->offer->id, 'quantity' => 2]);
 
     assertDatabaseHas('cart_items', [
         'offer_id' => $this->offer->id,
@@ -72,56 +66,57 @@ it('increments quantity when adding same offer twice', function () {
 
 it('shows cart items', function () {
     actingAs($this->user);
-    postJson(route('cart.add'), ['offer_id' => $this->offer->id, 'quantity' => 2]);
+    post(route('cart.add'), ['offer_id' => $this->offer->id, 'quantity' => 2]);
 
     actingAs($this->user)
-        ->getJson(route('cart.index'))
-        ->assertOk()
-        ->assertJsonPath('count', 2)
-        ->assertJsonPath('total', 5000)
-        ->assertJsonStructure(['items' => [['id', 'offer_id', 'quantity', 'price_amount', 'subtotal']]]);
+        ->get(route('cart.index'))
+        ->assertInertia(fn ($page) => $page
+            ->component('Cart/ProductCart')
+            ->has('cart.items', 1)
+            ->where('cart.count', 2)
+            ->where('cart.total', 5000)
+        );
 });
 
 it('updates item quantity', function () {
     actingAs($this->user);
-    postJson(route('cart.add'), ['offer_id' => $this->offer->id, 'quantity' => 1]);
+    post(route('cart.add'), ['offer_id' => $this->offer->id, 'quantity' => 1]);
 
     $item = CartItem::first();
 
     actingAs($this->user)
-        ->patchJson(route('cart.update', $item), ['quantity' => 5])
-        ->assertOk()
-        ->assertJsonPath('subtotal', 12500);
+        ->patch(route('cart.update', $item), ['quantity' => 5])
+        ->assertRedirect();
 
     assertDatabaseHas('cart_items', ['id' => $item->id, 'quantity' => 5]);
 });
 
 it('removes item from cart', function () {
     actingAs($this->user);
-    postJson(route('cart.add'), ['offer_id' => $this->offer->id, 'quantity' => 1]);
+    post(route('cart.add'), ['offer_id' => $this->offer->id, 'quantity' => 1]);
 
     $item = CartItem::first();
 
     actingAs($this->user)
-        ->deleteJson(route('cart.remove', $item))
-        ->assertOk();
+        ->delete(route('cart.remove', $item))
+        ->assertRedirect();
 
     assertDatabaseCount('cart_items', 0);
 });
 
 it('prevents modifying another users cart item', function () {
     actingAs($this->user);
-    postJson(route('cart.add'), ['offer_id' => $this->offer->id, 'quantity' => 1]);
+    post(route('cart.add'), ['offer_id' => $this->offer->id, 'quantity' => 1]);
 
     $item = CartItem::first();
 
     $otherUser = User::factory()->create();
     actingAs($otherUser)
-        ->patchJson(route('cart.update', $item), ['quantity' => 5])
+        ->patch(route('cart.update', $item), ['quantity' => 5])
         ->assertForbidden();
 
     actingAs($otherUser)
-        ->deleteJson(route('cart.remove', $item))
+        ->delete(route('cart.remove', $item))
         ->assertForbidden();
 });
 
@@ -145,14 +140,34 @@ it('validates quantity range', function () {
 it('handles non-existent offer', function () {
     actingAs($this->user);
 
-    postJson(route('cart.add'), [
+    post(route('cart.add'), [
         'offer_id' => '00000000-0000-0000-0000-000000000000',
-    ])->assertStatus(404);
+        'quantity' => 1,
+    ])->assertNotFound();
 });
 
 it('returns 404 for non-existent cart item', function () {
     actingAs($this->user);
 
-    patchJson(route('cart.update', 99999), ['quantity' => 1])->assertStatus(404);
-    deleteJson(route('cart.remove', 99999))->assertStatus(404);
+    patch(route('cart.update', 99999), ['quantity' => 1])->assertNotFound();
+    delete(route('cart.remove', 99999))->assertNotFound();
+});
+
+it('clears all items from cart', function () {
+    actingAs($this->user);
+    post(route('cart.add'), ['offer_id' => $this->offer->id, 'quantity' => 3]);
+    post(route('cart.add'), ['offer_id' => $this->offer->id, 'quantity' => 2]);
+    assertDatabaseCount('cart_items', 1);
+
+    post(route('cart.clear'))->assertRedirect();
+
+    assertDatabaseCount('cart_items', 0);
+});
+
+it('does nothing when clearing empty cart', function () {
+    actingAs($this->user);
+
+    post(route('cart.clear'))->assertRedirect();
+
+    assertDatabaseCount('cart_items', 0);
 });

@@ -18,7 +18,7 @@ const PriceRangeFilter = ({
 }: PriceRangeFilterProps) => {
     return (
         <div>
-            <label className="block text-xs font-medium text-gray-700 mb-1.5">
+            <label className="block text-xs font-medium text-ts-text-primary mb-1.5">
                 Цена (₽)
             </label>
             <div className="flex items-center gap-2">
@@ -29,9 +29,9 @@ const PriceRangeFilter = ({
                     placeholder={`От ${priceRange.min}`}
                     min={priceRange.min}
                     max={priceRange.max}
-                    className="w-full px-3 py-2.5 text-sm text-gray-900 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                    className="w-full px-3 py-2.5 text-sm text-ts-text-primary border border-ts-border-input rounded-lg focus:ring-2 focus:ring-ts-brand-blue focus:border-ts-brand-blue"
                 />
-                <span className="text-gray-400 text-sm">—</span>
+                <span className="text-ts-text-secondary text-sm">—</span>
                 <input
                     type="number"
                     value={max}
@@ -39,7 +39,7 @@ const PriceRangeFilter = ({
                     placeholder={`До ${priceRange.max}`}
                     min={priceRange.min}
                     max={priceRange.max}
-                    className="w-full px-3 py-2.5 text-sm text-gray-900 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                    className="w-full px-3 py-2.5 text-sm text-ts-text-primary border border-ts-border-input rounded-lg focus:ring-2 focus:ring-ts-brand-blue focus:border-ts-brand-blue"
                 />
             </div>
         </div>

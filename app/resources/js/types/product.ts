@@ -34,6 +34,41 @@ export interface PaginationLinks {
     next: string | null;
 }
 
+export interface ProductSpec {
+    name: string;
+    value: string;
+}
+
+export interface ProductDetail {
+    id: string;
+    name: string;
+    article: string | null;
+    brand: string | null;
+    country: string | null;
+    oem_numbers: string | null;
+    weight: number | null;
+    price: number | null;
+    original_price: number | null;
+    discount_percent: number | null;
+    in_stock: boolean;
+    stock_quantity: number;
+    offers_total: number;
+    offers: OfferItem[];
+    recommendations: Recommendation[];
+    specs: ProductSpec[];
+}
+
+export interface OfferItem {
+    id: string;
+    brand: string;
+    article: string;
+    name: string;
+    price: number;
+    stock_quantity: number;
+    warehouse: string | null;
+    is_promo: boolean;
+    discount_percent: number | null;
+}
 
 export interface PaginatedResponse<T> {
     path: string;

@@ -13,7 +13,7 @@ interface FilterSelectProps {
 const FilterSelect = ({ label, value, options, placeholder, onChange }: FilterSelectProps) => {
     return (
         <div>
-            <label className="block text-xs font-medium text-gray-700 mb-1.5">
+            <label className="block text-xs font-medium text-ts-text-primary mb-1.5">
                 {label}
             </label>
             
@@ -21,7 +21,7 @@ const FilterSelect = ({ label, value, options, placeholder, onChange }: FilterSe
             <select
                 value={value || ''}
                 onChange={(e) => onChange(e.target.value)}
-                className="w-full px-3 py-2.5 text-sm text-gray-900 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[var(--btn-primary-bg)] focus:border-[var(--btn-primary-bg)] bg-white
+                className="w-full px-3 py-2.5 text-sm text-ts-text-primary border border-ts-border-input rounded-lg focus:ring-2 focus:ring-ts-brand-blue focus:border-ts-brand-blue bg-white
                           md:py-2.5 md:text-sm
                           sm:py-3 sm:text-base sm:px-4 "
                 style={{

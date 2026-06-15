@@ -5,8 +5,9 @@ declare(strict_types=1);
 namespace App\Data\Product\Filter;
 
 use App\Data\Product\Option\PriceRangeData;
+use Spatie\LaravelData\Data;
 
-class FilterOptionsDTO
+class FilterOptionsData extends Data
 {
     public function __construct(
         public readonly PriceRangeData $price_range,
@@ -15,15 +16,4 @@ class FilterOptionsDTO
         public readonly array $partners,
         public readonly array $warehouses,
     ) {}
-
-    public function toArray(): array
-    {
-        return [
-            'price_range' => $this->price_range,
-            'available_sorts' => $this->available_sorts,
-            'categories' => $this->categories,
-            'partners' => $this->partners,
-            'warehouses' => $this->warehouses,
-        ];
-    }
 }

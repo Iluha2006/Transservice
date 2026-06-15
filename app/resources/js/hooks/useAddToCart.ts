@@ -1,0 +1,26 @@
+import { useCallback } from 'react';
+import { usePage } from '@inertiajs/react';
+import { useAuthModal } from '@/contexts/modal-context';
+import { cartApi } from '@/services/cartApi';
+
+export function useAddToCart() {
+    const { auth } = usePage<{ auth?: { user?: unknown } }>().props;
+    const authModal = useAuthModal();
+
+    const addToCart = useCallback((
+        offerId: string,
+        quantity: number = 1,
+        onAdded?: () => void,
+    ) => {
+        if (auth?.user) {
+            cartApi.add(offerId, quantity);
+            onAdded?.();
+        } else {
+            authModal.open(true, true, () => {
+                cartApi.add(offerId, quantity);
+            });
+        }
+    }, [auth?.user, authModal]);
+
+    return { addToCart };
+}

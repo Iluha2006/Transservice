@@ -44,7 +44,7 @@ export function Promotions() {
                                     alt={promo.title}
                                     className="w-full h-full object-cover"
                                 />
-                                <div className="absolute inset-0 bg-gradient-to-t from-black/70 to-transparent"/>
+                                <div className="absolute inset-0 bg-gradient-to-t from-ts-brand-blue/70 to-transparent"/>
                                 <span
                                     className="absolute top-3 left-3 text-white text-xs font-bold px-2 py-0.5 bg-ts-brand-red rounded-sm"
                                 >

@@ -1,10 +1,10 @@
-import { useState, memo} from 'react';
+import { useState, memo, useCallback} from 'react';
 
 import type { Product } from '@/types/product';
 import ProductDelivery from './ProductDelivery';
 import ProductFooter from './ProductFooter';
 import ProductHeader from './ProductHeader';
-import { cartApi } from '@/services/cartApi';
+import { useAddToCart } from '@/hooks/useAddToCart';
 
 interface ProductCardProps {
     product: Product;
@@ -12,20 +12,21 @@ interface ProductCardProps {
 
 const ProductCard = ({ product }: ProductCardProps) => {
     const [isAdding, setIsAdding] = useState(false);
+    const { addToCart } = useAddToCart();
 
-    const handleAddToCart = () => {
+    const handleAddToCart = useCallback(() => {
         if (isAdding) {
             return;
         }
 
-        setIsAdding(true);
-        cartApi.add(product.offer_id, 1);
-
-        setTimeout(() => setIsAdding(false), 1500);
-    };
+        addToCart(product.offer_id, 1, () => {
+            setIsAdding(true);
+            setTimeout(() => setIsAdding(false), 1500);
+        });
+    }, [isAdding, addToCart, product.offer_id]);
 
     return (
-        <div className="bg-white rounded-lg shadow-md hover:shadow-xl transition-shadow duration-300 border border-gray-200 flex flex-col h-full p-4">
+        <div className="bg-white rounded-lg shadow-md hover:shadow-xl transition-shadow duration-300 border border-ts-border-input flex flex-col h-full p-4">
             <ProductHeader
                 article={product.article}
                 name={product.name}
@@ -36,7 +37,6 @@ const ProductCard = ({ product }: ProductCardProps) => {
 
             <ProductFooter
                 price={product.price}
-                currency={product.currency}
                 stock={product.stock}
                 isAdding={isAdding}
                 onAddToCart={handleAddToCart}
