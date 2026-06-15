@@ -23,7 +23,14 @@ class FortifyServiceProvider extends ServiceProvider
         {
             public function toResponse($request): Redirector|RedirectResponse
             {
-                return redirect()->to('/');
+                $referer = $request->header('Referer');
+                $loginUrl = url('/login');
+
+                if ($referer && $referer !== $loginUrl && ! str_contains($referer, $loginUrl)) {
+                    return redirect()->to($referer);
+                }
+
+                return redirect()->intended(config('fortify.home'));
             }
         });
 
@@ -31,7 +38,14 @@ class FortifyServiceProvider extends ServiceProvider
         {
             public function toResponse($request): Redirector|RedirectResponse
             {
-                return redirect('/');
+                $referer = $request->header('Referer');
+                $loginUrl = url('/login');
+
+                if ($referer && $referer !== $loginUrl && ! str_contains($referer, $loginUrl)) {
+                    return redirect()->to($referer);
+                }
+
+                return redirect(config('fortify.home'));
             }
         });
     }

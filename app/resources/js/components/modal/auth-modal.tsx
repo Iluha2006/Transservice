@@ -87,7 +87,9 @@ export function AuthModal(
             onSuccess: (page) => {
                 const pageProps = page.props as PageProps<{auth: Auth}>;
                 const user = pageProps.auth?.user;
-                handleClose();
+                reset();
+                clearErrors();
+                setShowPassword(false);
                 onClose(user);
             },
         });
