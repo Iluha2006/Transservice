@@ -4,6 +4,8 @@ import {resolvePageComponent} from 'laravel-vite-plugin/inertia-helpers';
 import type {ComponentType} from 'react';
 import ReactDOMServer from 'react-dom/server';
 
+import { ClientProviders } from '@/components/client-providers';
+
 const appName = import.meta.env.VITE_APP_NAME || '';
 
 createServer((page) =>
@@ -18,7 +20,9 @@ createServer((page) =>
             ) as unknown as Promise<ComponentType>,
         setup: ({App, props}) => {
             return (
-                <App {...props} />
+                <ClientProviders>
+                    <App {...props} />
+                </ClientProviders>
             );
         },
     }),
