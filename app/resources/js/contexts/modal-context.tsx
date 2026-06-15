@@ -63,8 +63,10 @@ export function ModalProvider({children}: ModalProviderProps) {
             return;
         }
 
-        // Вызываем callback успеха
-        currentModal.onSuccess?.(result);
+        // Вызываем callback успеха только при успешном результате
+        if (result !== undefined) {
+            currentModal.onSuccess?.(result);
+        }
 
         // Вызываем общий callback закрытия
         currentModal.onClose?.();

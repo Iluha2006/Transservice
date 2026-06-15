@@ -23,16 +23,6 @@ class CartRepository
         return Cart::where('user_id', $userId)->first();
     }
 
-    public function findForSession(string $sessionId): ?Cart
-    {
-        return Cart::where('session_id', $sessionId)->first();
-    }
-
-    public function createForSession(string $sessionId): Cart
-    {
-        return Cart::create(['session_id' => $sessionId]);
-    }
-
     public function addOffer(Cart $cart, Offer $offer, int $quantity = 1): CartItem
     {
         $existing = $cart->items()->where('offer_id', $offer->id)->first();
@@ -44,7 +34,9 @@ class CartRepository
         }
 
         $price = $offer->prices()
-            ->whereHas('priceType', fn ($q) => $q->where('is_default', true))
+            ->join('price_types', 'price_types.id', '=', 'offer_prices.price_type_id')
+            ->where('price_types.is_default', true)
+            ->select('offer_prices.*')
             ->first() ?? $offer->prices()->orderBy('created_at')->first();
 
         return $cart->items()->create([
@@ -55,21 +47,24 @@ class CartRepository
         ]);
     }
 
-    public function updateQuantity(CartItem $item, int $quantity): CartItem
-    {
-        $item->update(['quantity' => max(1, $quantity)]);
-
-        return $item->fresh();
-    }
-
-    public function removeItem(CartItem $item): bool
-    {
-        return (bool) $item->delete();
-    }
-
     public function clearCart(Cart $cart): void
     {
         $cart->items()->delete();
+    }
+
+    public function deleteCart(Cart $cart): void
+    {
+        $cart->delete();
+    }
+
+    public function loadItems(Cart $cart): Cart
+    {
+        return $cart->load('items');
+    }
+
+    public function freshWithItems(Cart $cart): Cart
+    {
+        return $cart->fresh()->load(['items' => fn ($q) => $q->orderBy('id')]);
     }
 
     public function count(Cart $cart): int

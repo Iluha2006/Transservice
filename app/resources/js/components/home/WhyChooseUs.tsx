@@ -32,11 +32,10 @@ export function WhyChooseUs() {
                     {features.map(({Icon, title, description}) => (
                         <div
                             key={title}
-                            className="flex flex-col items-start gap-3 md:gap-4 p-4 md:p-6 border border-gray-100 hover:border-ts-brand-blue/30 hover:shadow-sm transition-all rounded-md min-w-0"
+                            className="flex flex-col items-start gap-3 md:gap-4 p-4 md:p-6 border border-ts-border-input hover:border-ts-brand-blue/30 hover:shadow-sm transition-all rounded-md min-w-0"
                         >
                             <div
-                                className="w-12 h-12 flex items-center justify-center shrink-0 rounded-md"
-                                style={{backgroundColor: '#EBF2FA'}}
+                                className="w-12 h-12 flex items-center justify-center shrink-0 rounded-md bg-ts-bg-gray"
                             >
                                 <Icon className="w-6 h-6 text-ts-brand-blue"/>
                             </div>

@@ -178,8 +178,10 @@ final readonly class GetProductDetailHandler implements QueryHandlerInterface
             ->map(fn (Product $analogue) => new RecommendationData(
                 id: $analogue->id,
                 name: $analogue->name,
+                offer_id: $analogue->offers->first()?->id,
                 article: $analogue->code,
                 brand: $analogue->manufacturer_brand,
+                price: (float) ($analogue->offers->first()?->prices->first()?->price_amount ?? 0),
                 image: $analogue->images->first()?->url,
             ))
             ->values()

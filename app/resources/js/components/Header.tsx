@@ -1,5 +1,5 @@
 import {Link, router, usePage} from '@inertiajs/react';
-import {User, Menu, X, Phone, LogOut} from "lucide-react";
+import {User, Menu, X, Phone, LogOut, ShoppingCart} from "lucide-react";
 import {useState, useEffect, useRef} from "react";
 import type {SyntheticEvent} from "react";
 import {SearchBar} from '@/components/SearchBar';
@@ -7,23 +7,26 @@ import {SocialIcons} from '@/components/SocialIcons';
 import {useCallbackModal, useAuthModal} from '@/contexts/modal-context';
 import {appRoutes} from '@/lib/app-routes';
 import type {Auth} from '@/types/auth';
-
-const navLinks = [
-    {label: "Ассортимент", href: "#"},
-    {label: "Оплата и доставка", href: "#"},
-    {label: "Гарантия и возврат", href: "#"},
-    {label: "О компании", href: "#"},
-    {label: "Контакты", href: "#"},
-    {label: "Акции", href: "#"},
-    {label: "Новости", href: "#"},
-];
+import { navLinks } from '../route/navigation';
 
 interface HeaderProps {
     query?: string;
 }
 
 export function Header({query = ''}: HeaderProps) {
-    const {company, auth} = usePage<{company: Record<string, string>; auth: Auth}>().props;
+
+    const {company, auth, cartCount} = usePage<{company?: Record<string, string>; auth?: Auth; cartCount?: number}>().props;
+
+    const safeCompany = {
+        tel: company?.tel || '',
+        phone: company?.phone || '',
+        email: company?.email || '',
+        socials: company?.socials || {}
+    };
+
+    const user = auth?.user;
+    const isAuthenticated = !!user;
+
     const [mobileOpen, setMobileOpen] = useState(false);
     const [searchQuery, setSearchQuery] = useState(query);
     const [userMenuOpen, setUserMenuOpen] = useState(false);
@@ -31,7 +34,7 @@ export function Header({query = ''}: HeaderProps) {
     const callbackModal = useCallbackModal();
     const authModal = useAuthModal();
 
-    const isAuthenticated = !!auth.user;
+    const cartItemsCount = cartCount ?? 0;
 
     useEffect(() => {
         function onClick(e: MouseEvent) {
@@ -81,9 +84,9 @@ export function Header({query = ''}: HeaderProps) {
     return (
         <header className="w-full">
             {/* ── Row 1: white bar — logo | phone+email | socials | cabinet ── */}
-            <div className="bg-white border-b border-gray-200">
-                <div className="container mx-auto px-2 sm:px-3 lg:px-4">
-                    <div className="flex items-center justify-between gap-2 sm:gap-4 py-1.5 md:py-3">
+            <div className="bg-white border-b border-ts-border-input gap-80">
+                <div className="container mx-auto px-2 sm:px-3 lg:px-4 ">
+                    <div className="flex items-center justify-between gap-96  sm:gap-4 py-1.5 md:py-3">
                         {/* Logo */}
                         <Link
                             href="/"
@@ -99,21 +102,21 @@ export function Header({query = ''}: HeaderProps) {
                         {/* Phone + email — center */}
                         <div className="hidden sm:flex flex-col items-start">
                             <a
-                                href={`tel:${company.tel}`}
+                                href={`tel:${safeCompany.tel}`}
                                 className="text-base lg:text-[22px] font-bold text-ts-text-primary hover:text-ts-brand-blue transition-colors leading-tight tracking-wide"
                             >
-                                {company.phone}
+                                {safeCompany.phone}
                             </a>
                             <a
-                                href={`mailto:${company.email}`}
+                                href={`mailto:${safeCompany.email}`}
                                 className="text-sm text-ts-text-secondary hover:text-ts-brand-blue transition-colors"
                             >
-                                {company.email}
+                                {safeCompany.email}
                             </a>
                         </div>
 
                         {/* Social icons */}
-                        <SocialIcons className="hidden md:flex" hrefs={company.socials}/>
+                        <SocialIcons className="hidden md:flex" hrefs={safeCompany.socials}/>
 
                         {/* Callback button */}
                         <button
@@ -124,52 +127,71 @@ export function Header({query = ''}: HeaderProps) {
                             <span>Заказать звонок</span>
                         </button>
 
-                            {/* Personal cabinet button + phone icon + burger */}
-                            <div className="flex items-center gap-1">
-                                <button
-                                    onClick={() => callbackModal.open()}
-                                    className="sm:hidden p-2 text-ts-brand-blue hover:text-ts-brand-blue-hover transition-colors"
-                                    aria-label="Заказать звонок"
+
+                        <div className="flex items-center gap-1">
+
+                            <button
+                                onClick={() => callbackModal.open()}
+                                className="sm:hidden p-2 text-ts-brand-blue hover:text-ts-brand-blue-hover transition-colors"
+                                aria-label="Заказать звонок"
+                            >
+                                <Phone className="w-5 h-5"/>
+                            </button>
+
+
+                            {isAuthenticated && (
+                                <Link
+                                    href="/cart"
+                                    className="relative flex items-center m-3 justify-center w-10 h-10 rounded-full hover:bg-ts-bg-gray transition-colors"
+                                    title="Корзина"
                                 >
-                                    <Phone className="w-5 h-5"/>
-                                </button>
-                                {isAuthenticated ? (
-                                    <div className="relative" ref={userMenuRef}>
-                                        <button
-                                            onClick={() => setUserMenuOpen(!userMenuOpen)}
-                                            className="hidden sm:flex items-center gap-1.5 lg:gap-2 px-3 lg:px-4 py-1.5 lg:py-2 border border-ts-brand-red-hover text-ts-brand-red-hover rounded-md text-sm font-medium hover:bg-ts-brand-red-hover hover:text-white transition-colors whitespace-nowrap"
-                                        >
-                                            <User className="w-4 h-4"/>
-                                            <span>{auth.user.name}</span>
-                                        </button>
-                                        {userMenuOpen && (
-                                            <div className="absolute right-0 mt-1 w-48 bg-white rounded-md shadow-lg border border-gray-200 py-1 z-50">
-                                                <Link
-                                                    href={appRoutes.profile.url()}
-                                                    className="block px-4 py-2 text-sm text-ts-text-primary hover:bg-ts-bg-gray transition-colors"
-                                                    onClick={() => setUserMenuOpen(false)}
-                                                >
-                                                    Профиль
-                                                </Link>
-                                                <button
-                                                    onClick={handleLogout}
-                                                    className="flex items-center gap-2 w-full px-4 py-2 text-sm text-ts-text-primary hover:bg-ts-bg-gray transition-colors"
-                                                >
-                                                    <LogOut className="w-4 h-4"/>
-                                                    Выйти
-                                                </button>
-                                            </div>
-                                        )}
-                                    </div>
-                                ) : (
+                                    <ShoppingCart className="w-6 h-6 text-ts-text-primary" />
+                                    {cartItemsCount > 0 && (
+                                        <span className="absolute -top-1 -right-1 min-w-5 h-5 px-1 flex items-center justify-center rounded-full text-xs font-bold text-white bg-ts-brand-red">
+                                            {cartItemsCount > 99 ? '99+' : cartItemsCount}
+                                        </span>
+                                    )}
+                                </Link>
+                            )}
+
+
+                            {isAuthenticated ? (
+                                <div className="relative" ref={userMenuRef}>
                                     <button
-                                        onClick={() => authModal.open(true, true)}
+                                        onClick={() => setUserMenuOpen(!userMenuOpen)}
                                         className="hidden sm:flex items-center gap-1.5 lg:gap-2 px-3 lg:px-4 py-1.5 lg:py-2 border border-ts-brand-red-hover text-ts-brand-red-hover rounded-md text-sm font-medium hover:bg-ts-brand-red-hover hover:text-white transition-colors whitespace-nowrap"
                                     >
                                         <User className="w-4 h-4"/>
-                                        <span>Личный кабинет</span>
+                                        <span>{user?.name || 'Пользователь'}</span>
                                     </button>
-                                )}
+                                    {userMenuOpen && (
+                                        <div className="absolute right-0 mt-1 w-48 bg-white rounded-md shadow-lg border border-ts-border-input py-1 z-dropdown">
+                                            <Link
+                                                href={appRoutes.profile.url()}
+                                                className="block px-4 py-2 text-sm text-ts-text-primary hover:bg-ts-bg-gray transition-colors"
+                                                onClick={() => setUserMenuOpen(false)}
+                                            >
+                                                Профиль
+                                            </Link>
+                                            <button
+                                                onClick={handleLogout}
+                                                className="flex items-center gap-2 w-full px-4 py-2 text-sm text-ts-text-primary hover:bg-ts-bg-gray transition-colors"
+                                            >
+                                                <LogOut className="w-4 h-4"/>
+                                                Выйти
+                                            </button>
+                                        </div>
+                                    )}
+                                </div>
+                            ) : (
+                                <button
+                                    onClick={() => authModal.open(true, true)}
+                                    className="hidden sm:flex items-center gap-1.5 lg:gap-2 px-3 lg:px-4 py-1.5 lg:py-2 border border-ts-brand-red-hover text-ts-brand-red-hover rounded-md text-sm font-medium hover:bg-ts-brand-red-hover hover:text-white transition-colors whitespace-nowrap"
+                                >
+                                    <User className="w-4 h-4"/>
+                                    <span>Личный кабинет</span>
+                                </button>
+                            )}
 
                             {/* Mobile burger */}
                             <button
@@ -194,14 +216,15 @@ export function Header({query = ''}: HeaderProps) {
                     <ul className="flex items-center">
                         {navLinks.map((link) => (
                             <li key={link.label} className="group relative">
-                                <a
+                                <Link
                                     href={link.href}
                                     className="block px-5 py-3 text-sm text-white font-medium whitespace-nowrap"
                                 >
                                     {link.label}
-                                </a>
+                                </Link>
                                 <span
-                                    className="absolute bottom-0 left-0 right-0 h-[3px] bg-ts-brand-red scale-x-0 group-hover:scale-x-100 transition-transform origin-left"/>
+                                    className="absolute bottom-0 left-0 right-0 h-[3px] bg-ts-brand-red scale-x-0 group-hover:scale-x-100 transition-transform origin-left"
+                                />
                             </li>
                         ))}
                     </ul>
@@ -225,16 +248,16 @@ export function Header({query = ''}: HeaderProps) {
                     <div className="container mx-auto px-4 sm:px-3 lg:px-4 py-2">
                         <div className="py-3 border-b border-white/10 flex flex-col gap-0.5">
                             <a
-                                href={`tel:${company.tel}`}
+                                href={`tel:${safeCompany.tel}`}
                                 className="font-bold text-base"
                             >
-                                {company.phone}
+                                {safeCompany.phone}
                             </a>
                             <a
-                                href={`mailto:${company.email}`}
+                                href={`mailto:${safeCompany.email}`}
                                 className="text-sm text-white/70"
                             >
-                                {company.email}
+                                {safeCompany.email}
                             </a>
                             <button
                                 onClick={() => {
@@ -249,13 +272,13 @@ export function Header({query = ''}: HeaderProps) {
                         <ul className="py-2">
                             {navLinks.map((link) => (
                                 <li key={link.label}>
-                                    <a
+                                    <Link
                                         href={link.href}
                                         className="block py-2.5 text-sm border-b border-white/10 hover:text-white/80 transition-colors"
                                         onClick={() => setMobileOpen(false)}
                                     >
                                         {link.label}
-                                    </a>
+                                    </Link>
                                 </li>
                             ))}
                         </ul>
@@ -268,7 +291,7 @@ export function Header({query = ''}: HeaderProps) {
                                         className="flex items-center gap-2 w-full px-4 py-2 border border-white/40 text-white rounded-md text-sm font-medium justify-center hover:bg-white/10 transition-colors"
                                     >
                                         <User className="w-4 h-4"/>
-                                        {auth.user.name}
+                                        {user?.name || 'Пользователь'}
                                     </Link>
                                     <button
                                         onClick={() => {

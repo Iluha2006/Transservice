@@ -69,30 +69,29 @@ export default function ErrorPage({status}: Props) {
     return (
         <>
             <Head title={`${status} — ${config.title} — ТРАНССЕРВИС`}/>
-            <div className="min-h-screen flex flex-col bg-[#F5F7F9]">
+            <div className="min-h-screen flex flex-col bg-ts-bg-gray">
                 <Header/>
 
                 <main className="flex-1 flex items-center justify-center px-4 py-24 md:py-32">
                     <div className="text-center max-w-lg mx-auto">
-                        <p className="text-sm font-semibold tracking-[0.15em] mb-3"
-                           style={{color: is5xx ? '#E31E24' : '#1A4F7E'}}>
+                        <p className={`text-sm font-semibold tracking-[0.15em] mb-3 ${is5xx ? 'text-ts-brand-red' : 'text-ts-brand-blue'}`}>
                             {is5xx ? 'ОШИБКА СЕРВЕРА' : 'ОШИБКА'}
                         </p>
 
-                        <p className="text-7xl md:text-8xl font-bold leading-none mb-3" style={{color: '#2C3E50'}}>
+                        <p className="text-7xl md:text-8xl font-bold leading-none mb-3 text-ts-text-primary">
                             {config.code}
                         </p>
 
-                        <h1 className="text-2xl md:text-3xl font-bold mb-4" style={{color: '#2C3E50'}}>
+                        <h1 className="text-2xl md:text-3xl font-bold mb-4 text-ts-text-primary">
                             {config.title}
                         </h1>
 
-                        <p className="text-base leading-relaxed mb-3" style={{color: '#6B7C93'}}>
+                        <p className="text-base leading-relaxed mb-3 text-ts-text-secondary">
                             {config.message}
                         </p>
 
                         {config.hint && (
-                            <p className="text-sm leading-relaxed mb-10" style={{color: '#A0AAB5'}}>
+                            <p className="text-sm leading-relaxed mb-10 text-ts-text-footer">
                                 {config.hint}
                             </p>
                         )}

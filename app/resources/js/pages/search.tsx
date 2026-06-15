@@ -119,7 +119,7 @@ export default function SearchResults({query, products}: Props) {
                                         {products.items.map((product) => (
                                             <tr
                                                 key={product.id}
-                                                className="border-t border-ts-border-input text-sm text-ts-text-primary hover:[background-color:rgba(26,79,126,0.08)] transition-colors"
+                                                className="border-t border-ts-border-input text-sm text-ts-text-primary hover:bg-ts-brand-blue/[0.08] transition-colors"
                                             >
                                                 <td className="px-4 py-3">
                                                     <Link href={`/products/${product.id}`}

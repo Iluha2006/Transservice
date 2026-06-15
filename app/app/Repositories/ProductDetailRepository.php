@@ -22,6 +22,7 @@ class ProductDetailRepository
                 'offers.prices',
                 'offers.stocks.warehouse',
                 'analogues.images',
+                'analogues.offers.prices',
             ])
             ->findOrFail($id);
     }

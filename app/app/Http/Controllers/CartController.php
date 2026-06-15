@@ -4,51 +4,56 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers;
 
-use App\Data\Cart\AddOfferData;
+use App\Commands\Cart\AddOfferCommand;
+use App\Commands\Cart\ClearCartCommand;
+use App\Commands\Cart\RemoveCartItemCommand;
+use App\Commands\Cart\UpdateCartItemCommand;
 use App\Data\Cart\CartData;
 use App\Models\CartItem;
-use App\Services\CartService;
-use Illuminate\Http\JsonResponse;
+use App\Queries\Cart\GetCartQuery;
+use GeekCo\CommerceJson\Bus\QueryBusInterface;
+use Illuminate\Bus\Dispatcher;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
+use Inertia\Inertia;
+use Inertia\Response;
 
 class CartController extends Controller
 {
     public function __construct(
-        private readonly CartService $cartService,
+        private readonly Dispatcher $commandBus,
+        private readonly QueryBusInterface $queryBus,
     ) {}
 
-    public function index(Request $request): JsonResponse
+    public function index(Request $request): Response
     {
-        $cart = $this->cartService->getCart(
+        $cart = $this->queryBus->ask(new GetCartQuery(
             userId: $request->user()->id,
-            sessionId: null,
-        );
+        ));
 
-        if (! $cart) {
-            return response()->json((new CartData(items: [], total: 0, count: 0))->toArray());
-        }
-
-        return response()->json(CartData::fromModel($cart)->toArray());
-    }
-
-    public function add(Request $request, AddOfferData $data): JsonResponse
-    {
-        $cart = $this->cartService->addOffer(
-            userId: $request->user()->id,
-            sessionId: null,
-            offerId: $data->offer_id,
-            quantity: $data->quantity,
-        );
-
-        return response()->json([
-            'message' => 'Item added to cart',
-            'count' => $cart->items->sum('quantity'),
-            'total' => $cart->total,
+        return Inertia::render('Cart/ProductCart', [
+            'cart' => $cart ? CartData::fromModel($cart) : null,
         ]);
     }
 
-    public function update(Request $request, CartItem $cartItem): JsonResponse
+    public function add(Request $request): RedirectResponse
+    {
+        $validated = $request->validate([
+            'offer_id' => ['required', 'string', 'uuid'],
+            'quantity' => ['required', 'integer', 'min:1', 'max:99'],
+        ]);
+
+        $this->commandBus->dispatch(new AddOfferCommand(
+            userId: $request->user()->id,
+            offerId: $validated['offer_id'],
+            quantity: (int) $validated['quantity'],
+        ));
+
+        return redirect()->back();
+    }
+
+    public function update(Request $request, CartItem $cartItem): RedirectResponse
     {
         Gate::authorize('update', $cartItem->cart);
 
@@ -56,20 +61,35 @@ class CartController extends Controller
             'quantity' => ['required', 'integer', 'min:1', 'max:99'],
         ]);
 
-        $item = $this->cartService->updateItemQuantity($cartItem, (int) $validated['quantity']);
+        $this->commandBus->dispatch(new UpdateCartItemCommand(
+            cartItemId: $cartItem->id,
+            quantity: (int) $validated['quantity'],
+        ));
 
-        return response()->json([
-            'message' => 'Quantity updated',
-            'subtotal' => $item->subtotal,
-        ]);
+        return redirect()->back();
     }
 
-    public function remove(Request $request, CartItem $cartItem): JsonResponse
+    public function remove(Request $request, CartItem $cartItem): RedirectResponse
     {
-        Gate::authorize('delete', $cartItem->cart);
+        Gate::authorize('update', $cartItem->cart);
 
-        $this->cartService->removeItem($cartItem);
+        $this->commandBus->dispatch(new RemoveCartItemCommand(
+            cartItemId: $cartItem->id,
+        ));
 
-        return response()->json(['message' => 'Item removed from cart']);
+        return redirect()->back();
+    }
+
+    public function clear(Request $request): RedirectResponse
+    {
+        $cart = $this->queryBus->ask(new GetCartQuery(
+            userId: $request->user()->id,
+        ));
+
+        if ($cart) {
+            $this->commandBus->dispatch(new ClearCartCommand(cart: $cart));
+        }
+
+        return redirect()->back();
     }
 }

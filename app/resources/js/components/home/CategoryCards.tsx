@@ -35,7 +35,7 @@ export function CategoryCards() {
                                 className="w-full h-44 sm:h-52 md:h-64 object-cover motion-safe:transition-transform motion-safe:duration-500 group-hover:scale-105"
                             />
                             <div
-                                className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/30 to-transparent"/>
+                                className="absolute inset-0 bg-gradient-to-t from-ts-brand-blue/75 via-ts-brand-blue/30 to-transparent"/>
                             <div className="absolute bottom-0 left-0 right-0 p-4 md:p-6">
                                 <h3 className="text-white text-lg md:text-xl font-bold mb-1">{cat.title}</h3>
                                 <p className="text-white/80 text-xs mb-4">{cat.subtitle}</p>

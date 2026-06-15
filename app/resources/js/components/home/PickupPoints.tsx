@@ -51,14 +51,14 @@ export function PickupPoints() {
                                         <li key={addr.street} className="text-sm text-ts-text-secondary space-y-1 pl-0 sm:pl-6">
                                             <p className="font-medium text-ts-text-primary">{addr.street}</p>
                                             <p className="flex items-center gap-1.5">
-                                                <Phone className="w-3 h-3 text-gray-400"/>
+                                                <Phone className="w-3 h-3 text-ts-text-secondary"/>
                                                 <a href={`tel:${addr.phone.replace(/\s|\(|\)|-/g, '')}`}
                                                    className="hover:text-ts-brand-blue transition-colors">
                                                     {addr.phone}
                                                 </a>
                                             </p>
                                             <p className="flex items-center gap-1.5">
-                                                <Clock className="w-3 h-3 text-gray-400"/>
+                                                <Clock className="w-3 h-3 text-ts-text-secondary"/>
                                                 {addr.hours}
                                             </p>
                                         </li>
@@ -73,7 +73,7 @@ export function PickupPoints() {
                         className="bg-white overflow-hidden shadow-sm min-h-[280px] md:min-h-[420px] relative rounded-md min-w-0"
                     >
                         {/* Static map background */}
-                        <div className="absolute inset-0" style={{backgroundColor: '#d4e3f0'}}>
+                        <div className="absolute inset-0 bg-ts-bg-gray">
                             {/* Simple SVG map pattern */}
                             <svg className="w-full h-full opacity-30" viewBox="0 0 600 420" fill="none">
                                 <rect width="600" height="420" fill="#c8dce8"/>

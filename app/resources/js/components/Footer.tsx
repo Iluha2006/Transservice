@@ -30,6 +30,14 @@ const columns = [
 
 export function Footer() {
     const {company} = usePage().props;
+    const safeCompany = {
+        full_name: company?.full_name || '',
+        inn: company?.inn || '',
+        tel: company?.tel || '',
+        phone: company?.phone || '',
+        email: company?.email || '',
+        socials: company?.socials || {},
+    };
     const scrollToTop = () =>
         window.scrollTo({top: 0, behavior: "smooth"});
 
@@ -52,7 +60,7 @@ export function Footer() {
                                 © {new Date().getFullYear()}. Все права защищены.
                             </p>
                             <p className="text-xs text-ts-text-footer">
-                                {company.full_name} · ИНН {company.inn}
+                                {safeCompany.full_name} · ИНН {safeCompany.inn}
                             </p>
                         </div>
 
@@ -60,22 +68,22 @@ export function Footer() {
                         <div className="flex flex-col items-center gap-2">
                             <div className="flex items-center gap-2">
                                 <Phone className="w-4 h-4 text-ts-brand-blue"/>
-                                <a href={`tel:${company.tel}`}
+                                <a href={`tel:${safeCompany.tel}`}
                                    className="text-white font-semibold text-sm hover:opacity-80 transition-opacity">
-                                    {company.phone}
+                                    {safeCompany.phone}
                                 </a>
                             </div>
                             <div className="flex items-center gap-2">
                                 <Mail className="w-4 h-4 text-ts-brand-blue"/>
-                                <a href={`mailto:${company.email}`}
+                                <a href={`mailto:${safeCompany.email}`}
                                    className="text-sm text-ts-text-footer hover:opacity-80 transition-opacity">
-                                    {company.email}
+                                    {safeCompany.email}
                                 </a>
                             </div>
                         </div>
 
                         {/* Right — socials */}
-                        <SocialIcons hrefs={company.socials}/>
+                        <SocialIcons hrefs={safeCompany.socials}/>
                     </div>
                 </div>
             </div>
