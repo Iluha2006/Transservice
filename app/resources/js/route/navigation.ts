@@ -1,29 +1,11 @@
+import { appRoutes } from '@/lib/app-routes';
 
-export const ROUTES = {
-    PRODUCTS: '/products',
-    CART: '/cart',
-    PAYMENT: '/payment-delivery',
-    GUARANTEE: '/guarantee',
-    ABOUT: '/about',
-    CONTACTS: '/contacts',
-    PROMOTIONS: '/promotions',
-    NEWS: '/news',
-} as const;
-
-export type RouteValue = typeof ROUTES[keyof typeof ROUTES];
-
-export interface NavLink {
-    label: string;
-    href: RouteValue;
-}
-
-export const navLinks: readonly NavLink[] = [
-    { label: "Ассортимент", href: ROUTES.PRODUCTS },
-    { label: "Оплата и доставка", href: ROUTES.PAYMENT },
-    { label: "Гарантия и возврат", href: ROUTES.GUARANTEE },
-    { label: "О компании", href: ROUTES.ABOUT },
-    { label: "Контакты", href: ROUTES.CONTACTS },
-     { label: "Корзина", href: ROUTES.CART},
-    { label: "Акции", href: ROUTES.PROMOTIONS },
-    { label: "Новости", href: ROUTES.NEWS },
+export const navLinks: readonly { label: string; href: string }[] = [
+    { label: "Ассортимент", href: appRoutes.products.url() },
+    { label: "Оплата и доставка", href: '#' },
+    { label: "Гарантия и возврат", href: '#' },
+    { label: "О компании", href: '#' },
+    { label: "Контакты", href: '#' },
+    { label: "Акции", href: '#' },
+    { label: "Новости", href: '#' },
 ] as const;
