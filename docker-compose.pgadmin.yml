@@ -3,6 +3,7 @@ services:
   pgadmin:
     restart: always
     image: dpage/pgadmin4:9.15
+    user: "5050:5050"
     deploy:
       resources:
         limits:
@@ -19,7 +20,7 @@ services:
       - PGADMIN_CONFIG_SERVER_MODE=True
       - PGADMIN_CONFIG_MASTER_PASSWORD_REQUIRED=True
       - PGADMIN_CONFIG_ENHANCED_COOKIE_PROTECTION=True
-      - PGADMIN_CONFIG_CONSOLE_LOG_LEVEL=${PGADMIN_LOG_LEVEL:-WARNING}
+      - PGADMIN_CONFIG_CONSOLE_LOG_LEVEL=${PGADMIN_LOG_LEVEL:-30}
       - PGADMIN_CONFIG_LOGIN_BANNER="Authorized access only. All activity is logged."
       - PGADMIN_CONFIG_ALLOW_SAVE_PASSWORD=${PGADMIN_ALLOW_SAVE_PASSWORD:-False}
       - PGADMIN_CONFIG_MAX_LOGIN_ATTEMPTS=${PGADMIN_MAX_LOGIN_ATTEMPTS:-5}
