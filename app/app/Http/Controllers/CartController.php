@@ -8,9 +8,9 @@ use App\Commands\Cart\AddOfferCommand;
 use App\Commands\Cart\ClearCartCommand;
 use App\Commands\Cart\RemoveCartItemCommand;
 use App\Commands\Cart\UpdateCartItemCommand;
-use App\Data\Cart\CartData;
 use App\Models\CartItem;
 use App\Queries\Cart\GetCartQuery;
+use App\Support\CartCache;
 use GeekCo\CommerceJson\Bus\QueryBusInterface;
 use Illuminate\Bus\Dispatcher;
 use Illuminate\Http\RedirectResponse;
@@ -28,12 +28,24 @@ class CartController extends Controller
 
     public function index(Request $request): Response
     {
-        $cart = $this->queryBus->ask(new GetCartQuery(
-            userId: $request->user()->id,
-        ));
+        $userId = $request->user()->id;
+
+        $cartData = CartCache::get($userId);
+
+        if ($cartData === null) {
+            $cart = $this->queryBus->ask(new GetCartQuery(
+                userId: $userId,
+                loadRelations: true,
+            ));
+
+            if ($cart) {
+                $cartData = CartCache::buildCartData($cart);
+                CartCache::put($userId, $cartData);
+            }
+        }
 
         return Inertia::render('Cart/ProductCart', [
-            'cart' => $cart ? CartData::fromModel($cart) : null,
+            'cart' => $cartData,
         ]);
     }
 

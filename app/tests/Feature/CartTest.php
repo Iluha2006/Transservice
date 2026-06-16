@@ -9,6 +9,7 @@ use GeekCo\CommerceJson\Database\Factories\OfferPriceFactory;
 use GeekCo\CommerceJson\Database\Factories\PriceTypeFactory;
 use GeekCo\CommerceJson\Enums\CurrencyEnum;
 use GeekCo\CommerceJson\Models\Product;
+use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
 
 use function Pest\Laravel\actingAs;
 use function Pest\Laravel\assertDatabaseCount;
@@ -17,8 +18,11 @@ use function Pest\Laravel\delete;
 use function Pest\Laravel\patch;
 use function Pest\Laravel\post;
 use function Pest\Laravel\postJson;
+use function Pest\Laravel\withoutMiddleware;
 
 beforeEach(function () {
+    withoutMiddleware(PreventRequestForgery::class);
+
     $this->priceType = PriceTypeFactory::new()->create();
     $this->product = Product::factory()->create(['name' => 'Тормозные колодки', 'is_active' => true]);
     $this->offer = OfferFactory::new()->forProduct($this->product)->create();

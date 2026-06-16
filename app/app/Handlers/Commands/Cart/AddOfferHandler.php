@@ -7,7 +7,6 @@ namespace App\Handlers\Commands\Cart;
 use App\Commands\Cart\AddOfferCommand;
 use App\Handlers\Commands\BaseCommandHandler;
 use App\Interfaces\CommandInterface;
-use App\Models\Cart;
 use App\Repositories\CartRepository;
 use GeekCo\CommerceJson\Models\Offer;
 use GeekCo\CommerceJson\Repositories\OfferRepository;
@@ -19,7 +18,7 @@ final class AddOfferHandler extends BaseCommandHandler
         private readonly OfferRepository $offerRepository,
     ) {}
 
-    protected function execute(CommandInterface $command): Cart
+    protected function execute(CommandInterface $command): mixed
     {
         assert($command instanceof AddOfferCommand);
 
@@ -29,6 +28,6 @@ final class AddOfferHandler extends BaseCommandHandler
 
         $this->repository->addOffer($cart, $offer, $command->quantity);
 
-        return $cart->fresh();
+        return null;
     }
 }
