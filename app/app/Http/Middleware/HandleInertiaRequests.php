@@ -56,6 +56,6 @@ class HandleInertiaRequests extends Middleware
 
     public function redirectTo(Request $request): ?string
     {
-        return route('filament.admin.auth.login');
+        return '/';
     }
 }

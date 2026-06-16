@@ -20,8 +20,8 @@ Route::get('/search', SearchController::class)
     ->name('search');
 
 Route::inertia('/politics', 'legal/politics')->name('politics');
-Route::get('/login', fn () => redirect('/admin/login'))->name('login');
-Route::get('/register', fn () => redirect('/admin/login'));
+Route::get('/login', fn () => redirect('/'))->name('login');
+Route::get('/register', fn () => redirect('/'));
 
 Route::post('/register', RegisterController::class)
     ->middleware('throttle:10,1')
