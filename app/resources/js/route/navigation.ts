@@ -1,6 +1,11 @@
 import { appRoutes } from '@/lib/app-routes';
 
-export const navLinks: readonly { label: string; href: string }[] = [
+export interface NavLink {
+    label: string;
+    href: string;
+}
+
+export const navLinks: readonly NavLink[] = [
     { label: "Ассортимент", href: appRoutes.products.url() },
     { label: "Оплата и доставка", href: '#' },
     { label: "Гарантия и возврат", href: '#' },

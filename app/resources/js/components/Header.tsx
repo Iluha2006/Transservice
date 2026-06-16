@@ -7,7 +7,7 @@ import {SocialIcons} from '@/components/SocialIcons';
 import {useCallbackModal, useAuthModal} from '@/contexts/modal-context';
 import {appRoutes} from '@/lib/app-routes';
 import type {Auth} from '@/types/auth';
-import { navLinks } from '../route/navigation';
+import { navLinks } from '@/route/navigation';
 
 interface HeaderProps {
     query?: string;
@@ -223,7 +223,7 @@ export function Header({query = ''}: HeaderProps) {
                                     {link.label}
                                 </Link>
                                 <span
-                                    className="absolute bottom-0 left-0 right-0 h-[3px] bg-ts-brand-red scale-x-0 group-hover:scale-x-100 transition-transform origin-left"
+                                    className="absolute bottom-0 left-0 right-0 h-0.75 bg-ts-brand-red scale-x-0 group-hover:scale-x-100 transition-transform origin-left"
                                 />
                             </li>
                         ))}
