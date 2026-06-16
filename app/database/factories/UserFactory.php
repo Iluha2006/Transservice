@@ -83,6 +83,11 @@ class UserFactory extends Factory
         ]);
     }
 
+    public function withCounterparty(string $counterpartyId): UserFactory
+    {
+        return $this->state(fn () => ['counterparty_id' => $counterpartyId]);
+    }
+
     public function withPhone(string $phone): UserFactory
     {
         return $this->state(fn () => ['phone' => $phone]);

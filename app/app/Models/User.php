@@ -11,8 +11,10 @@ use App\Observers\UserObserver;
 use Database\Factories\UserFactory;
 use Filament\Models\Contracts\FilamentUser;
 use Filament\Panel;
+use GeekCo\CommerceJson\Models\Counterparty;
 use Illuminate\Database\Eloquent\Attributes\ObservedBy;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
@@ -38,6 +40,7 @@ class User extends Authenticatable implements FilamentUser
         'lastname',
         'patronymic',
         'email',
+        'counterparty_id',
         'email_verified_at',
         'phone',
         'phone_verified_at',
@@ -114,5 +117,10 @@ class User extends Authenticatable implements FilamentUser
     public function isAdmin(): bool
     {
         return $this->isActive() && $this->hasPermissionTo(UserPermissionEnum::AdminPanel);
+    }
+
+    public function counterparty(): BelongsTo
+    {
+        return $this->belongsTo(Counterparty::class);
     }
 }

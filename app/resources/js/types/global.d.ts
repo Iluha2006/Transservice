@@ -7,6 +7,7 @@ declare module '@inertiajs/core' {
             name: string;
             company: CompanyData;
             auth: Auth;
+            cartCount: number;
         };
     }
 }

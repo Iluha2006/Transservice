@@ -84,6 +84,44 @@ Unable to locate file in Vite manifest: resources/js/pages/Products/Index.tsx
 - Data Transfer Objects создавать через **spatie/laravel-data** — все входные/выходные данные должны быть
   типизированными Data-классами.
 
+## Бизнес-процесс: Регистрация → Контрагент 1С → Активация → Заказ
+
+```
+Регистрация → пользователь (Inactive, без пароля)
+       ↓
+Менеджер связывается, заключает договор
+       ↓
+Контрагент заносится в 1С
+       ↓
+1С → POST /api/commercejson/counterparties (с контактами email)
+       ↓
+UpsertCounterpartyHandler (переопределён в app/)
+  ├─ upsert контрагента
+  ├─ синхронизация контактов (удалить старые, создать новые из DTO)
+  └─ поиск пользователя по email среди контактов типа Email
+       → проставить user.counterparty_id
+       → user.status = Active
+       → отправить CounterpartyLinkedMail (signed URL на /password/setup)
+       ↓
+Пользователь устанавливает пароль → логинится → оформляет заказ
+```
+
+**Ключевые файлы:**
+
+- `app/Handlers/Commands/Counterparty/UpsertCounterpartyHandler.php` — переопределяет пакетный
+  UpsertCounterpartyCommandHandler
+- `app/Mail/CounterpartyLinkedMail.php` — письмо об активации со ссылкой на установку пароля
+- `app/Http/Controllers/PasswordSetupController.php` — установка пароля по signed URL (48ч)
+- `resources/views/auth/set-password.blade.php` — форма установки пароля
+- `resources/views/emails/counterparty-linked.blade.php` — шаблон письма
+
+**Важно:** `OrderServiceProvider` должен быть зарегистрирован **после** `CommerceJsonServiceProvider` в
+`bootstrap/providers.php`, чтобы Bus::map переопределение работало.
+
+**PlaceOrderHandler больше не создаёт контрагентов** — заказ возможен только если у пользователя уже есть
+`counterparty_id`. Если нет —
+`RuntimeException('Заказ можно оформить только после активации аккаунта и привязки контрагента.')`.
+
 ## Установленный пакет — geekcodev/laravel-commercejson
 
 Пакет для двустороннего обмена коммерческими данными между ERP (1С) и сайтом по стандарту CommerceJSON v1.0.8
@@ -365,8 +403,9 @@ work in that domain—don't wait until you're stuck.
 
 - Every change must be programmatically tested. Write a new test or update an existing test, then run the affected tests
   to make sure they pass.
-- Run the minimum number of tests needed to ensure code quality and speed. Use `php artisan test --compact` with a
-  specific filename or filter.
+- **ВАЖНО:** Тесты запускать только через `docker compose -f docker-compose.local.yml exec app composer test` (а не
+  напрямую через `artisan test`), чтобы избежать очистки данных в БД. `composer test` предварительно выполняет
+  `config:clear` и `lint:check`, что гарантирует корректное окружение.
 
 === inertia-laravel/core rules ===
 

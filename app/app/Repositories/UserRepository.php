@@ -63,6 +63,13 @@ class UserRepository extends BaseRepository
         return $this->findByStatus(UserStatusEnum::Active);
     }
 
+    public function findByCounterpartyId(string $counterpartyId): Collection
+    {
+        return $this->newQuery()
+            ->where('counterparty_id', $counterpartyId)
+            ->get();
+    }
+
     public function findByPermission(UserPermissionEnum $permission): Collection
     {
         return $this->newQuery()
