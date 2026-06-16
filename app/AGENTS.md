@@ -58,11 +58,19 @@ docker compose -f docker-compose.local.yml exec app php /var/www/html/artisan mi
 
 Основная директория приложения — `/app`. `npm run build` можно запускать локально.
 
-### Регистрация страниц в Vite
+### Ошибка `Unable to locate file in Vite manifest`
 
-Все page-файлы (`resources/js/pages/**/*.tsx`) должны быть явно зарегистрированы в `input` массиве в `vite.config.ts`.
-Без этого production-сборка (`npm run build`) не включит страницу в манифест Vite, что вызовет ошибку
-`Unable to locate file in Vite manifest` при обращении к странице.
+Если возникает ошибка вида:
+
+```
+Unable to locate file in Vite manifest: resources/js/pages/Products/Index.tsx
+```
+
+Причина — `@vite` в `resources/views/app.blade.php` содержит динамический параметр
+`"resources/js/pages/{$page['component']}.tsx"`. Inertia сам подгружает страницы через `import.meta.glob` в
+`app.tsx` — page-файлы не являются точками входа и не должны быть в манифесте Vite.
+В `@vite` должны быть указаны только главные точки входа: `resources/css/app.css` и `resources/js/app.tsx`.
+Page-файлы НЕ нужно добавлять в `input` массив `vite.config.ts`.
 
 ## Architecture & Coding Standards
 
