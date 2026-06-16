@@ -1,5 +1,4 @@
 import {useForm } from '@inertiajs/react';
-import type {PageProps} from '@inertiajs/react';
 import {X, Mail, Lock, Eye, EyeOff, LogIn} from 'lucide-react';
 import {useRef, useState, useEffect} from 'react';
 import type {SyntheticEvent} from 'react';
@@ -85,7 +84,7 @@ export function AuthModal(
             preserveScroll: true,
             preserveState: true,
             onSuccess: (page) => {
-                const pageProps = page.props as PageProps<{auth: Auth}>;
+                const pageProps = page.props as {auth: Auth};
                 const user = pageProps.auth?.user;
                 reset();
                 clearErrors();

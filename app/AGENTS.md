@@ -58,6 +58,12 @@ docker compose -f docker-compose.local.yml exec app php /var/www/html/artisan mi
 
 Основная директория приложения — `/app`. `npm run build` можно запускать локально.
 
+### Регистрация страниц в Vite
+
+Все page-файлы (`resources/js/pages/**/*.tsx`) должны быть явно зарегистрированы в `input` массиве в `vite.config.ts`.
+Без этого production-сборка (`npm run build`) не включит страницу в манифест Vite, что вызовет ошибку
+`Unable to locate file in Vite manifest` при обращении к странице.
+
 ## Architecture & Coding Standards
 
 - Все решения и код должны быть **best-practices** и **production-ready**.
