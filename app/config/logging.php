@@ -235,6 +235,15 @@ return [
             'permission' => 0664,
         ],
 
+        'commercejson-api' => [
+            'driver' => 'daily',
+            'path' => storage_path('logs/commercejson-api.log'),
+            'level' => env('LOG_LEVEL', 'debug'),
+            'days' => 14,
+            'replace_placeholders' => true,
+            'permission' => 0664,
+        ],
+
     ],
 
 ];
