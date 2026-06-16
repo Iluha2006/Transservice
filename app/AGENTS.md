@@ -68,9 +68,12 @@ Unable to locate file in Vite manifest: resources/js/pages/Products/Index.tsx
 
 Причина — `@vite` в `resources/views/app.blade.php` содержит динамический параметр
 `"resources/js/pages/{$page['component']}.tsx"`. Inertia сам подгружает страницы через `import.meta.glob` в
-`app.tsx` — page-файлы не являются точками входа и не должны быть в манифесте Vite.
+`app.tsx` — page-файлы не являются точками входа с точки зрения `@vite`.
 В `@vite` должны быть указаны только главные точки входа: `resources/css/app.css` и `resources/js/app.tsx`.
-Page-файлы НЕ нужно добавлять в `input` массив `vite.config.ts`.
+
+**Важно:** При этом page-файлы **нужно** указывать в `input` массиве `vite.config.ts`, чтобы Vite явно
+включал их в сборку. Динамический `import.meta.glob` может не гарантировать включения файлов в некоторых
+окружениях (например, production-сборка в Docker).
 
 ## Architecture & Coding Standards
 
