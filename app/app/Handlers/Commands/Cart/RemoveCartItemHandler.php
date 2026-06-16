@@ -8,6 +8,7 @@ use App\Commands\Cart\RemoveCartItemCommand;
 use App\Handlers\Commands\BaseCommandHandler;
 use App\Interfaces\CommandInterface;
 use App\Repositories\CartItemRepository;
+use App\Support\CartCache;
 
 final class RemoveCartItemHandler extends BaseCommandHandler
 {
@@ -21,6 +22,10 @@ final class RemoveCartItemHandler extends BaseCommandHandler
 
         $item = $this->cartItemRepository->findByIdOrFail($command->cartItemId);
 
-        return $this->cartItemRepository->delete($item);
+        $result = $this->cartItemRepository->delete($item);
+
+        CartCache::forget($item->cart->user_id);
+
+        return $result;
     }
 }

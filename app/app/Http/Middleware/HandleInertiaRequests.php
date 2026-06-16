@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Middleware;
 
 use App\Queries\Cart\GetCartQuery;
+use App\Support\CartCache;
 use GeekCo\CommerceJson\Bus\QueryBusInterface;
 use Illuminate\Http\Request;
 use Inertia\Middleware;
@@ -24,14 +25,23 @@ class HandleInertiaRequests extends Middleware
 
     public function share(Request $request): array
     {
-        $cart = $request->user()
-            ? $this->queryBus->ask(new GetCartQuery(
-                userId: $request->user()->id,
-                loadRelations: false,
-            ))
-            : null;
+        $cartCount = 0;
 
-        $cartCount = $cart ? $cart->items->sum('quantity') : 0;
+        if ($request->user()) {
+            $userId = $request->user()->id;
+            $cached = CartCache::get($userId);
+
+            if ($cached !== null) {
+                $cartCount = $cached['count'] ?? 0;
+            } else {
+                $cart = $this->queryBus->ask(new GetCartQuery(
+                    userId: $userId,
+                    loadRelations: false,
+                ));
+
+                $cartCount = $cart ? $cart->items->sum('quantity') : 0;
+            }
+        }
 
         return [
             ...parent::share($request),
