@@ -8,6 +8,7 @@ use App\Providers\CartServiceProvider;
 use App\Providers\Filament\AdminPanelProvider;
 use App\Providers\FortifyServiceProvider;
 use App\Providers\HorizonServiceProvider;
+use App\Providers\OrderServiceProvider;
 use App\Providers\UserServiceProvider;
 use GeekCo\CommerceJson\CommerceJsonServiceProvider;
 
@@ -20,4 +21,5 @@ return [
     CartServiceProvider::class,
     UserServiceProvider::class,
     CommerceJsonServiceProvider::class,
+    OrderServiceProvider::class,
 ];

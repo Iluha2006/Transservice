@@ -1,4 +1,4 @@
-import { Head, Link } from '@inertiajs/react';
+import { Head, Link, router } from '@inertiajs/react';
 import { ArrowRight, Trash2 } from 'lucide-react';
 
 import { CartItem } from '@/components/Cart/CartItem';
@@ -8,6 +8,7 @@ import { Footer } from '@/components/Footer';
 import { Header } from '@/components/Header';
 import { ConfirmDialog } from '..//../components/ui/notification';
 import { cartApi } from '@/services/cartApi';
+import { appRoutes } from '@/lib/app-routes';
 import type { CartData } from '@/types/cart';
 
 interface Props {
@@ -21,6 +22,10 @@ export default function Cart({ cart }: Props) {
     const totalItems = cartItems.reduce((sum, item) => sum + item.quantity, 0);
     const deliveryPrice = totalPrice > 5000 ? 0 : 300;
     const finalPrice = totalPrice + deliveryPrice;
+
+    function handleCheckout() {
+        router.visit(appRoutes.checkout.index.url());
+    }
 
     return (
         <>
@@ -79,6 +84,7 @@ export default function Cart({ cart }: Props) {
                                     totalPrice={totalPrice}
                                     deliveryPrice={deliveryPrice}
                                     finalPrice={finalPrice}
+                                    onCheckout={handleCheckout}
                                 />
                             </div>
                         </div>

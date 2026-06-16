@@ -2,6 +2,8 @@
 
 use App\Http\Controllers\CallbackRequestController;
 use App\Http\Controllers\CartController;
+use App\Http\Controllers\CheckoutController;
+use App\Http\Controllers\PasswordSetupController;
 use App\Http\Controllers\ProductController;
 use App\Http\Controllers\RegisterController;
 use App\Http\Controllers\SearchController;
@@ -29,6 +31,12 @@ Route::post('/callback-request', CallbackRequestController::class)
     ->middleware('throttle:10,1')
     ->name('callback-request');
 
+Route::get('/password/setup', [PasswordSetupController::class, 'create'])
+    ->name('password.setup');
+Route::post('/password/setup', [PasswordSetupController::class, 'store'])
+    ->middleware('throttle:10,1')
+    ->name('password.setup.store');
+
 Route::inertia('/profile', 'profile')
     ->middleware('auth')
     ->name('profile');
@@ -53,6 +61,14 @@ Route::middleware(['auth', 'throttle:60,1'])->group(function () {
         ->name('cart.remove');
     Route::post('/cart/clear', [CartController::class, 'clear'])
         ->name('cart.clear');
+
+    Route::get('/checkout', [CheckoutController::class, 'index'])
+        ->name('checkout.index');
+    Route::post('/checkout', [CheckoutController::class, 'store'])
+        ->middleware('commercejson.idempotency')
+        ->name('checkout.store');
+    Route::get('/checkout/success/{order}', [CheckoutController::class, 'success'])
+        ->name('checkout.success');
 
     Route::get('/api/documentation', function () {
         return view('api.documentation');
