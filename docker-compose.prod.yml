@@ -68,7 +68,7 @@ services:
                "--workers=4",
                "--max-requests=1000" ]
     volumes:
-      - prod-public-data:/var/www/html/public
+      - prod-public-upload-data:/var/www/html/public/upload
       - prod-private-data:/var/www/html/storage/app/private
       - prod-storage-logs:/var/www/html/storage/logs
     # ports:
@@ -147,7 +147,7 @@ services:
       disable: true
       test: [ ]
     volumes:
-      - prod-public-data:/var/www/html/public
+      - prod-public-upload-data:/var/www/html/public/upload
       - prod-private-data:/var/www/html/storage/app/private
       - prod-storage-logs:/var/www/html/storage/logs
     environment:
@@ -222,7 +222,7 @@ services:
       disable: true
       test: [ ]
     volumes:
-      - prod-public-data:/var/www/html/public
+      - prod-public-upload-data:/var/www/html/public/upload
       - prod-private-data:/var/www/html/storage/app/private
       - prod-storage-logs:/var/www/html/storage/logs
     environment:
@@ -310,7 +310,7 @@ services:
 
 volumes:
   prod-db-data:
-  prod-public-data:
+  prod-public-upload-data:
   prod-private-data:
   prod-storage-logs:
 
