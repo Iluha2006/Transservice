@@ -95,7 +95,12 @@ export default function PaymentDelivery() {
 
     return (
         <>
-            <Head title="Оплата и доставка"/>
+            <Head title="Оплата и доставка">
+                <meta name="description" content="Условия оплаты и доставки автозапчастей ТРАНССЕРВИС. Онлайн-оплата картой, безналичный расчёт, наличные. Курьерская доставка, самовывоз, ТК, Почта России." />
+                <meta property="og:title" content="Оплата и доставка — ТРАНССЕРВИС" />
+                <meta property="og:description" content="Условия оплаты и доставки автозапчастей ТРАНССЕРВИС. Онлайн-оплата картой, безналичный расчёт, наличные. Курьерская доставка, самовывоз, ТК, Почта России." />
+                <meta property="og:type" content="website" />
+            </Head>
             <div className="min-h-screen bg-ts-bg-gray overflow-x-hidden max-w-full">
                 <Header/>
 

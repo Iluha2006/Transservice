@@ -90,7 +90,12 @@ export default function WarrantyReturns() {
 
     return (
         <>
-            <Head title="Гарантия и возврат"/>
+            <Head title="Гарантия и возврат">
+                <meta name="description" content="Гарантийные условия и порядок возврата автозапчастей ТРАНССЕРВИС. Гарантия 12 месяцев на оригинальные детали, возврат в течение 14 дней. Часто задаваемые вопросы." />
+                <meta property="og:title" content="Гарантия и возврат — ТРАНССЕРВИС" />
+                <meta property="og:description" content="Гарантийные условия и порядок возврата автозапчастей ТРАНССЕРВИС. Гарантия 12 месяцев на оригинальные детали, возврат в течение 14 дней." />
+                <meta property="og:type" content="website" />
+            </Head>
             <div className="min-h-screen bg-ts-bg-gray overflow-x-hidden max-w-full">
                 <Header/>
 

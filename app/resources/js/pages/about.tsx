@@ -54,7 +54,12 @@ export default function About() {
 
     return (
         <>
-            <Head title="О компании"/>
+            <Head title="О компании">
+                <meta name="description" content="ТРАНССЕРВИС — оптовый поставщик автозапчастей для коммерческого транспорта. Собственный склад 5 000 м², прямые поставки, доставка по России. Более 15 лет на рынке." />
+                <meta property="og:title" content="О компании — ТРАНССЕРВИС" />
+                <meta property="og:description" content="ТРАНССЕРВИС — оптовый поставщик автозапчастей для коммерческого транспорта. Собственный склад 5 000 м², прямые поставки, доставка по России. Более 15 лет на рынке." />
+                <meta property="og:type" content="website" />
+            </Head>
             <div className="min-h-screen bg-ts-bg-gray overflow-x-hidden max-w-full">
                 <Header/>
 
