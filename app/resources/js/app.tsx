@@ -6,19 +6,13 @@ import { ClientProviders } from '@/components/client-providers';
 
 const appName = ((): string => {
     try {
-        const el = document.getElementById('app');
+        const script = document.querySelector('script[data-page]');
 
-        if (!el) {
+        if (!script?.textContent) {
             return 'App';
         }
 
-        const data = el.getAttribute('data-page');
-
-        if (!data) {
-            return 'App';
-        }
-
-        const page = JSON.parse(data);
+        const page = JSON.parse(script.textContent);
 
         return (page.props?.name as string) || 'App';
     } catch {
