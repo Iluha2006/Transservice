@@ -21,6 +21,7 @@ Route::get('/search', SearchController::class)
 
 Route::inertia('/contacts', 'contacts')->name('contacts');
 Route::inertia('/payment-delivery', 'payment-delivery')->name('paymentDelivery');
+Route::inertia('/warranty-returns', 'warranty-returns')->name('warrantyReturns');
 Route::inertia('/politics', 'legal/politics')->name('politics');
 Route::get('/login', fn () => redirect('/'))->name('login');
 Route::get('/register', fn () => redirect('/'));

@@ -1,4 +1,4 @@
-import {callbackRequest, contacts, home, login, logout, paymentDelivery, politics, profile, register, search} from '@/routes';
+import {callbackRequest, contacts, home, login, logout, paymentDelivery, politics, profile, register, search, warrantyReturns} from '@/routes';
 import { index as productsIndex } from '@/routes/products';
 import { index as checkoutIndex, store as checkoutStore, success as checkoutSuccess }
     from '@/actions/App/Http/Controllers/CheckoutController';
@@ -14,6 +14,7 @@ export const appRoutes = {
     profile,
     register,
     search,
+    warrantyReturns,
     callbackRequest,
     products: productsIndex,
     checkout: {
