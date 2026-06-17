@@ -12,7 +12,12 @@ export default function Contacts() {
 
     return (
         <>
-            <Head title="Контакты"/>
+            <Head title="Контакты">
+                <meta name="description" content="Контакты и реквизиты компании ТРАНССЕРВИС. Телефон, email, адрес, ИНН, КПП, ОГРН. Социальные сети VK, Telegram, WhatsApp. Работаем с ИП и юрлицами." />
+                <meta property="og:title" content="Контакты — ТРАНССЕРВИС" />
+                <meta property="og:description" content="Контакты и реквизиты компании ТРАНССЕРВИС. Телефон, email, адрес, ИНН, КПП, ОГРН. Социальные сети VK, Telegram, WhatsApp." />
+                <meta property="og:type" content="website" />
+            </Head>
             <div className="min-h-screen bg-ts-bg-gray overflow-x-hidden max-w-full">
                 <Header/>
 
