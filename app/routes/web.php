@@ -48,9 +48,11 @@ Route::inertia('/profile', 'profile')
     ->middleware('auth')
     ->name('profile');
 
-Route::get('/products', [ProductController::class, 'index'])->name('products.index');
-Route::get('/products/filter', [ProductController::class, 'filter'])->name('products.filter');
-Route::get('/products/{product}', [ProductController::class, '__invoke'])->name('products.show');
+Route::middleware('throttle:120,1')->group(function () {
+    Route::get('/products', [ProductController::class, 'index'])->name('products.index');
+    Route::get('/products/filter', [ProductController::class, 'filter'])->name('products.filter');
+    Route::get('/products/{product}', [ProductController::class, 'show'])->name('products.show');
+});
 
 Route::middleware('auth')->group(function () {
     Route::get('/cart', [CartController::class, 'index'])->name('cart.index');

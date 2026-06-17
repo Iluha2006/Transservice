@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use GeekCo\CommerceJson\Bus\QueryBusInterface;
 use GeekCo\CommerceJson\Database\Factories\OfferFactory;
 use GeekCo\CommerceJson\Database\Factories\OfferPriceFactory;
 use GeekCo\CommerceJson\Database\Factories\PriceTypeFactory;
@@ -13,6 +14,7 @@ use GeekCo\CommerceJson\Database\Factories\WarehouseFactory;
 use GeekCo\CommerceJson\Models\Category;
 use GeekCo\CommerceJson\Models\Offer;
 use GeekCo\CommerceJson\Models\Product;
+use Illuminate\Routing\Middleware\ThrottleRequests;
 
 use function Pest\Laravel\get;
 use function Pest\Laravel\withoutMiddleware;
@@ -160,6 +162,13 @@ it('returns 404 for non-existent product', function () {
         ->assertNotFound();
 });
 
+it('returns 404 for non-uuid slug', function () {
+    withoutMiddleware(ThrottleRequests::class);
+
+    get('/products/not-a-uuid')
+        ->assertNotFound();
+});
+
 it('returns discount info when offer has discount price', function () {
     withoutMiddleware(ThrottleRequests::class);
 
@@ -273,6 +282,17 @@ it('subtracts reserved quantity from stock total', function () {
         ->where('product.in_stock', true)
         ->where('product.stock_quantity', 3)
     );
+});
+
+it('returns a 500 when query bus fails on product detail', function () {
+    $mock = Mockery::mock(QueryBusInterface::class);
+    $mock->shouldReceive('ask')
+        ->andThrow(new RuntimeException('Database error'));
+    $this->app->instance(QueryBusInterface::class, $mock);
+
+    $product = Product::factory()->create();
+
+    get(route('products.show', $product))->assertStatus(500);
 });
 
 it('returns zero stock when all quantity is reserved', function () {

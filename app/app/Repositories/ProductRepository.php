@@ -7,10 +7,14 @@ namespace App\Repositories;
 use App\Data\Product\GetFilteredProductsQueryData;
 use App\Data\Product\Option\PriceRangeData;
 use App\Data\Product\Option\SortOptionData;
+use GeekCo\CommerceJson\Models\Offer;
 use GeekCo\CommerceJson\Models\OfferPrice;
 use GeekCo\CommerceJson\Models\Product;
+use GeekCo\CommerceJson\Models\Stock;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\DB;
 
 class ProductRepository extends BaseRepository
 {
@@ -21,25 +25,49 @@ class ProductRepository extends BaseRepository
 
     public function getFilteredProducts(GetFilteredProductsQueryData $data): LengthAwarePaginator
     {
+        $table = $this->model->getTable();
+
         $query = $this->newQuery()->where('is_active', true);
 
         $query = $this->applyFilters($query, $data);
-        $query = $this->applySorting($query, $data->sort ?? 'default');
+        $query = $this->applySorting($query, $data->sort ?? 'default', $table);
 
-        return $query
-            ->with(['offers.prices', 'offers.stocks'])
-            ->paginate($data->perPage);
+        $query->addSelect([
+            'first_offer_id' => Offer::select('id')
+                ->whereColumn('product_id', $table.'.id')
+                ->whereNull('deleted_at')
+                ->limit(1),
+        ]);
+
+        $query->addSelect([
+            'min_price' => OfferPrice::selectRaw('MIN(COALESCE(price_with_discount_amount, price_amount))')
+                ->whereIn('offer_id', Offer::select('id')
+                    ->whereColumn('product_id', $table.'.id')
+                    ->whereNull('deleted_at')
+                ),
+        ]);
+
+        $query->addSelect([
+            'total_stock' => Stock::selectRaw('COALESCE(SUM(quantity - COALESCE(quantity_reserved, 0)), 0)')
+                ->whereIn('offer_id', Offer::select('id')
+                    ->whereColumn('product_id', $table.'.id')
+                    ->whereNull('deleted_at')
+                ),
+        ]);
+
+        return $query->paginate($data->perPage);
     }
 
     private function applyFilters(Builder $query, GetFilteredProductsQueryData $filters): Builder
     {
         if ($filters->price_min !== null || $filters->price_max !== null) {
             $query->whereHas('offers.prices', function ($q) use ($filters) {
+                $priceExpr = DB::raw('COALESCE(price_with_discount_amount, price_amount)');
                 if ($filters->price_min !== null) {
-                    $q->where('price_amount', '>=', $filters->price_min);
+                    $q->where($priceExpr, '>=', $filters->price_min);
                 }
                 if ($filters->price_max !== null) {
-                    $q->where('price_amount', '<=', $filters->price_max);
+                    $q->where($priceExpr, '<=', $filters->price_max);
                 }
             });
         }
@@ -61,34 +89,40 @@ class ProductRepository extends BaseRepository
         return $query;
     }
 
-    private function applySorting(Builder $query, string $sort): Builder
+    private function applySorting(Builder $query, string $sort, string $table): Builder
     {
         return match ($sort) {
-            'price_asc' => $query
-                ->leftJoin('offers', 'products.id', '=', 'offers.product_id')
-                ->leftJoin('offer_prices', 'offers.id', '=', 'offer_prices.offer_id')
-                ->select('products.*')
-                ->groupBy('products.id')
-                ->orderByRaw('MIN(offer_prices.price_amount) ASC'),
+            'price_asc' => $query->orderBy(
+                OfferPrice::selectRaw('MIN(price_amount)')
+                    ->whereIn('offer_id', Offer::select('id')
+                        ->whereColumn('product_id', $table.'.id')
+                        ->whereNull('deleted_at')
+                    )
+            ),
 
-            'price_desc' => $query
-                ->leftJoin('offers', 'products.id', '=', 'offers.product_id')
-                ->leftJoin('offer_prices', 'offers.id', '=', 'offer_prices.offer_id')
-                ->select('products.*')
-                ->groupBy('products.id')
-                ->orderByRaw('MAX(offer_prices.price_amount) DESC'),
+            'price_desc' => $query->orderBy(
+                OfferPrice::selectRaw('MAX(price_amount)')
+                    ->whereIn('offer_id', Offer::select('id')
+                        ->whereColumn('product_id', $table.'.id')
+                        ->whereNull('deleted_at')
+                    ),
+                'desc'
+            ),
 
-            default => $query->orderBy('products.id', 'desc'),
+            'name_asc' => $query->orderBy($table.'.name'),
+
+            'name_desc' => $query->orderBy($table.'.name', 'desc'),
+
+            default => $query->orderBy($table.'.id', 'desc'),
         };
     }
 
     public function getPriceRange(): PriceRangeData
     {
-        return new PriceRangeData(
-            min: (float) (OfferPrice::min('price_amount') ?? 0),
-            max: (float) (OfferPrice::max('price_amount') ?? 0),
+        $min = (float) Cache::remember('product_price_min', 3600, fn () => (float) (OfferPrice::min('price_amount') ?? 0));
+        $max = (float) Cache::remember('product_price_max', 3600, fn () => (float) (OfferPrice::max('price_amount') ?? 0));
 
-        );
+        return new PriceRangeData(min: $min, max: $max);
     }
 
     public function getAvailableSorts(): array

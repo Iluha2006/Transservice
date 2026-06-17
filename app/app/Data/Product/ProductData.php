@@ -24,31 +24,19 @@ class ProductData extends Data
 
     public static function fromModel(Product $product): self
     {
-        $offer = $product->offers->first();
-
-        $price = 0;
-        $currency = CurrencyEnum::RUB;
-        if ($offer && $offer->prices) {
-            $offerPrice = $offer->prices->first();
-            $price = $offerPrice?->price_amount ?? 0;
-            $currency = $offerPrice?->price_currency ?? CurrencyEnum::RUB;
-        }
-
-        $stock = 0;
-        if ($offer && $offer->stocks) {
-            $stock = $offer->stocks->sum('quantity');
-        }
+        $price = $product->min_price !== null ? (float) $product->min_price : 0;
+        $stock = $product->total_stock !== null ? (int) $product->total_stock : 0;
 
         return new self(
             id: $product->id,
-            offer_id: $offer?->id,
+            offer_id: $product->first_offer_id,
             name: $product->name,
             article: $product->code,
             supplier: $product->manufacturer_brand,
-            price: (float) $price,
-            stock: (int) $stock,
+            price: $price,
+            stock: $stock,
             delivery_days: (int) config('shop.default_delivery_days', 3),
-            currency: $currency->value,
+            currency: CurrencyEnum::RUB->value,
         );
     }
 }

@@ -21,13 +21,32 @@ import {getPaginationRange, isEllipsis} from '@/utils/pagination';
 interface PageProps {
     [key: string]: unknown;
 
-    products: PaginatedResponse<Product>;
+    products?: PaginatedResponse<Product> | null;
     price_range: PriceRange;
     available_sorts: SortOption[];
     categories?: CategoryOption[];
     partners?: PartnerOption[];
     warehouses?: WarehouseOption[];
     name: string;
+}
+
+function SkeletonCard() {
+    return (
+        <div className="bg-white rounded-lg shadow-md border border-ts-border-input flex flex-col h-full p-4 motion-safe:animate-pulse">
+            <div className="space-y-3">
+                <div className="h-4 bg-ts-bg-gray rounded w-3/4"/>
+                <div className="h-3 bg-ts-bg-gray rounded w-1/2"/>
+                <div className="h-3 bg-ts-bg-gray rounded w-1/4"/>
+            </div>
+            <div className="mt-4 space-y-2">
+                <div className="h-8 bg-ts-bg-gray rounded w-1/3"/>
+                <div className="h-4 bg-ts-bg-gray rounded w-1/2"/>
+            </div>
+            <div className="mt-auto pt-4">
+                <div className="h-10 bg-ts-bg-gray rounded"/>
+            </div>
+        </div>
+    );
 }
 
 const Index = () => {
@@ -37,9 +56,11 @@ const Index = () => {
     const [isModalOpen, setIsModalOpen] = useState(false);
     const [currentFilters, setCurrentFilters] = useState<ProductFilters>({});
 
-    const currentPage = products.meta?.current_page ?? 1;
-    const totalPages = products.meta?.last_page ?? 1;
-    const totalItems = products.meta?.total ?? 0;
+    const isLoading = !products;
+
+    const currentPage = products?.meta?.current_page ?? 1;
+    const totalPages = products?.meta?.last_page ?? 1;
+    const totalItems = products?.meta?.total ?? 0;
 
     const pageNumbers = useMemo(
         () => getPaginationRange(currentPage, totalPages),
@@ -92,9 +113,17 @@ const Index = () => {
                         </button>
                     </div>
 
-                    <ProductGrid products={products.data}/>
+                    {isLoading ? (
+                        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+                            {Array.from({length: 8}).map((_, i) => (
+                                <SkeletonCard key={i}/>
+                            ))}
+                        </div>
+                    ) : (
+                        <ProductGrid products={products.data}/>
+                    )}
 
-                    {totalPages > 1 && (
+                    {!isLoading && totalPages > 1 && (
                         <div className="mt-8 flex items-center justify-center gap-1">
                             <button
                                 onClick={() => handleGoToPage(currentPage - 1)}
