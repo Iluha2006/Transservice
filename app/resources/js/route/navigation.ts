@@ -7,7 +7,7 @@ export interface NavLink {
 
 export const navLinks: readonly NavLink[] = [
     { label: "Ассортимент", href: appRoutes.products.url() },
-    { label: "Оплата и доставка", href: '#' },
+    { label: "Оплата и доставка", href: appRoutes.paymentDelivery.url() },
     { label: "Гарантия и возврат", href: '#' },
     { label: "О компании", href: '#' },
     { label: "Контакты", href: appRoutes.contacts.url() },

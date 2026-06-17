@@ -20,6 +20,7 @@ Route::get('/search', SearchController::class)
     ->name('search');
 
 Route::inertia('/contacts', 'contacts')->name('contacts');
+Route::inertia('/payment-delivery', 'payment-delivery')->name('paymentDelivery');
 Route::inertia('/politics', 'legal/politics')->name('politics');
 Route::get('/login', fn () => redirect('/'))->name('login');
 Route::get('/register', fn () => redirect('/'));
