@@ -1,4 +1,4 @@
-import { Head, Link, router } from '@inertiajs/react';
+import { Head, Link, router, usePage } from '@inertiajs/react';
 import { ArrowRight, Trash2 } from 'lucide-react';
 
 import { CartItem } from '@/components/Cart/CartItem';
@@ -6,9 +6,9 @@ import CartSummary from '@/components/Cart/CartSummary';
 import { EmptyCart } from '@/components/Cart/EmptyCart';
 import { Footer } from '@/components/Footer';
 import { Header } from '@/components/Header';
-import { ConfirmDialog } from '..//../components/ui/notification';
-import { cartApi } from '@/services/cartApi';
+import { ConfirmDialog } from '@/components/ui/notification';
 import { appRoutes } from '@/lib/app-routes';
+import { cartApi } from '@/services/cartApi';
 import type { CartData } from '@/types/cart';
 
 interface Props {
@@ -16,6 +16,7 @@ interface Props {
 }
 
 export default function Cart({ cart }: Props) {
+    const {name} = usePage<{name: string}>().props;
     const cartItems = cart?.items ?? [];
 
     const totalPrice = cartItems.reduce((sum, item) => sum + item.price_amount * item.quantity, 0);
@@ -29,9 +30,15 @@ export default function Cart({ cart }: Props) {
 
     return (
         <>
-            <Head title="Корзина" />
+            <Head title="Корзина">
+                <meta name="robots" content="noindex, follow"/>
+                <meta name="description" content={`Корзина покупок в интернет-магазине ${name}. Оформление заказа автозапчастей для коммерческого транспорта. Оптовые цены, гарантия качества.`}/>
+                <meta property="og:title" content={`Корзина — ${name}`}/>
+                <meta property="og:description" content={`Корзина покупок в оптовом гипермаркете автозапчастей ${name}. Оформление заказа с доставкой по России.`}/>
+                <meta property="og:type" content="website"/>
+            </Head>
             <Header />
-            <div className="min-h-screen bg-linear-to-b from-ts-bg-gray to-ts-bg-gray py-8">
+            <main className="min-h-screen bg-linear-to-b from-ts-bg-gray to-ts-bg-gray py-8">
                 <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
 
                     <div className="mb-8">
@@ -90,7 +97,7 @@ export default function Cart({ cart }: Props) {
                         </div>
                     )}
                 </div>
-            </div>
+            </main>
             <Footer />
         </>
     );

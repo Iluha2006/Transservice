@@ -1,22 +1,40 @@
 import {Head, usePage} from '@inertiajs/react';
-import {Header} from '@/components/Header';
+import {Phone, Mail, MapPin, Clock, ChevronRight} from 'lucide-react';
 import {Footer} from '@/components/Footer';
+import {Header} from '@/components/Header';
 import {SocialIcons} from '@/components/SocialIcons';
 import {useCallbackModal} from '@/contexts/modal-context';
-import {Phone, Mail, MapPin, Clock, ChevronRight} from 'lucide-react';
+import {appRoutes} from '@/lib/app-routes';
 import type {CompanyData} from '@/types/company';
 
 export default function Contacts() {
-    const {company} = usePage<{company: CompanyData}>().props;
+    const {company, app_url, name} = usePage<{company: CompanyData; app_url: string; name: string}>().props;
     const callbackModal = useCallbackModal();
 
     return (
         <>
             <Head title="Контакты">
-                <meta name="description" content="Контакты и реквизиты компании ТРАНССЕРВИС. Телефон, email, адрес, ИНН, КПП, ОГРН. Социальные сети VK, Telegram, WhatsApp. Работаем с ИП и юрлицами." />
-                <meta property="og:title" content="Контакты — ТРАНССЕРВИС" />
-                <meta property="og:description" content="Контакты и реквизиты компании ТРАНССЕРВИС. Телефон, email, адрес, ИНН, КПП, ОГРН. Социальные сети VK, Telegram, WhatsApp." />
+                <meta name="description" content={`Контакты и реквизиты компании ${name}. Телефон, email, адрес, ИНН, КПП, ОГРН.`} />
+                <meta property="og:title" content={`Контакты — ${name}`} />
+                <meta property="og:description" content={`Контакты и реквизиты компании ${name}. Телефон, email, адрес, ИНН, КПП, ОГРН.`} />
                 <meta property="og:type" content="website" />
+                <script type="application/ld+json" dangerouslySetInnerHTML={{
+                    __html: JSON.stringify({
+                        '@context': 'https://schema.org',
+                        '@type': 'Organization',
+                        name: company.name,
+                        url: app_url,
+                        telephone: company.tel,
+                        email: company.email,
+                        contactPoint: {
+                            '@type': 'ContactPoint',
+                            telephone: company.tel,
+                            contactType: 'sales',
+                            email: company.sales_email || company.email,
+                        },
+                    }),
+                }}/>
+                <link rel="canonical" href={appRoutes.contacts.url()} />
             </Head>
             <div className="min-h-screen bg-ts-bg-gray overflow-x-hidden max-w-full">
                 <Header/>

@@ -17,6 +17,9 @@ export function DocumentLayout({title, description, lastUpdated, children}: Docu
         <>
             <Head title={`${title} — ${name}`}>
                 {description && <meta name="description" content={description}/>}
+                <meta property="og:title" content={`${title} — ${name}`}/>
+                {description && <meta property="og:description" content={description}/>}
+                <meta property="og:type" content="website"/>
             </Head>
 
             <div className="min-h-screen flex flex-col bg-ts-bg-white">

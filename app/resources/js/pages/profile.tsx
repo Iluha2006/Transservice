@@ -37,13 +37,19 @@ function ProfileField({icon, label, value}: { icon: React.ReactNode; label: stri
 }
 
 export default function Profile() {
-    const {auth} = usePage<{auth: Auth}>().props;
+    const {auth, name} = usePage<{auth: Auth; name: string}>().props;
     const user: UserType = auth.user;
     const fullName = [user.lastname, user.name, user.patronymic].filter(Boolean).join(' ');
 
     return (
         <>
-            <Head title="Личный кабинет"/>
+            <Head title="Личный кабинет">
+                <meta name="robots" content="noindex, follow"/>
+                <meta name="description" content={`Личный кабинет клиента ${name}. Управление заказами, просмотр истории покупок, контактные данные и настройки профиля.`}/>
+                <meta property="og:title" content={`Личный кабинет — ${name}`}/>
+                <meta property="og:description" content={`Управление заказами и профилем в оптовом гипермаркете автозапчастей ${name}.`}/>
+                <meta property="og:type" content="website"/>
+            </Head>
             <div className="min-h-screen bg-ts-bg-gray overflow-x-hidden max-w-full">
                 <Header/>
 

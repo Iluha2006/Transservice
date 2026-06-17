@@ -1,4 +1,4 @@
-import {Head} from '@inertiajs/react';
+import {Head, usePage} from '@inertiajs/react';
 import {ArrowLeft, Home, RefreshCw} from 'lucide-react';
 import {Footer} from '@/components/Footer';
 import {Header} from '@/components/Header';
@@ -65,10 +65,17 @@ const defaultConfig: ErrorConfig = {
 export default function ErrorPage({status}: Props) {
     const is5xx = status >= 500;
     const config = configs[status] ?? defaultConfig;
+    const {name} = usePage<{name: string}>().props;
 
     return (
         <>
-            <Head title={`${status} — ${config.title} — ТРАНССЕРВИС`}/>
+            <Head title={`${status} — ${config.title}`}>
+                <meta name="robots" content="noindex, follow"/>
+                <meta name="description" content={`${config.title} — ${config.message} ${config.hint ?? ''}`.trim()}/>
+                <meta property="og:title" content={`${status} — ${config.title} — ${name}`}/>
+                <meta property="og:description" content={config.message}/>
+                <meta property="og:type" content="website"/>
+            </Head>
             <div className="min-h-screen flex flex-col bg-ts-bg-gray">
                 <Header/>
 

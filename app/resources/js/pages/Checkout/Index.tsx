@@ -1,5 +1,5 @@
-import { Head, router, useForm } from '@inertiajs/react';
-import { ArrowLeft, Building, CreditCard, Package, Phone, Truck, User } from 'lucide-react';
+import { Head, router, useForm, usePage } from '@inertiajs/react';
+import { ArrowLeft, Building, CreditCard, Package, Truck, User } from 'lucide-react';
 import { useEffect } from 'react';
 
 import { Footer } from '@/components/Footer';
@@ -7,9 +7,9 @@ import { Header } from '@/components/Header';
 import InputError from '@/components/input-error';
 import PhoneInput from '@/components/phone-input';
 import { useInfoModal } from '@/contexts/modal-context';
-import { formatPrice } from '@/utils/format';
 import { appRoutes } from '@/lib/app-routes';
 import type { CartData } from '@/types/cart';
+import { formatPrice } from '@/utils/format';
 
 interface Props {
     cart?: CartData;
@@ -23,6 +23,7 @@ interface Props {
 }
 
 export default function CheckoutIndex({ cart, user, activationRequired }: Props) {
+    const {name} = usePage<{name: string}>().props;
     const infoModal = useInfoModal();
 
     useEffect(() => {
@@ -33,7 +34,7 @@ export default function CheckoutIndex({ cart, user, activationRequired }: Props)
                 () => router.visit('/cart'),
             );
         }
-    }, [activationRequired]);
+    }, [activationRequired, infoModal]);
     const form = useForm({
         name: user ? [user.lastname, user.name].filter(Boolean).join(' ') || '' : '',
         phone: user?.phone || '',
@@ -56,7 +57,13 @@ export default function CheckoutIndex({ cart, user, activationRequired }: Props)
     if (activationRequired) {
         return (
             <>
-                <Head title="Аккаунт не активирован" />
+                <Head title="Аккаунт не активирован">
+                    <meta name="robots" content="noindex, follow"/>
+                    <meta name="description" content={`Оформление заказа в ${name}. Для продолжения необходимо активировать аккаунт и привязать контрагента. Свяжитесь с менеджером.`}/>
+                    <meta property="og:title" content={`Аккаунт не активирован — ${name}`}/>
+                    <meta property="og:description" content={`Для оформления заказа необходима активация аккаунта. Обратитесь к менеджеру ${name}.`}/>
+                    <meta property="og:type" content="website"/>
+                </Head>
                 <Header />
                 <div className="min-h-screen bg-ts-bg-gray" />
                 <Footer />
@@ -66,7 +73,13 @@ export default function CheckoutIndex({ cart, user, activationRequired }: Props)
 
     return (
         <>
-            <Head title="Оформление заказа" />
+            <Head title="Оформление заказа">
+                <meta name="robots" content="noindex, follow"/>
+                <meta name="description" content={`Оформление заказа автозапчастей в ${name}. Укажите контактные данные и адрес доставки. Безопасная оплата, гарантия качества, доставка по всей России.`}/>
+                <meta property="og:title" content={`Оформление заказа — ${name}`}/>
+                <meta property="og:description" content="Оформление заказа автозапчастей для коммерческого транспорта. Контактные данные, адрес доставки, состав заказа."/>
+                <meta property="og:type" content="website"/>
+            </Head>
             <Header />
             <div className="min-h-screen bg-ts-bg-gray overflow-x-hidden max-w-full">
                 <main className="container mx-auto px-2 sm:px-3 lg:px-4 py-6 sm:py-8 lg:py-10">

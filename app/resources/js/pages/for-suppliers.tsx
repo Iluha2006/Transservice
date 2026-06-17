@@ -1,7 +1,4 @@
-import {Head, Link} from '@inertiajs/react';
-import {Header} from '@/components/Header';
-import {Footer} from '@/components/Footer';
-import {useCallbackModal} from '@/contexts/modal-context';
+import {Head, Link, usePage} from '@inertiajs/react';
 import {
     Warehouse,
     BarChart3,
@@ -12,6 +9,10 @@ import {
     CheckCircle2,
     Handshake,
 } from 'lucide-react';
+import {Footer} from '@/components/Footer';
+import {Header} from '@/components/Header';
+import {useCallbackModal} from '@/contexts/modal-context';
+import {appRoutes} from '@/lib/app-routes';
 
 const benefits = [
     {
@@ -56,15 +57,17 @@ const steps = [
 ];
 
 export default function ForSuppliers() {
+    const {name} = usePage<{name: string}>().props;
     const callbackModal = useCallbackModal();
 
     return (
         <>
             <Head title="Для поставщиков — размещение товаров">
-                <meta name="description" content="Размещение товаров на складе ТРАНССЕРВИС. Хранение 5 000 м², доступ к базе клиентов по всей России, еженедельные отчёты, продвижение в каталоге." />
-                <meta property="og:title" content="Для поставщиков — размещение товаров | ТРАНССЕРВИС" />
-                <meta property="og:description" content="Размещение товаров на складе ТРАНССЕРВИС. Хранение 5 000 м², доступ к базе клиентов по всей России, еженедельные отчёты, продвижение в каталоге." />
+                <meta name="description" content={`Размещение товаров на складе ${name}. Хранение 5 000 м², доступ к базе клиентов по всей России, еженедельные отчёты, продвижение в каталоге.`} />
+                <meta property="og:title" content={`Для поставщиков — размещение товаров | ${name}`} />
+                <meta property="og:description" content={`Размещение товаров на складе ${name}. Хранение 5 000 м², доступ к базе клиентов по всей России, еженедельные отчёты, продвижение в каталоге.`} />
                 <meta property="og:type" content="website" />
+                <link rel="canonical" href={appRoutes.forSuppliers.url()} />
             </Head>
             <div className="min-h-screen bg-ts-bg-gray overflow-x-hidden max-w-full">
                 <Header/>

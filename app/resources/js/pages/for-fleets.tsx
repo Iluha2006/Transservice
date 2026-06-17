@@ -1,7 +1,4 @@
-import {Head, Link} from '@inertiajs/react';
-import {Header} from '@/components/Header';
-import {Footer} from '@/components/Footer';
-import {useCallbackModal} from '@/contexts/modal-context';
+import {Head, Link, usePage} from '@inertiajs/react';
 import {
     Truck,
     ShieldCheck,
@@ -12,6 +9,10 @@ import {
     CheckCircle2,
     Users,
 } from 'lucide-react';
+import {Footer} from '@/components/Footer';
+import {Header} from '@/components/Header';
+import {useCallbackModal} from '@/contexts/modal-context';
+import {appRoutes} from '@/lib/app-routes';
 
 const benefits = [
     {
@@ -56,15 +57,17 @@ const steps = [
 ];
 
 export default function ForFleets() {
+    const {name} = usePage<{name: string}>().props;
     const callbackModal = useCallbackModal();
 
     return (
         <>
             <Head title="Для автопарков — обслуживание транспорта">
                 <meta name="description" content="Обслуживание коммерческого транспорта и автопарков. Срочная доставка запчастей, гарантия на все детали, персональный менеджер, отсрочка платежа до 30 дней." />
-                <meta property="og:title" content="Для автопарков — обслуживание транспорта | ТРАНССЕРВИС" />
+                <meta property="og:title" content={`Для автопарков — обслуживание транспорта | ${name}`} />
                 <meta property="og:description" content="Обслуживание коммерческого транспорта и автопарков. Срочная доставка запчастей, гарантия на все детали, персональный менеджер, отсрочка платежа до 30 дней." />
                 <meta property="og:type" content="website" />
+                <link rel="canonical" href={appRoutes.forFleets.url()} />
             </Head>
             <div className="min-h-screen bg-ts-bg-gray overflow-x-hidden max-w-full">
                 <Header/>

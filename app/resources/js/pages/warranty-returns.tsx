@@ -1,7 +1,4 @@
-import {Head} from '@inertiajs/react';
-import {Header} from '@/components/Header';
-import {Footer} from '@/components/Footer';
-import {useCallbackModal} from '@/contexts/modal-context';
+import {Head, usePage} from '@inertiajs/react';
 import {
     ShieldCheck,
     RotateCcw,
@@ -14,6 +11,10 @@ import {
     XCircle,
     ArrowRight,
 } from 'lucide-react';
+import {Footer} from '@/components/Footer';
+import {Header} from '@/components/Header';
+import {useCallbackModal} from '@/contexts/modal-context';
+import {appRoutes} from '@/lib/app-routes';
 
 const warrantyItems = [
     {
@@ -86,15 +87,41 @@ const faqItems = [
 ];
 
 export default function WarrantyReturns() {
+    const {name} = usePage<{name: string}>().props;
     const callbackModal = useCallbackModal();
 
     return (
         <>
             <Head title="Гарантия и возврат">
-                <meta name="description" content="Гарантийные условия и порядок возврата автозапчастей ТРАНССЕРВИС. Гарантия 12 месяцев на оригинальные детали, возврат в течение 14 дней. Часто задаваемые вопросы." />
-                <meta property="og:title" content="Гарантия и возврат — ТРАНССЕРВИС" />
-                <meta property="og:description" content="Гарантийные условия и порядок возврата автозапчастей ТРАНССЕРВИС. Гарантия 12 месяцев на оригинальные детали, возврат в течение 14 дней." />
+                <meta name="description" content={`Гарантийные условия и порядок возврата автозапчастей ${name}. Гарантия 12 месяцев на оригинальные детали, возврат в течение 14 дней. Часто задаваемые вопросы.`} />
+                <meta property="og:title" content={`Гарантия и возврат — ${name}`} />
+                <meta property="og:description" content={`Гарантийные условия и порядок возврата автозапчастей ${name}. Гарантия 12 месяцев на оригинальные детали, возврат в течение 14 дней.`} />
                 <meta property="og:type" content="website" />
+                <script type="application/ld+json" dangerouslySetInnerHTML={{
+                    __html: JSON.stringify({
+                        '@context': 'https://schema.org',
+                        '@type': 'FAQPage',
+                        mainEntity: [
+                            {
+                                '@type': 'Question',
+                                name: 'Какой срок гарантии на запчасти?',
+                                acceptedAnswer: {
+                                    '@type': 'Answer',
+                                    text: 'На оригинальные детали гарантия составляет 12 месяцев. Гарантия распространяется на дефекты производства и скрытые недостатки.',
+                                },
+                            },
+                            {
+                                '@type': 'Question',
+                                name: 'Как вернуть товар?',
+                                acceptedAnswer: {
+                                    '@type': 'Answer',
+                                    text: 'Товар надлежащего качества можно вернуть в течение 14 дней с момента покупки. Для возврата заполните заявление, приложите товарный чек и паспорт.',
+                                },
+                            },
+                        ],
+                    }),
+                }}/>
+                <link rel="canonical" href={appRoutes.warrantyReturns.url()} />
             </Head>
             <div className="min-h-screen bg-ts-bg-gray overflow-x-hidden max-w-full">
                 <Header/>

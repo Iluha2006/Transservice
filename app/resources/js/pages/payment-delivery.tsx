@@ -1,7 +1,4 @@
-import {Head} from '@inertiajs/react';
-import {Header} from '@/components/Header';
-import {Footer} from '@/components/Footer';
-import {useCallbackModal} from '@/contexts/modal-context';
+import {Head, usePage} from '@inertiajs/react';
 import {
     CreditCard,
     Building2,
@@ -15,6 +12,10 @@ import {
     Phone,
     CheckCircle2,
 } from 'lucide-react';
+import {Footer} from '@/components/Footer';
+import {Header} from '@/components/Header';
+import {useCallbackModal} from '@/contexts/modal-context';
+import {appRoutes} from '@/lib/app-routes';
 
 const paymentMethods = [
     {
@@ -91,15 +92,41 @@ const faqItems = [
 ];
 
 export default function PaymentDelivery() {
+    const {name} = usePage<{name: string}>().props;
     const callbackModal = useCallbackModal();
 
     return (
         <>
             <Head title="Оплата и доставка">
-                <meta name="description" content="Условия оплаты и доставки автозапчастей ТРАНССЕРВИС. Онлайн-оплата картой, безналичный расчёт, наличные. Курьерская доставка, самовывоз, ТК, Почта России." />
-                <meta property="og:title" content="Оплата и доставка — ТРАНССЕРВИС" />
-                <meta property="og:description" content="Условия оплаты и доставки автозапчастей ТРАНССЕРВИС. Онлайн-оплата картой, безналичный расчёт, наличные. Курьерская доставка, самовывоз, ТК, Почта России." />
+                <meta name="description" content={`Условия оплаты и доставки автозапчастей ${name}. Онлайн-оплата картой, безналичный расчёт, наличные. Курьерская доставка, самовывоз, ТК, Почта России.`} />
+                <meta property="og:title" content={`Оплата и доставка — ${name}`} />
+                <meta property="og:description" content={`Условия оплаты и доставки автозапчастей ${name}. Онлайн-оплата картой, безналичный расчёт, наличные. Курьерская доставка, самовывоз, ТК, Почта России.`} />
                 <meta property="og:type" content="website" />
+                <script type="application/ld+json" dangerouslySetInnerHTML={{
+                    __html: JSON.stringify({
+                        '@context': 'https://schema.org',
+                        '@type': 'FAQPage',
+                        mainEntity: [
+                            {
+                                '@type': 'Question',
+                                name: 'Какие способы оплаты вы принимаете?',
+                                acceptedAnswer: {
+                                    '@type': 'Answer',
+                                    text: 'Мы принимаем онлайн-оплату банковскими картами (Visa, Mastercard, МИР), безналичный расчёт для юридических лиц и оплату наличными при самовывозе.',
+                                },
+                            },
+                            {
+                                '@type': 'Question',
+                                name: 'Какие способы доставки доступны?',
+                                acceptedAnswer: {
+                                    '@type': 'Answer',
+                                    text: 'Доставка осуществляется курьерской службой по всей России, самовывоз из пункта выдачи, транспортными компаниями и срочная доставка по городу.',
+                                },
+                            },
+                        ],
+                    }),
+                }}/>
+                <link rel="canonical" href={appRoutes.paymentDelivery.url()} />
             </Head>
             <div className="min-h-screen bg-ts-bg-gray overflow-x-hidden max-w-full">
                 <Header/>

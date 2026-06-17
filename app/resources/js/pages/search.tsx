@@ -1,8 +1,9 @@
-import {Head, Link} from '@inertiajs/react';
+import {Head, Link, usePage} from '@inertiajs/react';
 import {AlertCircle, Eye} from 'lucide-react';
 import {Footer} from '@/components/Footer';
 import {Header} from '@/components/Header';
 import {Pagination} from '@/components/search/Pagination';
+import {appRoutes} from '@/lib/app-routes';
 
 interface SearchProduct {
     id: string;
@@ -61,11 +62,18 @@ function formatPrice(price: number | null): string {
 }
 
 export default function SearchResults({query, products}: Props) {
+    const {name} = usePage<{name: string}>().props;
     const isLoading = !products;
 
     return (
         <>
-            <Head title={`Поиск: ${query}`}/>
+            <Head title={`Поиск: ${query}`}>
+                <meta name="description" content={`Поиск автозапчастей по запросу «${query}» в каталоге ${name}. Оригинальные детали для коммерческого транспорта: грузовые, автобусы, спецтехника. Более 5000 позиций.`}/>
+                <meta property="og:title" content={`Поиск: ${query} — ${name}`}/>
+                <meta property="og:description" content={`Результаты поиска автозапчастей по запросу «${query}». Каталог оригинальных деталей для коммерческого транспорта.`}/>
+                <meta property="og:type" content="website"/>
+                <link rel="canonical" href={appRoutes.search.url() + '?q=' + encodeURIComponent(query)}/>
+            </Head>
             <div className="min-h-screen bg-ts-bg-gray overflow-x-hidden max-w-full">
                 <Header query={query}/>
 
