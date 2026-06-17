@@ -57,7 +57,7 @@ return [
         'middleware' => ['api', 'auth:sanctum'], // Пример: ['api', 'auth:sanctum'] или ['api', 'commercejson.auth']
 
         // Rate limiting: max попыток / минута (null = отключено)
-        'rate_limit' => env('COMMERCEJSON_RATE_LIMIT', 60),
+        'rate_limit' => env('COMMERCEJSON_RATE_LIMIT', 100),
         'rate_limit_decay' => env('COMMERCEJSON_RATE_LIMIT_DECAY', 1),
     ],
 
