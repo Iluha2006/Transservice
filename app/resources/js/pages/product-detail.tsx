@@ -10,6 +10,7 @@ import {Header} from '@/components/Header';
 import {OffersTable} from '@/components/product/OffersTable';
 import {TechSpecs} from '@/components/product/TechSpecs';
 import {useAddToCart} from '@/hooks/useAddToCart';
+import {appRoutes} from '@/lib/app-routes';
 import type {ProductDetail, Recommendation} from '@/types/product';
 import {formatPrice, stockLabel} from '@/utils/format';
 
@@ -197,6 +198,7 @@ function Recommendations({items}: { items: Recommendation[] }) {
 
     const handleAddToCart = (e: React.MouseEvent, item: Recommendation) => {
         e.preventDefault();
+
         if (item.offer_id) {
             addToCart(item.offer_id, 1);
         }
@@ -240,9 +242,33 @@ function Recommendations({items}: { items: Recommendation[] }) {
 }
 
 export default function ProductDetailPage({product}: Props) {
+    
     return (
         <>
-            <Head title={`${product.name} — ТРАНССЕРВИС`}/>
+            <Head title={product.name}>
+                <meta name="description" content={`${product.name} ${product.article ? ` (арт. ${product.article})` : ''} — цена, наличие, характеристики, доставка по России, самовывоз бесплатно.`}/>
+                <meta property="og:title" content={product.name}/>
+                <meta property="og:description" content={`${product.name} — цена, наличие на складе, технические характеристики.`}/>
+                <meta property="og:type" content="product"/>
+                <link rel="canonical" href={appRoutes.productShow.url(product.id)}/>
+                <script type="application/ld+json" dangerouslySetInnerHTML={{
+                    __html: JSON.stringify({
+                        '@context': 'https://schema.org',
+                        '@type': 'Product',
+                        name: product.name,
+                        ...(product.article && {sku: product.article}),
+                        ...(product.brand && {brand: { '@type': 'Brand', name: product.brand }}),
+                        ...(product.price != null && {
+                            offers: {
+                                '@type': 'Offer',
+                                price: product.price,
+                                priceCurrency: 'RUB',
+                                availability: product.in_stock ? 'https://schema.org/InStock' : 'https://schema.org/OutOfStock',
+                            },
+                        }),
+                    }),
+                }}/>
+            </Head>
             <div className="min-h-screen bg-ts-bg-gray overflow-x-hidden max-w-full">
                 <Header/>
 

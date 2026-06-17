@@ -1,9 +1,4 @@
 import {Head, usePage} from '@inertiajs/react';
-import {Header} from '@/components/Header';
-import {Footer} from '@/components/Footer';
-import {SocialIcons} from '@/components/SocialIcons';
-import {useCallbackModal} from '@/contexts/modal-context';
-import type {CompanyData} from '@/types/company';
 import {
     Warehouse,
     ArrowRightLeft,
@@ -12,11 +7,15 @@ import {
     Phone,
     ChevronRight,
     Target,
-    TrendingUp,
-    Users,
     Package,
     CheckCircle2,
 } from 'lucide-react';
+import {Footer} from '@/components/Footer';
+import {Header} from '@/components/Header';
+import {SocialIcons} from '@/components/SocialIcons';
+import {useCallbackModal} from '@/contexts/modal-context';
+import {appRoutes} from '@/lib/app-routes';
+import type {CompanyData} from '@/types/company';
 
 const advantages = [
     {
@@ -49,16 +48,28 @@ const stats = [
 ];
 
 export default function About() {
-    const {company} = usePage<{company: CompanyData}>().props;
+    const {company, app_url, name} = usePage<{company: CompanyData; app_url: string; name: string}>().props;
     const callbackModal = useCallbackModal();
 
     return (
         <>
             <Head title="О компании">
-                <meta name="description" content="ТРАНССЕРВИС — оптовый поставщик автозапчастей для коммерческого транспорта. Собственный склад 5 000 м², прямые поставки, доставка по России. Более 15 лет на рынке." />
-                <meta property="og:title" content="О компании — ТРАНССЕРВИС" />
-                <meta property="og:description" content="ТРАНССЕРВИС — оптовый поставщик автозапчастей для коммерческого транспорта. Собственный склад 5 000 м², прямые поставки, доставка по России. Более 15 лет на рынке." />
+                <meta name="description" content={`${name} — оптовый поставщик автозапчастей для коммерческого транспорта. Собственный склад 5 000 м², прямые поставки, доставка по России. Более 15 лет на рынке.`} />
+                <meta property="og:title" content={`О компании — ${name}`} />
+                <meta property="og:description" content={`${name} — оптовый поставщик автозапчастей для коммерческого транспорта. Собственный склад 5 000 м², прямые поставки, доставка по России. Более 15 лет на рынке.`} />
                 <meta property="og:type" content="website" />
+                <script type="application/ld+json" dangerouslySetInnerHTML={{
+                    __html: JSON.stringify({
+                        '@context': 'https://schema.org',
+                        '@type': 'Organization',
+                        name: name,
+                        url: app_url,
+                        description: 'Оптовый гипермаркет автозапчастей для коммерческого транспорта. Собственный склад 5 000 м², 15 лет на рынке.',
+                        areaServed: 'RU',
+                        numberOfEmployees: { '@type': 'QuantitativeValue', value: 50 },
+                    }),
+                }}/>
+                <link rel="canonical" href={appRoutes.about.url()} />
             </Head>
             <div className="min-h-screen bg-ts-bg-gray overflow-x-hidden max-w-full">
                 <Header/>

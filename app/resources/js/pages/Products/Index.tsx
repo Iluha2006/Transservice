@@ -5,6 +5,7 @@ import FilterModal from '@/components/FilterProduct/FilterModal';
 import {Footer} from '@/components/Footer';
 import {Header} from '@/components/Header';
 import ProductGrid from '@/components/ProductGrid';
+import {appRoutes} from '@/lib/app-routes';
 import {productApi} from '@/services/productApi';
 import type {
     CategoryOption,
@@ -26,10 +27,11 @@ interface PageProps {
     categories?: CategoryOption[];
     partners?: PartnerOption[];
     warehouses?: WarehouseOption[];
+    name: string;
 }
 
 const Index = () => {
-    const {products, price_range, available_sorts, categories, partners, warehouses} =
+    const {products, price_range, available_sorts, categories, partners, warehouses, name} =
         usePage<PageProps>().props;
 
     const [isModalOpen, setIsModalOpen] = useState(false);
@@ -62,10 +64,16 @@ const Index = () => {
 
     return (
         <>
+            <Head title="Ассортимент">
+                <meta name="description" content={`Ассортимент автозапчастей для коммерческого транспорта в ${name}. Более 5000 оригинальных деталей, 50+ брендов. Оптом и в розницу. Доставка по всей России.`}/>
+                <meta property="og:title" content={`Ассортимент автозапчастей — ${name}`}/>
+                <meta property="og:description" content="Каталог оригинальных автозапчастей для коммерческого транспорта. Более 5000 позиций, 50+ мировых брендов."/>
+                <meta property="og:type" content="website"/>
+                <link rel="canonical" href={appRoutes.products.url()}/>
+            </Head>
             <Header/>
-            <Head title="Ассортимент"/>
 
-            <div className="min-h-screen bg-ts-bg-gray py-8">
+            <main className="min-h-screen bg-ts-bg-gray py-8">
                 <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
                     <div className="mb-8 flex items-center justify-between">
                         <div>
@@ -138,7 +146,7 @@ const Index = () => {
                     )}
                 </div>
 
-            </div>
+            </main>
             <Footer/>
             <FilterModal
                 isOpen={isModalOpen}

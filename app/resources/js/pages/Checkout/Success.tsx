@@ -1,20 +1,28 @@
-import { Head, Link } from '@inertiajs/react';
+import { Head, Link, usePage } from '@inertiajs/react';
 import { CheckCircle, Clock, Package, Phone, ShoppingBag } from 'lucide-react';
 
 import { Footer } from '@/components/Footer';
 import { Header } from '@/components/Header';
-import { formatPrice } from '@/utils/format';
 import { appRoutes } from '@/lib/app-routes';
 import type { OrderData } from '@/types/order';
+import { formatPrice } from '@/utils/format';
 
 interface Props {
     order: OrderData;
 }
 
 export default function CheckoutSuccess({ order }: Props) {
+    const {name} = usePage<{name: string}>().props;
+
     return (
         <>
-            <Head title="Заказ оформлен" />
+            <Head title="Заказ оформлен">
+                <meta name="robots" content="noindex, follow"/>
+                <meta name="description" content={`Заказ автозапчастей успешно оформлен в ${name}. Номер заказа, состав и статус. Наш менеджер свяжется с вами для подтверждения.`}/>
+                <meta property="og:title" content={`Заказ оформлен — ${name}`}/>
+                <meta property="og:description" content="Ваш заказ автозапчастей принят и передан в обработку. Менеджер свяжется с вами в ближайшее время."/>
+                <meta property="og:type" content="website"/>
+            </Head>
             <Header />
             <div className="min-h-screen bg-ts-bg-gray overflow-x-hidden max-w-full">
                 <main className="container mx-auto px-2 sm:px-3 lg:px-4 py-10 sm:py-16">

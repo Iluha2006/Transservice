@@ -1,5 +1,7 @@
-import {Head, useForm} from '@inertiajs/react';
-import type {FormEvent} from 'react';
+import {Head, useForm, usePage} from '@inertiajs/react';
+import type React from 'react';
+import {Footer} from '@/components/Footer';
+import {Header} from '@/components/Header';
 import {appRoutes} from '@/lib/app-routes';
 
 interface Props {
@@ -7,21 +9,31 @@ interface Props {
 }
 
 export default function SetupPassword({email}: Props) {
+    const {name} = usePage<{name: string}>().props;
     const {data, setData, post, processing, errors} = useForm({
         email: email,
         password: '',
         password_confirmation: '',
     });
-    const submit = (e: FormEvent<HTMLFormElement>) => {
+    const submit = (e: React.SyntheticEvent) => {
         e.preventDefault();
         post(appRoutes.passwordSetup.store.url());
     };
 
     return (
         <>
-            <Head title="Установка пароля — ТРАНССЕРВИС"/>
+            <Head title="Установка пароля">
+                <meta name="robots" content="noindex, follow"/>
+                <meta name="description" content={`Установка пароля для входа в личный кабинет ${name}.`}/>
+                <meta property="og:title" content={`Установка пароля — ${name}`}/>
+                <meta property="og:description" content={`Завершите регистрацию в оптовом гипермаркете автозапчастей ${name}. Установите пароль для входа в личный кабинет.`}/>
+                <meta property="og:type" content="website"/>
+            </Head>
 
-            <div className="min-h-screen flex items-center justify-center bg-ts-bg-gray px-4">
+            <div className="min-h-screen flex flex-col bg-ts-bg-gray">
+                <Header/>
+
+                <main className="flex-1 flex items-center justify-center px-4">
                 <div className="bg-white rounded-lg shadow-md p-6 w-full max-w-md">
                     <h1 className="text-xl font-semibold text-ts-text-primary mb-1">
                         Установка пароля
@@ -82,6 +94,9 @@ export default function SetupPassword({email}: Props) {
                         </button>
                     </form>
                 </div>
+            </main>
+
+                <Footer/>
             </div>
         </>
     );

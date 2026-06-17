@@ -2,7 +2,8 @@ import {DocumentLayout, DocSection, DocH2, DocH3, DocP, DocUl, DocLi, DocDefinit
 
 export default function Politics() {
     return (
-        <DocumentLayout title="Политика в отношении обработки персональных данных">
+        <DocumentLayout title="Политика в отношении обработки персональных данных"
+                         description="Политика обработки персональных данных ООО «ТРАНССЕРВИС». Порядок сбора, хранения, передачи и защиты персональных данных клиентов, работников и контрагентов.">
             <DocSection>
                 <DocH2>1. Общие положения</DocH2>
                 <DocUl>

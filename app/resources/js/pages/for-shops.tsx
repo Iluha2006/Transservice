@@ -1,7 +1,4 @@
-import {Head, Link} from '@inertiajs/react';
-import {Header} from '@/components/Header';
-import {Footer} from '@/components/Footer';
-import {useCallbackModal} from '@/contexts/modal-context';
+import {Head, Link, usePage} from '@inertiajs/react';
 import {
     ShoppingBag,
     Percent,
@@ -12,6 +9,10 @@ import {
     Phone,
     CheckCircle2,
 } from 'lucide-react';
+import {Footer} from '@/components/Footer';
+import {Header} from '@/components/Header';
+import {useCallbackModal} from '@/contexts/modal-context';
+import {appRoutes} from '@/lib/app-routes';
 
 const benefits = [
     {
@@ -56,15 +57,17 @@ const steps = [
 ];
 
 export default function ForShops() {
+    const {name} = usePage<{name: string}>().props;
     const callbackModal = useCallbackModal();
 
     return (
         <>
             <Head title="Для магазинов — оптовые поставки">
                 <meta name="description" content="Оптовые поставки автозапчастей для магазинов. Скидки до 25%, широкий ассортимент 5 000+ позиций, доставка по России, персональный менеджер. Работаем с ИП и юрлицами." />
-                <meta property="og:title" content="Для магазинов — оптовые поставки автозапчастей | ТРАНССЕРВИС" />
+                <meta property="og:title" content={`Для магазинов — оптовые поставки автозапчастей | ${name}`} />
                 <meta property="og:description" content="Оптовые поставки автозапчастей для магазинов. Скидки до 25%, ассортимент 5 000+ позиций, доставка по России, персональный менеджер." />
                 <meta property="og:type" content="website" />
+                <link rel="canonical" href={appRoutes.forShops.url()} />
             </Head>
             <div className="min-h-screen bg-ts-bg-gray overflow-x-hidden max-w-full">
                 <Header/>
