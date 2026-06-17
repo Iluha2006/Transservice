@@ -8,7 +8,7 @@ export function Footer() {
         {
             title: "О КОМПАНИИ",
             links: [
-                "О компании",
+                {label: "О компании", href: appRoutes.about.url()},
                 {label: "Контакты", href: appRoutes.contacts.url()},
             ],
         },
