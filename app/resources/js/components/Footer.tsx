@@ -16,7 +16,7 @@ export function Footer() {
             title: "ПОКУПАТЕЛЯМ",
             links: [
                 "Ассортимент",
-                "Оплата и доставка",
+                {label: "Оплата и доставка", href: appRoutes.paymentDelivery.url()},
                 "Гарантия и возврат",
             ],
         },
