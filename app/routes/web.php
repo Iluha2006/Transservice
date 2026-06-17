@@ -5,6 +5,7 @@ use App\Http\Controllers\CartController;
 use App\Http\Controllers\CheckoutController;
 use App\Http\Controllers\PasswordSetupController;
 use App\Http\Controllers\ProductController;
+use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\RegisterController;
 use App\Http\Controllers\SearchController;
 use Illuminate\Support\Facades\Route;
@@ -44,9 +45,19 @@ Route::post('/password/setup', [PasswordSetupController::class, 'store'])
     ->middleware('throttle:10,1')
     ->name('password.setup.store');
 
-Route::inertia('/profile', 'profile')
-    ->middleware('auth')
-    ->name('profile');
+Route::prefix('/profile')->middleware('auth')->group(function () {
+    Route::get('/', [ProfileController::class, 'index'])->name('profile');
+    Route::get('/orders/{statusGroup?}', [ProfileController::class, 'orders'])
+        ->whereIn('statusGroup', ['active', 'completed', 'cancelled'])
+        ->name('profile.orders');
+    Route::get('/orders/{order}', [ProfileController::class, 'show'])
+        ->whereUuid('order')
+        ->name('profile.orders.show');
+    Route::post('/orders/{order}/cancel', [ProfileController::class, 'cancel'])
+        ->whereUuid('order')
+        ->middleware('throttle:10,1')
+        ->name('profile.orders.cancel');
+});
 
 Route::middleware('throttle:120,1')->group(function () {
     Route::get('/products', [ProductController::class, 'index'])->name('products.index');

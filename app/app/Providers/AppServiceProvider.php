@@ -5,10 +5,14 @@ namespace App\Providers;
 use App\Handlers\Queries\Product\GetFilteredProductsHandler;
 use App\Handlers\Queries\Product\GetProductDetailHandler;
 use App\Handlers\Queries\SearchProductsHandler;
+use App\Handlers\Queries\User\GetOrderDetailHandler;
+use App\Handlers\Queries\User\GetUserOrdersHandler;
 use App\Listeners\ProductCacheInvalidator;
 use App\Queries\Product\GetFilteredProductsQuery;
 use App\Queries\Product\GetProductDetailQuery;
 use App\Queries\SearchProductsQuery;
+use App\Queries\User\GetOrderDetailQuery;
+use App\Queries\User\GetUserOrdersQuery;
 use App\Support\Faker\RuPhoneProvider;
 use Carbon\CarbonImmutable;
 use Faker\Generator;
@@ -61,6 +65,16 @@ class AppServiceProvider extends ServiceProvider
         $bus->register(
             GetFilteredProductsQuery::class,
             fn ($query) => $this->app->make(GetFilteredProductsHandler::class)->handle($query),
+        );
+
+        $bus->register(
+            GetUserOrdersQuery::class,
+            fn ($query) => $this->app->make(GetUserOrdersHandler::class)->handle($query),
+        );
+
+        $bus->register(
+            GetOrderDetailQuery::class,
+            fn ($query) => $this->app->make(GetOrderDetailHandler::class)->handle($query),
         );
     }
 

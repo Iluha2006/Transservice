@@ -1,4 +1,5 @@
 import {about, callbackRequest, contacts, forFleets, forShops, forSuppliers, home, login, logout, paymentDelivery, politics, profile, register, search, warrantyReturns} from '@/routes';
+import profileRoutes from '@/routes/profile';
 import { index as productsIndex, show as productShow } from '@/routes/products';
 import { index as checkoutIndex, store as checkoutStore, success as checkoutSuccess }
     from '@/actions/App/Http/Controllers/CheckoutController';
@@ -16,6 +17,9 @@ export const appRoutes = {
     logout,
     paymentDelivery,
     profile,
+    profileOrders: profileRoutes.orders,
+    profileOrderShow: profileRoutes.orders.show,
+    profileOrderCancel: profileRoutes.orders.cancel,
     register,
     search,
     warrantyReturns,
