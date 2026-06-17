@@ -4,7 +4,27 @@ import type { ComponentType } from "react";
 
 import { ClientProviders } from '@/components/client-providers';
 
-const appName = import.meta.env.VITE_APP_NAME || 'Laravel';
+const appName = ((): string => {
+    try {
+        const el = document.getElementById('app');
+
+        if (!el) {
+            return 'App';
+        }
+
+        const data = el.getAttribute('data-page');
+
+        if (!data) {
+            return 'App';
+        }
+
+        const page = JSON.parse(data);
+
+        return (page.props?.name as string) || 'App';
+    } catch {
+        return 'App';
+    }
+})();
 
 createInertiaApp({
     title: (title) => (title ? `${title} - ${appName}` : appName),
@@ -20,6 +40,6 @@ createInertiaApp({
         );
     },
     progress: {
-        color: '#4B5563',
+        color: '#1A4F7E',
     },
 });

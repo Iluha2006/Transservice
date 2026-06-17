@@ -6,10 +6,10 @@ import ReactDOMServer from 'react-dom/server';
 
 import { ClientProviders } from '@/components/client-providers';
 
-const appName = import.meta.env.VITE_APP_NAME || '';
+createServer((page) => {
+    const appName = (page.props?.name as string) || '';
 
-createServer((page) =>
-    createInertiaApp({
+    return createInertiaApp({
         page,
         render: ReactDOMServer.renderToString,
         title: (title) => (title ? title : appName),
@@ -25,5 +25,5 @@ createServer((page) =>
                 </ClientProviders>
             );
         },
-    }),
-);
+    });
+});

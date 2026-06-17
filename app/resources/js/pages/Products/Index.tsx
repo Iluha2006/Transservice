@@ -1,30 +1,36 @@
-import { Head, usePage } from '@inertiajs/react';
-import { Filter, ChevronLeft, ChevronRight } from 'lucide-react';
-import { useState, useMemo } from 'react';
+import {Head, usePage} from '@inertiajs/react';
+import {Filter, ChevronLeft, ChevronRight} from 'lucide-react';
+import {useState, useMemo} from 'react';
 import FilterModal from '@/components/FilterProduct/FilterModal';
-import { Header } from '@/components/Header';
-import type { Product, PaginatedResponse } from '@/types/product';
-import { getPaginationRange, isEllipsis } from '@/utils/pagination';
-import ProductGrid from '../../components/ProductGrid';
-import { productApi } from '../../services/productApi';
-import type { CategoryOption, PartnerOption, PriceRange, ProductFilters, SortOption, WarehouseOption } from '../../types/filters';
-import { Footer } from '@/components/Footer';
-
+import {Footer} from '@/components/Footer';
+import {Header} from '@/components/Header';
+import ProductGrid from '@/components/ProductGrid';
+import {productApi} from '@/services/productApi';
+import type {
+    CategoryOption,
+    PartnerOption,
+    PriceRange,
+    ProductFilters,
+    SortOption,
+    WarehouseOption
+} from '@/types/filters';
+import type {Product, PaginatedResponse} from '@/types/product';
+import {getPaginationRange, isEllipsis} from '@/utils/pagination';
 
 interface PageProps {
     [key: string]: unknown;
+
     products: PaginatedResponse<Product>;
     price_range: PriceRange;
     available_sorts: SortOption[];
     categories?: CategoryOption[];
     partners?: PartnerOption[];
-    warehouses?: WarehouseOption[]
+    warehouses?: WarehouseOption[];
 }
-const Index = () => {
-    const { products, price_range, available_sorts, categories, partners, warehouses } =
-        usePage<PageProps>().props;
 
-      
+const Index = () => {
+    const {products, price_range, available_sorts, categories, partners, warehouses} =
+        usePage<PageProps>().props;
 
     const [isModalOpen, setIsModalOpen] = useState(false);
     const [currentFilters, setCurrentFilters] = useState<ProductFilters>({});
@@ -32,7 +38,6 @@ const Index = () => {
     const currentPage = products.meta?.current_page ?? 1;
     const totalPages = products.meta?.last_page ?? 1;
     const totalItems = products.meta?.total ?? 0;
-
 
     const pageNumbers = useMemo(
         () => getPaginationRange(currentPage, totalPages),
@@ -44,47 +49,42 @@ const Index = () => {
         productApi.applyFilters(newFilters);
     };
 
-   
-    
     const handleGoToPage = (page: number) => {
         if (page >= 1 && page <= totalPages && page !== currentPage) {
             productApi.goToPage(page, currentFilters);
         }
     };
-      
 
-     const handleResetFilters = () => {
-        setCurrentFilters({});        
-        productApi.resetFilters();    
+    const handleResetFilters = () => {
+        setCurrentFilters({});
+        productApi.resetFilters();
     };
 
     return (
         <>
-            <Header />
-            <Head title="Каталог автозапчастей" />
+            <Header/>
+            <Head title="Ассортимент"/>
 
             <div className="min-h-screen bg-ts-bg-gray py-8">
                 <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
                     <div className="mb-8 flex items-center justify-between">
                         <div>
-                            <h1 className="text-3xl font-bold text-ts-text-primary">Автозапчасти</h1>
+                            <h1 className="text-3xl font-bold text-ts-text-primary">Ассортимент</h1>
                             <p className="mt-2 text-ts-text-secondary">
                                 Найдено товаров: <span className="font-semibold">{totalItems}</span>
                             </p>
                         </div>
 
-
                         <button
                             onClick={() => setIsModalOpen(true)}
                             className="flex items-center gap-2 px-5 py-2.5 rounded-lg transition-all font-medium shadow-sm hover:translate-y-[-1px] active:translate-y-0 bg-ts-brand-blue text-white font-semibold"
-
                         >
-                            <Filter className="w-5 h-5" />
+                            <Filter className="w-5 h-5"/>
                             Фильтры
                         </button>
                     </div>
 
-                    <ProductGrid products={products.data} />
+                    <ProductGrid products={products.data}/>
 
                     {totalPages > 1 && (
                         <div className="mt-8 flex items-center justify-center gap-1">
@@ -92,12 +92,12 @@ const Index = () => {
                                 onClick={() => handleGoToPage(currentPage - 1)}
                                 disabled={currentPage === 1}
                                 className={`flex items-center justify-center w-9 h-9 rounded-lg transition-colors ${currentPage > 1
-                                        ? 'bg-white border border-ts-border-input text-ts-text-primary hover:bg-ts-bg-gray'
-                                        : 'bg-ts-bg-gray border border-ts-border-input text-ts-text-secondary cursor-not-allowed'
-                                    }`}
+                                    ? 'bg-white border border-ts-border-input text-ts-text-primary hover:bg-ts-bg-gray'
+                                    : 'bg-ts-bg-gray border border-ts-border-input text-ts-text-secondary cursor-not-allowed'
+                                }`}
                                 aria-label="Предыдущая страница"
                             >
-                                <ChevronLeft className="w-4 h-4" />
+                                <ChevronLeft className="w-4 h-4"/>
                             </button>
 
                             {pageNumbers.map((page, index) =>
@@ -114,9 +114,9 @@ const Index = () => {
                                         key={page}
                                         onClick={() => handleGoToPage(page)}
                                         className={`flex items-center justify-center w-9 h-9 rounded-lg transition-colors font-medium text-sm ${currentPage === page
-                                                ? 'text-white border border-ts-brand-blue bg-ts-brand-blue'
-                                                : 'bg-white border border-ts-border-input text-ts-text-primary hover:bg-ts-bg-gray'
-                                            }`}
+                                            ? 'text-white border border-ts-brand-blue bg-ts-brand-blue'
+                                            : 'bg-white border border-ts-border-input text-ts-text-primary hover:bg-ts-bg-gray'
+                                        }`}
                                     >
                                         {page}
                                     </button>
@@ -127,19 +127,19 @@ const Index = () => {
                                 onClick={() => handleGoToPage(currentPage + 1)}
                                 disabled={currentPage === totalPages}
                                 className={`flex items-center justify-center w-9 h-9 rounded-lg transition-colors ${currentPage < totalPages
-                                        ? 'bg-white border border-ts-border-input text-ts-text-primary hover:bg-ts-bg-gray'
-                                        : 'bg-ts-bg-gray border border-ts-border-input text-ts-text-secondary cursor-not-allowed'
-                                    }`}
+                                    ? 'bg-white border border-ts-border-input text-ts-text-primary hover:bg-ts-bg-gray'
+                                    : 'bg-ts-bg-gray border border-ts-border-input text-ts-text-secondary cursor-not-allowed'
+                                }`}
                                 aria-label="Следующая страница"
                             >
-                                <ChevronRight className="w-4 h-4" />
+                                <ChevronRight className="w-4 h-4"/>
                             </button>
                         </div>
                     )}
                 </div>
-            
+
             </div>
-<Footer/>
+            <Footer/>
             <FilterModal
                 isOpen={isModalOpen}
                 onClose={() => setIsModalOpen(false)}
@@ -152,8 +152,6 @@ const Index = () => {
                 warehouses={warehouses}
                 currentFilters={currentFilters}
             />
-
-
         </>
     );
 };
