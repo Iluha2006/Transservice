@@ -19,6 +19,7 @@ Route::get('/search', SearchController::class)
     ->middleware('throttle:search')
     ->name('search');
 
+Route::inertia('/contacts', 'contacts')->name('contacts');
 Route::inertia('/politics', 'legal/politics')->name('politics');
 Route::get('/login', fn () => redirect('/'))->name('login');
 Route::get('/register', fn () => redirect('/'));

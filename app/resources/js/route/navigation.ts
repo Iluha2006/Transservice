@@ -10,7 +10,7 @@ export const navLinks: readonly NavLink[] = [
     { label: "Оплата и доставка", href: '#' },
     { label: "Гарантия и возврат", href: '#' },
     { label: "О компании", href: '#' },
-    { label: "Контакты", href: '#' },
+    { label: "Контакты", href: appRoutes.contacts.url() },
     { label: "Акции", href: '#' },
     { label: "Новости", href: '#' },
 ] as const;

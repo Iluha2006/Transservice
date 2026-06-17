@@ -1,34 +1,34 @@
 import {Link, usePage} from '@inertiajs/react';
 import {Phone, Mail} from "lucide-react";
 import {SocialIcons} from '@/components/SocialIcons';
-
-const columns = [
-    {
-        title: "О КОМПАНИИ",
-        links: [
-            "О компании",
-            "Контакты",
-        ],
-    },
-    {
-        title: "ПОКУПАТЕЛЯМ",
-        links: [
-            "Ассортимент",
-            "Оплата и доставка",
-            "Гарантия и возврат",
-        ],
-    },
-    {
-        title: "ИНФОРМАЦИЯ",
-        links: [
-            "Акции",
-            "Новости",
-            {label: "Обработка персональных данных", href: "/politics"},
-        ],
-    },
-];
+import {appRoutes} from '@/lib/app-routes';
 
 export function Footer() {
+    const columns = [
+        {
+            title: "О КОМПАНИИ",
+            links: [
+                "О компании",
+                {label: "Контакты", href: appRoutes.contacts.url()},
+            ],
+        },
+        {
+            title: "ПОКУПАТЕЛЯМ",
+            links: [
+                "Ассортимент",
+                "Оплата и доставка",
+                "Гарантия и возврат",
+            ],
+        },
+        {
+            title: "ИНФОРМАЦИЯ",
+            links: [
+                "Акции",
+                "Новости",
+                {label: "Обработка персональных данных", href: appRoutes.dataProcessingPolicy()},
+            ],
+        },
+    ];
     const {company} = usePage().props;
     const safeCompany = {
         full_name: company?.full_name || '',
