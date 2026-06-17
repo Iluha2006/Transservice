@@ -20,6 +20,7 @@ Route::get('/search', SearchController::class)
     ->name('search');
 
 Route::inertia('/contacts', 'contacts')->name('contacts');
+Route::inertia('/about', 'about')->name('about');
 Route::inertia('/payment-delivery', 'payment-delivery')->name('paymentDelivery');
 Route::inertia('/warranty-returns', 'warranty-returns')->name('warrantyReturns');
 Route::inertia('/politics', 'legal/politics')->name('politics');
