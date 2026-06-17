@@ -2,15 +2,20 @@
 
 namespace App\Providers;
 
+use App\Handlers\Queries\Product\GetFilteredProductsHandler;
 use App\Handlers\Queries\Product\GetProductDetailHandler;
 use App\Handlers\Queries\SearchProductsHandler;
+use App\Listeners\ProductCacheInvalidator;
+use App\Queries\Product\GetFilteredProductsQuery;
 use App\Queries\Product\GetProductDetailQuery;
 use App\Queries\SearchProductsQuery;
 use App\Support\Faker\RuPhoneProvider;
 use Carbon\CarbonImmutable;
 use Faker\Generator;
 use GeekCo\CommerceJson\Bus\QueryBusInterface;
+use GeekCo\CommerceJson\Events\ProductsImported;
 use Illuminate\Cache\RateLimiting\Limit;
+use Illuminate\Contracts\Events\Dispatcher;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\DB;
@@ -35,6 +40,7 @@ class AppServiceProvider extends ServiceProvider
         $this->configureDefaults();
         $this->configureQueryBus();
         $this->configureRateLimiting();
+        $this->configureEventListeners();
         URL::forceScheme('https');
     }
 
@@ -50,6 +56,11 @@ class AppServiceProvider extends ServiceProvider
         $bus->register(
             GetProductDetailQuery::class,
             fn ($query) => $this->app->make(GetProductDetailHandler::class)->handle($query),
+        );
+
+        $bus->register(
+            GetFilteredProductsQuery::class,
+            fn ($query) => $this->app->make(GetFilteredProductsHandler::class)->handle($query),
         );
     }
 
@@ -95,5 +106,11 @@ class AppServiceProvider extends ServiceProvider
                 ->uncompromised()
             : null,
         );
+    }
+
+    protected function configureEventListeners(): void
+    {
+        $this->app->make(Dispatcher::class)
+            ->listen(ProductsImported::class, ProductCacheInvalidator::class);
     }
 }

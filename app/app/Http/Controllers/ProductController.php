@@ -4,15 +4,13 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers;
 
-use App\Data\Product\GetFilteredProductsQueryData;
 use App\Data\Product\ProductData;
-use App\Handlers\Queries\Product\GetFilteredProductsHandler;
 use App\Handlers\Queries\Product\GetFilterOptionsHandler;
+use App\Http\Requests\ProductFilterRequest;
+use App\Queries\Product\GetFilteredProductsQuery;
 use App\Queries\Product\GetProductDetailQuery;
 use GeekCo\CommerceJson\Bus\QueryBusInterface;
-use GeekCo\CommerceJson\Models\Product as ModelsProduct;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
-use Illuminate\Http\Request;
 use Illuminate\Support\Str;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -24,39 +22,36 @@ class ProductController extends Controller
         private readonly QueryBusInterface $queryBus,
     ) {}
 
-    public function index()
-    {
-        $products = ModelsProduct::with([
-            'offers.stocks',
-            'offers.prices',
-        ])
-            ->where('is_active', true)
-            ->paginate(20);
+    public function index(
+        GetFilterOptionsHandler $optionsHandler,
+        ProductFilterRequest $request,
+    ): Response {
+        $query = $this->buildQuery($request);
 
-        $optionsHandler = app(GetFilterOptionsHandler::class);
+        $products = $this->queryBus->ask($query);
         $options = $optionsHandler->handle();
 
         return Inertia::render('Products/Index', [
-            'products' => ProductData::collect($products, PaginatedDataCollection::class),
+            'products' => Inertia::defer(fn () => ProductData::collect($products, PaginatedDataCollection::class)),
             ...$options->toArray(),
         ]);
     }
 
     public function filter(
-        GetFilteredProductsQueryData $query,
-        GetFilteredProductsHandler $productsHandler,
-        GetFilterOptionsHandler $optionsHandler
-    ) {
-        $products = $productsHandler->handle($query);
-        $options = $optionsHandler->handle();
+        GetFilterOptionsHandler $optionsHandler,
+        ProductFilterRequest $request,
+    ): Response {
+        $query = $this->buildQuery($request);
+
+        $products = $this->queryBus->ask($query);
 
         return Inertia::render('Products/Index', [
             'products' => ProductData::collect($products, PaginatedDataCollection::class),
-            ...$options->toArray(),
+            ...$optionsHandler->handle()->toArray(),
         ]);
     }
 
-    public function __invoke(Request $request, string $product): Response
+    public function show(string $product): Response
     {
         if (! Str::isUuid($product)) {
             abort(404);
@@ -71,5 +66,20 @@ class ProductController extends Controller
         return Inertia::render('product-detail', [
             'product' => $detail,
         ]);
+    }
+
+    private function buildQuery(ProductFilterRequest $request): GetFilteredProductsQuery
+    {
+        $validated = $request->validated();
+
+        return new GetFilteredProductsQuery(
+            sort: (string) ($validated['sort'] ?? 'default'),
+            price_min: isset($validated['price_min']) ? (float) $validated['price_min'] : null,
+            price_max: isset($validated['price_max']) ? (float) $validated['price_max'] : null,
+            category_id: $validated['category_id'] ?? null,
+            partner_id: $validated['partner_id'] ?? null,
+            warehouse_id: $validated['warehouse_id'] ?? null,
+            perPage: (int) ($validated['per_page'] ?? 20),
+        );
     }
 }
