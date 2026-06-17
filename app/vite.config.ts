@@ -24,6 +24,7 @@ export default defineConfig({
                 'resources/js/pages/Cart/ProductCart.tsx',
                 'resources/js/pages/Checkout/Index.tsx',
                 'resources/js/pages/Checkout/Success.tsx',
+                'resources/js/pages/contacts.tsx',
                 'resources/js/pages/legal/politics.tsx',
                 'resources/js/pages/legal/document-layout.tsx',
                 'resources/js/pages/errors/Error.tsx',
