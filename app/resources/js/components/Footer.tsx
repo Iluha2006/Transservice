@@ -15,7 +15,7 @@ export function Footer() {
         {
             title: "ПОКУПАТЕЛЯМ",
             links: [
-                "Ассортимент",
+                {label: "Ассортимент", href: appRoutes.products.url()},
                 {label: "Оплата и доставка", href: appRoutes.paymentDelivery.url()},
                 {label: "Гарантия и возврат", href: appRoutes.warrantyReturns.url()},
             ],
@@ -31,6 +31,7 @@ export function Footer() {
     ];
     const {company} = usePage().props;
     const safeCompany = {
+        name: company?.name || '',
         full_name: company?.full_name || '',
         inn: company?.inn || '',
         tel: company?.tel || '',
@@ -60,7 +61,7 @@ export function Footer() {
                                 © {new Date().getFullYear()}. Все права защищены.
                             </p>
                             <p className="text-xs text-ts-text-footer">
-                                {safeCompany.full_name} · ИНН {safeCompany.inn}
+                                {safeCompany.name} · ИНН {safeCompany.inn}
                             </p>
                         </div>
 
