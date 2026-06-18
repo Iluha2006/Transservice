@@ -30,7 +30,7 @@ class ProductRepository extends BaseRepository
         $query = $this->newQuery()->where('is_active', true);
 
         $query = $this->applyFilters($query, $data);
-        $query = $this->applySorting($query, $data->sort ?? 'default', $table);
+        $query = $this->applySorting($query, $data->sort_by, $data->sort_dir, $table);
 
         $query->addSelect([
             'first_offer_id' => Offer::select('id')
@@ -89,29 +89,46 @@ class ProductRepository extends BaseRepository
         return $query;
     }
 
-    private function applySorting(Builder $query, string $sort, string $table): Builder
+    private function applySorting(Builder $query, ?string $sortBy, ?string $sortDir, string $table): Builder
     {
-        return match ($sort) {
-            'price_asc' => $query->orderBy(
-                OfferPrice::selectRaw('MIN(price_amount)')
-                    ->whereIn('offer_id', Offer::select('id')
-                        ->whereColumn('product_id', $table.'.id')
-                        ->whereNull('deleted_at')
-                    )
-            ),
+        if ($sortBy === null || $sortBy === '' || $sortBy === 'default') {
+            return $query->orderBy($table.'.id', 'desc');
+        }
 
-            'price_desc' => $query->orderBy(
-                OfferPrice::selectRaw('MAX(price_amount)')
+        $dir = strtolower($sortDir ?? 'asc') === 'desc' ? 'desc' : 'asc';
+
+        return match ($sortBy) {
+            'price' => $dir === 'asc'
+                ? $query->orderBy(
+                    OfferPrice::selectRaw('MIN(COALESCE(price_with_discount_amount, price_amount))')
+                        ->whereIn('offer_id', Offer::select('id')
+                            ->whereColumn('product_id', $table.'.id')
+                            ->whereNull('deleted_at')
+                        )
+                )
+                : $query->orderBy(
+                    OfferPrice::selectRaw('MAX(COALESCE(price_with_discount_amount, price_amount))')
+                        ->whereIn('offer_id', Offer::select('id')
+                            ->whereColumn('product_id', $table.'.id')
+                            ->whereNull('deleted_at')
+                        ),
+                    'desc'
+                ),
+
+            'name' => $query->orderBy($table.'.name', $dir),
+
+            'supplier' => $query->orderBy($table.'.manufacturer_brand', $dir),
+
+            'article' => $query->orderBy($table.'.code', $dir),
+
+            'stock' => $query->orderBy(
+                Stock::selectRaw('COALESCE(SUM(quantity - COALESCE(quantity_reserved, 0)), 0)')
                     ->whereIn('offer_id', Offer::select('id')
                         ->whereColumn('product_id', $table.'.id')
                         ->whereNull('deleted_at')
                     ),
-                'desc'
+                $dir
             ),
-
-            'name_asc' => $query->orderBy($table.'.name'),
-
-            'name_desc' => $query->orderBy($table.'.name', 'desc'),
 
             default => $query->orderBy($table.'.id', 'desc'),
         };
@@ -129,8 +146,16 @@ class ProductRepository extends BaseRepository
     {
         return [
             new SortOptionData(value: 'default', label: 'По умолчанию'),
-            new SortOptionData(value: 'price_asc', label: 'Цена: по возрастанию'),
-            new SortOptionData(value: 'price_desc', label: 'Цена: по убыванию'),
+            new SortOptionData(value: 'supplier_asc', label: 'Производитель (А-Я)'),
+            new SortOptionData(value: 'supplier_desc', label: 'Производитель (Я-А)'),
+            new SortOptionData(value: 'article_asc', label: 'Номер (по возрастанию)'),
+            new SortOptionData(value: 'article_desc', label: 'Номер (по убыванию)'),
+            new SortOptionData(value: 'name_asc', label: 'Наименование (А-Я)'),
+            new SortOptionData(value: 'name_desc', label: 'Наименование (Я-А)'),
+            new SortOptionData(value: 'price_asc', label: 'Цена (по возрастанию)'),
+            new SortOptionData(value: 'price_desc', label: 'Цена (по убыванию)'),
+            new SortOptionData(value: 'stock_asc', label: 'Наличие (по возрастанию)'),
+            new SortOptionData(value: 'stock_desc', label: 'Наличие (по убыванию)'),
         ];
     }
 }

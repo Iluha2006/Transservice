@@ -1,5 +1,5 @@
-import { useCallback } from 'react';
 import { usePage } from '@inertiajs/react';
+import { useCallback } from 'react';
 import { useAuthModal } from '@/contexts/modal-context';
 import { cartApi } from '@/services/cartApi';
 

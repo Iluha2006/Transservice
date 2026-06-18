@@ -85,7 +85,6 @@ it('loads product detail page with all relationships', function () {
         ->where('product.country', 'DE')
         ->where('product.weight', 2.5)
         ->where('product.oem_numbers', 'OEM-123456')
-        ->has('product.images', 2)
         ->has('product.specs', 3)
         ->has('product.offers', 1)
         ->has('product.recommendations', 1)
@@ -108,20 +107,6 @@ it('returns null price when product has no offers', function () {
         ->where('product.stock_quantity', 0)
         ->where('product.offers', [])
         ->where('product.offers_total', 0)
-    );
-});
-
-it('returns empty images array when product has no images', function () {
-    withoutMiddleware(ThrottleRequests::class);
-
-    $product = Product::factory()->create();
-
-    $response = get(route('products.show', $product));
-
-    $response->assertOk();
-    $response->assertInertia(fn ($page) => $page
-        ->component('product-detail')
-        ->where('product.images', [])
     );
 });
 

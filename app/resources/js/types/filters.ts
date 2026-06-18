@@ -1,10 +1,12 @@
 export interface ProductFilters {
-    sort?: string;
+    sort_by?: string;
+    sort_dir?: string;
     price_min?: number;
     price_max?: number;
     category_id?: string;   
     partner_id?: string;   
     warehouse_id?: string;  
+    per_page?: number;
     page?: number;
 }
 

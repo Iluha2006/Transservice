@@ -6,7 +6,6 @@ namespace App\Handlers\Queries\Product;
 
 use App\Data\Product\OfferItemData;
 use App\Data\Product\ProductDetailData;
-use App\Data\Product\ProductImageData;
 use App\Data\Product\ProductSpecData;
 use App\Data\Product\RecommendationData;
 use App\Queries\Product\GetProductDetailQuery;
@@ -14,7 +13,6 @@ use App\Repositories\ProductDetailRepository;
 use GeekCo\CommerceJson\Handlers\Queries\QueryHandlerInterface;
 use GeekCo\CommerceJson\Models\Offer;
 use GeekCo\CommerceJson\Models\Product;
-use GeekCo\CommerceJson\Models\ProductImage;
 use GeekCo\CommerceJson\Queries\QueryInterface;
 
 final readonly class GetProductDetailHandler implements QueryHandlerInterface
@@ -48,12 +46,6 @@ final readonly class GetProductDetailHandler implements QueryHandlerInterface
             country: $product->manufacturer_country,
             weight: $product->weight !== null ? (float) $product->weight : null,
             oem_numbers: $this->getOemNumbers($product),
-            images: $product->images->map(fn (ProductImage $img) => new ProductImageData(
-                url: $img->url,
-                alt: $img->alt,
-                is_main: (bool) $img->is_main,
-                sort: (int) $img->sort,
-            ))->values()->all(),
             specs: $this->buildSpecs($product),
             offers: $offers,
             recommendations: $this->buildRecommendations($product),
@@ -182,7 +174,6 @@ final readonly class GetProductDetailHandler implements QueryHandlerInterface
                 article: $analogue->code,
                 brand: $analogue->manufacturer_brand,
                 price: (float) ($analogue->offers->first()?->prices->first()?->price_amount ?? 0),
-                image: $analogue->images->first()?->url,
             ))
             ->values()
             ->all();

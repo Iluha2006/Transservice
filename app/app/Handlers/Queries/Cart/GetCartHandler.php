@@ -30,6 +30,6 @@ final readonly class GetCartHandler implements QueryHandlerInterface
             return $cart?->load('items');
         }
 
-        return $cart?->load(['items' => fn ($q) => $q->orderBy('id'), 'items.offer.stocks', 'items.offer.product.images']);
+        return $cart?->load(['items' => fn ($q) => $q->orderBy('id'), 'items.offer.stocks', 'items.offer.product']);
     }
 }

@@ -1,8 +1,8 @@
 import {ShoppingCart, SlidersHorizontal} from 'lucide-react';
 import {useState} from 'react';
+import {useAddToCart} from '@/hooks/useAddToCart';
 import type {OfferItem} from '@/types/product';
 import {formatPrice, stockLabel} from '@/utils/format';
-import {useAddToCart} from '@/hooks/useAddToCart';
 
 interface Props {
     offers: OfferItem[];

@@ -1,59 +1,35 @@
-import {Head, usePage} from '@inertiajs/react';
-import {Filter, ChevronLeft, ChevronRight} from 'lucide-react';
-import {useState, useMemo} from 'react';
-import FilterModal from '@/components/FilterProduct/FilterModal';
-import {Footer} from '@/components/Footer';
-import {Header} from '@/components/Header';
+import type { PageProps } from '@inertiajs/core';
+import { Head, usePage } from '@inertiajs/react';
+import { ArrowUpDown, ArrowUp, ArrowDown } from 'lucide-react';
+import { useState } from 'react';
+import { Footer } from '@/components/Footer';
+import { GridSkeleton } from '@/components/GridSkeleton';
+import { GridToolbar } from '@/components/GridToolbar';
+import { Header } from '@/components/Header';
+import { Pagination } from '@/components/Pagination';
 import ProductGrid from '@/components/ProductGrid';
-import {appRoutes} from '@/lib/app-routes';
-import {productApi} from '@/services/productApi';
-import type {
-    CategoryOption,
-    PartnerOption,
-    PriceRange,
-    ProductFilters,
-    SortOption,
-    WarehouseOption
-} from '@/types/filters';
-import type {Product, PaginatedResponse} from '@/types/product';
-import {getPaginationRange, isEllipsis} from '@/utils/pagination';
-
-import type {PageProps} from '@inertiajs/core';
+import { appRoutes } from '@/lib/app-routes';
+import { productApi } from '@/services/productApi';
+import type { ProductFilters } from '@/types/filters';
+import type { Product, PaginatedResponse } from '@/types/product';
 
 interface ProductsPageProps extends PageProps {
     products?: PaginatedResponse<Product> | null;
-    price_range: PriceRange;
-    available_sorts: SortOption[];
-    categories?: CategoryOption[];
-    partners?: PartnerOption[];
-    warehouses?: WarehouseOption[];
-    name: string;
 }
 
-function SkeletonCard() {
-    return (
-        <div className="bg-white rounded-lg shadow-md border border-ts-border-input flex flex-col h-full p-4 motion-safe:animate-pulse">
-            <div className="space-y-3">
-                <div className="h-4 bg-ts-bg-gray rounded w-3/4"/>
-                <div className="h-3 bg-ts-bg-gray rounded w-1/2"/>
-                <div className="h-3 bg-ts-bg-gray rounded w-1/4"/>
-            </div>
-            <div className="mt-4 space-y-2">
-                <div className="h-8 bg-ts-bg-gray rounded w-1/3"/>
-                <div className="h-4 bg-ts-bg-gray rounded w-1/2"/>
-            </div>
-            <div className="mt-auto pt-4">
-                <div className="h-10 bg-ts-bg-gray rounded"/>
-            </div>
-        </div>
-    );
-}
+const sortFields = [
+    { key: 'supplier', label: 'Производитель' },
+    { key: 'article', label: 'Номер' },
+    { key: 'name', label: 'Наименование' },
+    { key: 'price', label: 'Цена' },
+    { key: 'stock', label: 'Наличие' },
+] as const;
+
+const perPageOptions = [15, 25, 50] as const;
 
 const Index = () => {
-    const {products, price_range, available_sorts, categories, partners, warehouses, name} =
-        usePage<ProductsPageProps>().props;
+    const { products } = usePage<ProductsPageProps>().props;
 
-    const [isModalOpen, setIsModalOpen] = useState(false);
     const [currentFilters, setCurrentFilters] = useState<ProductFilters>({});
 
     const isLoading = !products;
@@ -61,134 +37,118 @@ const Index = () => {
     const currentPage = products?.meta?.current_page ?? 1;
     const totalPages = products?.meta?.last_page ?? 1;
     const totalItems = products?.meta?.total ?? 0;
+    const perPage = products?.meta?.per_page ?? 15;
+    const sortBy = currentFilters.sort_by;
+    const sortDir = currentFilters.sort_dir;
 
-    const pageNumbers = useMemo(
-        () => getPaginationRange(currentPage, totalPages),
-        [currentPage, totalPages]
-    );
+    const handleSort = (field: string) => {
+        const { sort_by: currentSortBy, sort_dir: currentSortDir } = currentFilters;
+        let newSortBy: string | undefined;
+        let newSortDir: string | undefined;
 
-    const handleApplyFilters = (newFilters: ProductFilters) => {
+        if (currentSortBy === field) {
+            if (currentSortDir === 'asc') {
+                newSortDir = 'desc';
+                newSortBy = field;
+            } else {
+                newSortBy = undefined;
+                newSortDir = undefined;
+            }
+        } else {
+            newSortBy = field;
+            newSortDir = 'asc';
+        }
+
+        const newFilters: ProductFilters = {
+            ...currentFilters,
+            sort_by: newSortBy,
+            sort_dir: newSortDir,
+            page: 1,
+        };
+        setCurrentFilters(newFilters);
+        productApi.applyFilters(newFilters);
+    };
+
+    const handlePerPageChange = (newPerPage: number) => {
+        const newFilters = { ...currentFilters, per_page: newPerPage, page: 1 };
         setCurrentFilters(newFilters);
         productApi.applyFilters(newFilters);
     };
 
     const handleGoToPage = (page: number) => {
-        if (page >= 1 && page <= totalPages && page !== currentPage) {
-            productApi.goToPage(page, currentFilters);
-        }
-    };
-
-    const handleResetFilters = () => {
-        setCurrentFilters({});
-        productApi.resetFilters();
+        productApi.goToPage(page, currentFilters);
     };
 
     return (
         <>
             <Head title="Ассортимент">
-                <meta name="description" content={`Ассортимент автозапчастей для коммерческого транспорта в ${name}. Более 5000 оригинальных деталей, 50+ брендов. Оптом и в розницу. Доставка по всей России.`}/>
-                <meta property="og:title" content={`Ассортимент автозапчастей — ${name}`}/>
-                <meta property="og:description" content="Каталог оригинальных автозапчастей для коммерческого транспорта. Более 5000 позиций, 50+ мировых брендов."/>
-                <meta property="og:type" content="website"/>
-                <link rel="canonical" href={appRoutes.products.url()}/>
+                <meta name="description" content="Ассортимент автозапчастей для коммерческого транспорта. Более 5000 оригинальных деталей, 50+ брендов. Оптом и в розницу. Доставка по всей России." />
+                <meta property="og:title" content="Ассортимент автозапчастей" />
+                <meta property="og:description" content="Каталог оригинальных автозапчастей для коммерческого транспорта. Более 5000 позиций, 50+ мировых брендов." />
+                <meta property="og:type" content="website" />
+                <link rel="canonical" href={appRoutes.products.url()} />
             </Head>
-            <Header/>
+            <Header />
 
             <main className="min-h-screen bg-ts-bg-gray py-8">
                 <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-                    <div className="mb-8 flex items-center justify-between">
-                        <div>
-                            <h1 className="text-3xl font-bold text-ts-text-primary">Ассортимент</h1>
-                            <p className="mt-2 text-ts-text-secondary">
-                                Найдено товаров: <span className="font-semibold">{totalItems}</span>
-                            </p>
-                        </div>
-
-                        <button
-                            onClick={() => setIsModalOpen(true)}
-                            className="flex items-center gap-2 px-5 py-2.5 rounded-lg transition-all font-medium shadow-sm hover:translate-y-[-1px] active:translate-y-0 bg-ts-brand-blue text-white font-semibold"
-                        >
-                            <Filter className="w-5 h-5"/>
-                            Фильтры
-                        </button>
+                    <div className="mb-6">
+                        <h1 className="text-3xl font-bold text-ts-text-primary">Ассортимент</h1>
+                        <p className="mt-2 text-ts-text-secondary">
+                            Найдено товаров: <span className="font-semibold">{totalItems}</span>
+                        </p>
                     </div>
 
-                    {isLoading ? (
-                        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
-                            {Array.from({length: 8}).map((_, i) => (
-                                <SkeletonCard key={i}/>
-                            ))}
-                        </div>
-                    ) : (
-                        <ProductGrid products={products.data}/>
-                    )}
+                    <div>
+                        {!isLoading && (
+                            <GridToolbar
+                                sortFields={sortFields}
+                                sortBy={sortBy}
+                                sortDir={sortDir}
+                                onSort={handleSort}
+                                perPage={perPage}
+                                perPageOptions={perPageOptions}
+                                onPerPageChange={handlePerPageChange}
+                            />
+                        )}
 
-                    {!isLoading && totalPages > 1 && (
-                        <div className="mt-8 flex items-center justify-center gap-1">
-                            <button
-                                onClick={() => handleGoToPage(currentPage - 1)}
-                                disabled={currentPage === 1}
-                                className={`flex items-center justify-center w-9 h-9 rounded-lg transition-colors ${currentPage > 1
-                                    ? 'bg-white border border-ts-border-input text-ts-text-primary hover:bg-ts-bg-gray'
-                                    : 'bg-ts-bg-gray border border-ts-border-input text-ts-text-secondary cursor-not-allowed'
-                                }`}
-                                aria-label="Предыдущая страница"
-                            >
-                                <ChevronLeft className="w-4 h-4"/>
-                            </button>
+                        {isLoading ? (
+                            <GridSkeleton />
+                        ) : (
+                            <ProductGrid
+                                products={products.data}
+                                sortFields={sortFields}
+                                onSort={handleSort}
+                                renderSortIcon={(field: string) => {
+                                    if (sortBy === field) {
+                                        return sortDir === 'desc' ? <ArrowDown className="w-4 h-4" /> : <ArrowUp className="w-4 h-4" />;
+                                    }
 
-                            {pageNumbers.map((page, index) =>
-                                isEllipsis(page) ? (
-                                    <span
-                                        key={`ellipsis-${index}`}
-                                        className="flex items-center justify-center w-9 h-9 text-ts-text-secondary"
-                                    >
-                                        ...
-                                    </span>
-                                ) : (
+                                    return <ArrowUpDown className="w-4 h-4 text-ts-text-secondary" />;
+                                }}
+                                renderSortClass={(field: string) => {
+                                    if (sortBy === field) {
+                                        return 'text-ts-brand-blue font-semibold';
+                                    }
 
-                                    <button
-                                        key={page}
-                                        onClick={() => handleGoToPage(page)}
-                                        className={`flex items-center justify-center w-9 h-9 rounded-lg transition-colors font-medium text-sm ${currentPage === page
-                                            ? 'text-white border border-ts-brand-blue bg-ts-brand-blue'
-                                            : 'bg-white border border-ts-border-input text-ts-text-primary hover:bg-ts-bg-gray'
-                                        }`}
-                                    >
-                                        {page}
-                                    </button>
-                                )
-                            )}
+                                    return 'text-ts-text-secondary hover:text-ts-text-primary';
+                                }}
+                            />
+                        )}
 
-                            <button
-                                onClick={() => handleGoToPage(currentPage + 1)}
-                                disabled={currentPage === totalPages}
-                                className={`flex items-center justify-center w-9 h-9 rounded-lg transition-colors ${currentPage < totalPages
-                                    ? 'bg-white border border-ts-border-input text-ts-text-primary hover:bg-ts-bg-gray'
-                                    : 'bg-ts-bg-gray border border-ts-border-input text-ts-text-secondary cursor-not-allowed'
-                                }`}
-                                aria-label="Следующая страница"
-                            >
-                                <ChevronRight className="w-4 h-4"/>
-                            </button>
-                        </div>
-                    )}
+                        {!isLoading && totalPages > 1 && (
+                            <div className="mt-8">
+                                <Pagination
+                                    currentPage={currentPage}
+                                    lastPage={totalPages}
+                                    onPageChange={handleGoToPage}
+                                />
+                            </div>
+                        )}
+                    </div>
                 </div>
-
             </main>
-            <Footer/>
-            <FilterModal
-                isOpen={isModalOpen}
-                onClose={() => setIsModalOpen(false)}
-                onApply={handleApplyFilters}
-                onReset={handleResetFilters}
-                priceRange={price_range}
-                availableSorts={available_sorts}
-                categories={categories}
-                partners={partners}
-                warehouses={warehouses}
-                currentFilters={currentFilters}
-            />
+            <Footer />
         </>
     );
 };

@@ -6,8 +6,8 @@ import {SearchBar} from '@/components/SearchBar';
 import {SocialIcons} from '@/components/SocialIcons';
 import {useCallbackModal, useAuthModal} from '@/contexts/modal-context';
 import {appRoutes} from '@/lib/app-routes';
-import type {Auth} from '@/types/auth';
 import { navLinks } from '@/route/navigation';
+import type {Auth} from '@/types/auth';
 
 interface HeaderProps {
     query?: string;

@@ -6,13 +6,15 @@ use Spatie\LaravelData\Attributes\Validation\Max;
 use Spatie\LaravelData\Attributes\Validation\Min;
 use Spatie\LaravelData\Attributes\Validation\Numeric;
 use Spatie\LaravelData\Data;
-use Spatie\LaravelData\Optional;
 
 class GetFilteredProductsQueryData extends Data
 {
     public function __construct(
         #[Max(50)]
-        public readonly string|Optional $sort = 'default',
+        public readonly ?string $sort_by = null,
+
+        #[Max(4)]
+        public readonly ?string $sort_dir = null,
 
         #[Numeric, Min(0)]
         public readonly ?float $price_min = null,
@@ -27,6 +29,6 @@ class GetFilteredProductsQueryData extends Data
         public readonly ?string $warehouse_id = null,
 
         #[Min(1), Max(100)]
-        public readonly int $perPage = 20
+        public readonly int $perPage = 15
     ) {}
 }

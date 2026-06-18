@@ -84,7 +84,6 @@ final class CartCache
                     'id' => $p->id,
                     'name' => $p->name,
                     'code' => $p->code,
-                    'image' => $p->relationLoaded('images') ? $p->images->first()?->url : null,
                 ];
             }
         }

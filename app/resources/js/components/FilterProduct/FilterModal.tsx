@@ -37,7 +37,8 @@ const FilterModal = memo(({
     warehouses,
     currentFilters
 }: FilterModalProps) => {
-    const [sort, setSort] = useState(currentFilters.sort || 'default');
+    const [sortBy, setSortBy] = useState(currentFilters.sort_by || '');
+    const [sortDir, setSortDir] = useState(currentFilters.sort_dir || '');
     const [priceMin, setPriceMin] = useState(currentFilters.price_min?.toString() || '');
     const [priceMax, setPriceMax] = useState(currentFilters.price_max?.toString() || '');
     const [categoryId, setCategoryId] = useState(currentFilters.category_id || '');
@@ -46,7 +47,8 @@ const FilterModal = memo(({
 
     useEffect(() => {
         if (isOpen) {
-            setSort(currentFilters.sort || 'default');
+            setSortBy(currentFilters.sort_by || '');
+            setSortDir(currentFilters.sort_dir || '');
             setPriceMin(currentFilters.price_min?.toString() || '');
             setPriceMax(currentFilters.price_max?.toString() || '');
             setCategoryId(currentFilters.category_id || '');
@@ -58,8 +60,9 @@ const FilterModal = memo(({
     const handleApply = () => {
         const newFilters: ProductFilters = {};
 
-        if (sort && sort !== 'default') {
-            newFilters.sort = sort;
+        if (sortBy) {
+            newFilters.sort_by = sortBy;
+            newFilters.sort_dir = sortDir || 'asc';
         }
     
         if (priceMin) {
@@ -87,13 +90,14 @@ const FilterModal = memo(({
     };
 
     const handleReset = () => {
-        setSort('default');
+        setSortBy('');
+        setSortDir('');
         setPriceMin('');
         setPriceMax('');
         setCategoryId('');
         setPartnerId('');
         setWarehouseId('');
-        onReset();  
+        onReset();
         onClose();
     };
 
@@ -116,9 +120,9 @@ const FilterModal = memo(({
                     {availableSorts && availableSorts.length > 0 && (
                         <FilterSelect
                             label="Сортировка"
-                            value={sort}
+                            value={sortBy}
                             options={availableSorts}
-                            onChange={setSort}
+                            onChange={setSortBy}
                         />
                     )}
 

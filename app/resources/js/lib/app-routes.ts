@@ -1,10 +1,10 @@
-import {about, callbackRequest, contacts, forFleets, forShops, forSuppliers, home, login, logout, paymentDelivery, politics, profile, register, search, warrantyReturns} from '@/routes';
-import profileRoutes from '@/routes/profile';
-import { index as productsIndex, show as productShow } from '@/routes/products';
 import { index as checkoutIndex, store as checkoutStore, success as checkoutSuccess }
     from '@/actions/App/Http/Controllers/CheckoutController';
 import { create as passwordSetupCreate, store as passwordSetupStore }
     from '@/actions/App/Http/Controllers/PasswordSetupController';
+import {about, callbackRequest, contacts, forFleets, forShops, forSuppliers, home, login, logout, paymentDelivery, politics, profile, register, search, warrantyReturns} from '@/routes';
+import { index as productsIndex, show as productShow } from '@/routes/products';
+import profileRoutes from '@/routes/profile';
 
 export const appRoutes = {
     about,

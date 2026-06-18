@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Http\Controllers;
 
 use App\Data\Product\ProductData;
-use App\Handlers\Queries\Product\GetFilterOptionsHandler;
 use App\Http\Requests\ProductFilterRequest;
 use App\Queries\Product\GetFilteredProductsQuery;
 use App\Queries\Product\GetProductDetailQuery;
@@ -23,22 +22,18 @@ class ProductController extends Controller
     ) {}
 
     public function index(
-        GetFilterOptionsHandler $optionsHandler,
         ProductFilterRequest $request,
     ): Response {
         $query = $this->buildQuery($request);
 
         $products = $this->queryBus->ask($query);
-        $options = $optionsHandler->handle();
 
         return Inertia::render('Products/Index', [
             'products' => Inertia::defer(fn () => ProductData::collect($products, PaginatedDataCollection::class)),
-            ...$options->toArray(),
         ]);
     }
 
     public function filter(
-        GetFilterOptionsHandler $optionsHandler,
         ProductFilterRequest $request,
     ): Response {
         $query = $this->buildQuery($request);
@@ -47,7 +42,6 @@ class ProductController extends Controller
 
         return Inertia::render('Products/Index', [
             'products' => ProductData::collect($products, PaginatedDataCollection::class),
-            ...$optionsHandler->handle()->toArray(),
         ]);
     }
 
@@ -73,13 +67,14 @@ class ProductController extends Controller
         $validated = $request->validated();
 
         return new GetFilteredProductsQuery(
-            sort: (string) ($validated['sort'] ?? 'default'),
+            sort_by: $validated['sort_by'] ?? null,
+            sort_dir: $validated['sort_dir'] ?? null,
             price_min: isset($validated['price_min']) ? (float) $validated['price_min'] : null,
             price_max: isset($validated['price_max']) ? (float) $validated['price_max'] : null,
             category_id: $validated['category_id'] ?? null,
             partner_id: $validated['partner_id'] ?? null,
             warehouse_id: $validated['warehouse_id'] ?? null,
-            perPage: (int) ($validated['per_page'] ?? 20),
+            perPage: (int) ($validated['per_page'] ?? 15),
         );
     }
 }

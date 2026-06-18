@@ -16,12 +16,11 @@ class ProductDetailRepository
     {
         return $this->model
             ->with([
-                'images' => fn ($q) => $q->orderBy('sort')->orderBy('created_at'),
                 'propertyValues.propertyDefinition',
                 'category',
                 'offers.prices',
                 'offers.stocks.warehouse',
-                'analogues.images',
+                'analogues',
                 'analogues.offers.prices',
             ])
             ->findOrFail($id);

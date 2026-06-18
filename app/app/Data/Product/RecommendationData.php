@@ -15,6 +15,5 @@ class RecommendationData extends Data
         public ?string $article = null,
         public ?string $brand = null,
         public ?float $price = null,
-        public ?string $image = null,
     ) {}
 }
