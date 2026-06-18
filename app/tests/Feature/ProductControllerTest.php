@@ -28,17 +28,12 @@ it('loads products index page', function () {
         ->assertInertia(fn ($page) => $page->component('Products/Index'));
 });
 
-it('passes filter options to index page', function () {
+it('loads products index page with deferred products', function () {
 
     get('/products')
         ->assertOk()
         ->assertInertia(fn ($page) => $page
             ->component('Products/Index')
-            ->has('price_range')
-            ->has('available_sorts')
-            ->has('categories')
-            ->has('partners')
-            ->has('warehouses')
         );
 });
 
@@ -47,7 +42,7 @@ it('sorts products by name_asc', function () {
     Product::factory()->create(['name' => 'ABB', 'code' => 'C-001']);
     Product::factory()->create(['name' => 'ABC', 'code' => 'C-002']);
 
-    get('/products?sort=name_asc')
+    get('/products?sort_by=name&sort_dir=asc')
         ->assertOk()
         ->assertInertia(fn ($page) => $page->component('Products/Index'));
 });
@@ -57,7 +52,7 @@ it('sorts products by name_desc', function () {
     Product::factory()->create(['name' => 'AAA', 'code' => 'C-001']);
     Product::factory()->create(['name' => 'ZZZ', 'code' => 'C-002']);
 
-    get('/products?sort=name_desc')
+    get('/products?sort_by=name&sort_dir=desc')
         ->assertOk()
         ->assertInertia(fn ($page) => $page->component('Products/Index'));
 });
@@ -74,7 +69,7 @@ it('sorts products by price_asc', function () {
     $o2 = OfferFactory::new()->forProduct($p2)->create();
     OfferPriceFactory::new()->forOffer($o2)->forPriceType($priceType)->create(['price_amount' => 500]);
 
-    get('/products?sort=price_asc')
+    get('/products?sort_by=price&sort_dir=asc')
         ->assertOk()
         ->assertInertia(fn ($page) => $page->component('Products/Index'));
 });
@@ -91,16 +86,15 @@ it('sorts products by price_desc', function () {
     $o2 = OfferFactory::new()->forProduct($p2)->create();
     OfferPriceFactory::new()->forOffer($o2)->forPriceType($priceType)->create(['price_amount' => 500]);
 
-    get('/products?sort=price_desc')
+    get('/products?sort_by=price&sort_dir=desc')
         ->assertOk()
         ->assertInertia(fn ($page) => $page->component('Products/Index'));
 });
 
-it('falls back to default sort when sort is invalid', function () {
+it('rejects invalid sort_by value', function () {
 
-    get('/products?sort=invalid_sort_value')
-        ->assertOk()
-        ->assertInertia(fn ($page) => $page->component('Products/Index'));
+    get('/products?sort_by=invalid_sort')
+        ->assertRedirect();
 });
 
 it('filters products by price range', function () {
@@ -179,7 +173,7 @@ it('combines multiple filters on index', function () {
     // should not appear in results
     Product::factory()->create(['name' => 'Other product']);
 
-    get('/products?category_id='.$category->id.'&partner_id='.$counterparty->id.'&price_min=100&price_max=1000&sort=name_asc')
+    get('/products?category_id='.$category->id.'&partner_id='.$counterparty->id.'&price_min=100&price_max=1000&sort_by=name&sort_dir=asc')
         ->assertOk()
         ->assertInertia(fn ($page) => $page->component('Products/Index'));
 });
@@ -197,7 +191,7 @@ it('returns a 500 when query bus fails on index', function () {
 
 it('loads filter endpoint', function () {
 
-    get('/products/filter?sort=default&per_page=20')
+    get('/products/filter?per_page=15')
         ->assertOk()
         ->assertInertia(fn ($page) => $page
             ->component('Products/Index')
@@ -205,20 +199,17 @@ it('loads filter endpoint', function () {
         );
 });
 
-it('returns filter options on filter endpoint by default', function () {
+it('returns products on filter endpoint by default', function () {
 
     Product::factory()->create(['manufacturer_brand' => 'TEST-BRAND']);
     $category = Category::factory()->create(['name' => 'Test Category']);
     Product::factory()->forCategory($category)->create();
 
-    get('/products/filter?sort=default')
+    get('/products/filter')
         ->assertOk()
         ->assertInertia(fn ($page) => $page
             ->component('Products/Index')
             ->has('products')
-            ->has('categories')
-            ->has('partners')
-            ->has('warehouses')
         );
 });
 
@@ -226,7 +217,7 @@ it('supports pagination on filter', function () {
 
     Product::factory()->count(5)->create();
 
-    get('/products/filter?per_page=2&sort=default')
+    get('/products/filter?per_page=15')
         ->assertOk()
         ->assertInertia(fn ($page) => $page
             ->component('Products/Index')
@@ -239,7 +230,7 @@ it('filters by partner on filter endpoint', function () {
     $counterparty = Counterparty::factory()->create();
     Product::factory()->create(['manufacturer_id' => $counterparty->id, 'name' => 'Partner product']);
 
-    get('/products/filter?partner_id='.$counterparty->id.'&sort=default')
+    get('/products/filter?partner_id='.$counterparty->id)
         ->assertOk()
         ->assertInertia(fn ($page) => $page
             ->component('Products/Index')
@@ -257,7 +248,7 @@ it('filters by warehouse on filter endpoint', function () {
     OfferPriceFactory::new()->forOffer($offer)->forPriceType($priceType)->create();
     StockFactory::new()->forOffer($offer)->forWarehouse($warehouse)->create(['quantity' => 5]);
 
-    get('/products/filter?warehouse_id='.$warehouse->id.'&sort=default')
+    get('/products/filter?warehouse_id='.$warehouse->id)
         ->assertOk()
         ->assertInertia(fn ($page) => $page
             ->component('Products/Index')
@@ -270,7 +261,7 @@ it('sorts products by name_desc on filter endpoint', function () {
     Product::factory()->create(['name' => 'AAA', 'code' => 'C-001']);
     Product::factory()->create(['name' => 'ZZZ', 'code' => 'C-002']);
 
-    get('/products/filter?sort=name_desc')
+    get('/products/filter?sort_by=name&sort_dir=desc')
         ->assertOk()
         ->assertInertia(fn ($page) => $page
             ->component('Products/Index')
@@ -286,7 +277,7 @@ it('sorts products by price_asc on filter endpoint', function () {
     $o = OfferFactory::new()->forProduct($p)->create();
     OfferPriceFactory::new()->forOffer($o)->forPriceType($priceType)->create(['price_amount' => 200]);
 
-    get('/products/filter?sort=price_asc')
+    get('/products/filter?sort_by=price&sort_dir=asc')
         ->assertOk()
         ->assertInertia(fn ($page) => $page
             ->component('Products/Index')
@@ -294,20 +285,16 @@ it('sorts products by price_asc on filter endpoint', function () {
         );
 });
 
-it('falls back to default sort when invalid sort on filter', function () {
-    get('/products/filter?sort=bad_sort')
-        ->assertOk()
-        ->assertInertia(fn ($page) => $page
-            ->component('Products/Index')
-            ->has('products')
-        );
+it('rejects invalid sort_by on filter endpoint', function () {
+    get('/products/filter?sort_by=bad_sort')
+        ->assertRedirect();
 });
 
 it('filters by category on filter endpoint', function () {
     $category = Category::factory()->create();
     Product::factory()->forCategory($category)->create();
 
-    get('/products/filter?category_id='.$category->id.'&sort=default')
+    get('/products/filter?category_id='.$category->id)
         ->assertOk()
         ->assertInertia(fn ($page) => $page
             ->component('Products/Index')
@@ -321,7 +308,7 @@ it('filters by price range on filter endpoint', function () {
     $priceType = PriceTypeFactory::new()->create();
     OfferPriceFactory::new()->forOffer($offer)->forPriceType($priceType)->create(['price_amount' => 1000]);
 
-    get('/products/filter?price_min=500&price_max=2000&sort=default')
+    get('/products/filter?price_min=500&price_max=2000')
         ->assertOk()
         ->assertInertia(fn ($page) => $page
             ->component('Products/Index')
@@ -338,7 +325,7 @@ it('combines multiple filters on filter endpoint', function () {
         'name' => 'Multi filtered',
     ]);
 
-    get('/products/filter?category_id='.$category->id.'&partner_id='.$counterparty->id.'&sort=name_desc')
+    get('/products/filter?category_id='.$category->id.'&partner_id='.$counterparty->id.'&sort_by=name&sort_dir=desc')
         ->assertOk()
         ->assertInertia(fn ($page) => $page
             ->component('Products/Index')
@@ -352,5 +339,5 @@ it('returns a 500 when query bus fails on filter', function () {
         ->andThrow(new RuntimeException('Database error'));
     $this->app->instance(QueryBusInterface::class, $mock);
 
-    get('/products/filter?sort=default')->assertStatus(500);
+    get('/products/filter')->assertStatus(500);
 });

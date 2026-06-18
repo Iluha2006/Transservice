@@ -1,10 +1,10 @@
+import type {PageProps} from '@inertiajs/core';
 import {Head, Link, usePage} from '@inertiajs/react';
 import {User, Package, ShoppingBag, MapPin, Phone, ChevronRight} from 'lucide-react';
 import {Footer} from '@/components/Footer';
 import {Header} from '@/components/Header';
 import {appRoutes} from '@/lib/app-routes';
 import {cn} from '@/lib/utils';
-import type {PageProps} from '@inertiajs/core';
 import type {Auth} from '@/types/auth';
 import type {OrderData} from '@/types/order';
 
@@ -44,8 +44,14 @@ const statusColors: Record<string, string> = {
 };
 
 function pluralize(count: number, forms: [string, string, string]): string {
-    if (count % 10 === 1 && count % 100 !== 11) return forms[0];
-    if (count % 10 >= 2 && count % 10 <= 4 && (count % 100 < 10 || count % 100 >= 20)) return forms[1];
+    if (count % 10 === 1 && count % 100 !== 11) {
+        return forms[0];
+    }
+
+    if (count % 10 >= 2 && count % 10 <= 4 && (count % 100 < 10 || count % 100 >= 20)) {
+        return forms[1];
+    }
+
     return forms[2];
 }
 
@@ -54,9 +60,9 @@ export default function ProfileOrders() {
 
     return (
         <>
-            <Head title="Мои заказы" />
+            <Head title="Мои заказы"/>
             <div className="min-h-screen bg-ts-bg-gray overflow-x-hidden max-w-full">
-                <Header />
+                <Header/>
 
                 <main className="container mx-auto px-2 sm:px-3 lg:px-4 py-10">
                     <h1 className="text-2xl font-semibold text-ts-text-primary mb-6">Личный кабинет</h1>
@@ -79,7 +85,7 @@ export default function ProfileOrders() {
                                                     : 'text-ts-text-primary border-l-transparent hover:bg-ts-bg-gray hover:border-l-ts-border-input',
                                             )}
                                         >
-                                            <Icon className="w-4 h-4 shrink-0" />
+                                            <Icon className="w-4 h-4 shrink-0"/>
                                             {tab.label}
                                         </Link>
                                     );
@@ -111,14 +117,14 @@ export default function ProfileOrders() {
 
                             {orders === null ? (
                                 <div className="bg-white rounded-lg shadow-sm p-8 text-center">
-                                    <Package className="w-12 h-12 text-ts-text-secondary mx-auto mb-4" />
+                                    <Package className="w-12 h-12 text-ts-text-secondary mx-auto mb-4"/>
                                     <p className="text-ts-text-secondary">
                                         Для оформления заказов необходимо активировать аккаунт и привязать контрагента.
                                     </p>
                                 </div>
                             ) : orders.data.length === 0 ? (
                                 <div className="bg-white rounded-lg shadow-sm p-8 text-center">
-                                    <Package className="w-12 h-12 text-ts-text-secondary mx-auto mb-4" />
+                                    <Package className="w-12 h-12 text-ts-text-secondary mx-auto mb-4"/>
                                     <p className="text-ts-text-secondary">Нет заказов в этой категории.</p>
                                 </div>
                             ) : (
@@ -131,7 +137,8 @@ export default function ProfileOrders() {
                                         >
                                             <div className="flex items-center justify-between mb-3">
                                                 <div className="flex items-center gap-3 min-w-0">
-                                                    <span className="text-sm font-semibold text-ts-text-primary whitespace-nowrap">
+                                                    <span
+                                                        className="text-sm font-semibold text-ts-text-primary whitespace-nowrap">
                                                         {order.number}
                                                     </span>
                                                     <span className={cn(
@@ -141,7 +148,7 @@ export default function ProfileOrders() {
                                                         {order.status_name}
                                                     </span>
                                                 </div>
-                                                <ChevronRight className="w-5 h-5 text-ts-text-secondary shrink-0" />
+                                                <ChevronRight className="w-5 h-5 text-ts-text-secondary shrink-0"/>
                                             </div>
 
                                             <div className="flex items-center justify-between text-sm mb-2">
@@ -149,40 +156,49 @@ export default function ProfileOrders() {
                                                     {order.created_at}
                                                 </span>
                                                 <span className="font-semibold text-ts-text-primary text-base">
-                                                    {new Intl.NumberFormat('ru-RU', {style: 'currency', currency: 'RUB', minimumFractionDigits: 2}).format(order.total)}
+                                                    {new Intl.NumberFormat('ru-RU', {
+                                                        style: 'currency',
+                                                        currency: 'RUB',
+                                                        minimumFractionDigits: 2
+                                                    }).format(order.total)}
                                                 </span>
                                             </div>
 
-                                            <div className="flex flex-wrap items-center gap-2 text-xs text-ts-text-secondary">
+                                            <div
+                                                className="flex flex-wrap items-center gap-2 text-xs text-ts-text-secondary">
                                                 <span className="inline-flex items-center gap-1">
-                                                    <ShoppingBag className="w-3.5 h-3.5" />
+                                                    <ShoppingBag className="w-3.5 h-3.5"/>
                                                     {order.items_count} {pluralize(order.items_count, ['позиция', 'позиции', 'позиций'])}
                                                 </span>
                                                 {order.customer_name && (
                                                     <span className="inline-flex items-center gap-1">
-                                                        <Phone className="w-3.5 h-3.5" />
+                                                        <Phone className="w-3.5 h-3.5"/>
                                                         {order.customer_phone}
                                                     </span>
                                                 )}
                                                 {order.delivery_address && (
-                                                    <span className="inline-flex items-center gap-1 truncate max-w-[200px] sm:max-w-[300px]">
-                                                        <MapPin className="w-3.5 h-3.5 shrink-0" />
+                                                    <span
+                                                        className="inline-flex items-center gap-1 truncate max-w-[200px] sm:max-w-[300px]">
+                                                        <MapPin className="w-3.5 h-3.5 shrink-0"/>
                                                         <span className="truncate">{order.delivery_address}</span>
                                                     </span>
                                                 )}
                                             </div>
 
                                             {order.items.length > 0 && (
-                                                <div className="mt-2 pt-2 border-t border-ts-bg-gray text-xs text-ts-text-secondary">
+                                                <div
+                                                    className="mt-2 pt-2 border-t border-ts-bg-gray text-xs text-ts-text-secondary">
                                                     {order.items.slice(0, 2).map((item, i) => (
                                                         <div key={i} className="truncate">
                                                             {item.product_name}
-                                                            {item.product_code && <span className="text-ts-text-secondary/60"> · {item.product_code}</span>}
+                                                            {item.product_code && <span
+                                                                className="text-ts-text-secondary/60"> · {item.product_code}</span>}
                                                         </div>
                                                     ))}
                                                     {order.items.length > 2 && (
                                                         <div className="text-ts-text-secondary/60 mt-0.5">
-                                                            + ещё {order.items.length - 2} {pluralize(order.items.length - 2, ['позиция', 'позиции', 'позиций'])}
+                                                            +
+                                                            ещё {order.items.length - 2} {pluralize(order.items.length - 2, ['позиция', 'позиции', 'позиций'])}
                                                         </div>
                                                     )}
                                                 </div>
@@ -195,7 +211,7 @@ export default function ProfileOrders() {
                     </div>
                 </main>
 
-                <Footer />
+                <Footer/>
             </div>
         </>
     );

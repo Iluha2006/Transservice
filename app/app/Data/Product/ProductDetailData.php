@@ -23,8 +23,6 @@ class ProductDetailData extends Data
         public ?string $country = null,
         public ?float $weight = null,
         public ?string $oem_numbers = null,
-        /** @var ProductImageData[] */
-        public array $images = [],
         /** @var ProductSpecData[] */
         public array $specs = [],
         /** @var string[] */

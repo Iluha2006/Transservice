@@ -19,6 +19,6 @@ final readonly class SearchProductsHandler implements QueryHandlerInterface
     {
         assert($query instanceof SearchProductsQuery);
 
-        return $this->repository->search($query->query, $query->perPage);
+        return $this->repository->search($query->query, $query->perPage, $query->sort_by, $query->sort_dir);
     }
 }

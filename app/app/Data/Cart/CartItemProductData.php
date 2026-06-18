@@ -22,7 +22,6 @@ class CartItemProductData extends Data
             id: $product->id,
             name: $product->name,
             code: $product->code,
-            image: $product->relationLoaded('images') ? $product->images->first()?->url : null,
         );
     }
 }

@@ -18,6 +18,7 @@ class SearchProductData extends Data
         public ?string $image = null,
         public ?float $min_price = null,
         public bool $in_stock = false,
-        public float $stock_quantity = 0,
+        public int $stock_quantity = 0,
+        public ?string $offer_id = null,
     ) {}
 }

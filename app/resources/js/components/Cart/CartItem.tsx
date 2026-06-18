@@ -1,8 +1,8 @@
 import { Package, Truck, Trash2 } from 'lucide-react';
-import type { CartItem as CartItemType } from '../../types/cart';
-import { formatPrice } from '../../utils/format';
-import { QuantityControl } from './QuantityControl';
 import { cartApi } from '@/services/cartApi';
+import { formatPrice } from '@/utils/format';
+import type { CartItem as CartItemType } from '@/types/cart';
+import { QuantityControl } from './QuantityControl';
 
 interface CartItemProps {
     item: CartItemType;

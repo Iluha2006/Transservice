@@ -17,39 +17,96 @@ class SearchRepository
         protected Product $model
     ) {}
 
-    public function search(string $query, int $perPage = 20): LengthAwarePaginator
+    public function search(string $query, int $perPage = 20, ?string $sortBy = null, ?string $sortDir = null): LengthAwarePaginator
     {
         $searchTerm = '%'.$query.'%';
+        $exactCodeTerm = $query.'%';
         $table = $this->model->getTable();
 
-        return $this->model
+        $baseQuery = $this->model
+            ->with('category')
             ->where('is_active', true)
             ->where(function (Builder $q) use ($searchTerm) {
                 $q->where('name', 'ilike', $searchTerm)
                     ->orWhere('code', 'ilike', $searchTerm)
                     ->orWhere('barcode', 'ilike', $searchTerm)
                     ->orWhere('manufacturer_brand', 'ilike', $searchTerm);
-            })
-            ->addSelect([
-                'min_price' => OfferPrice::selectRaw('MIN(COALESCE(price_with_discount_amount, price_amount))')
+            });
+
+        $baseQuery = $this->applySorting($baseQuery, $sortBy, $sortDir, $table, $exactCodeTerm);
+
+        $baseQuery->addSelect([
+            'first_offer_id' => Offer::select('id')
+                ->whereColumn('product_id', $table.'.id')
+                ->whereNull('deleted_at')
+                ->limit(1),
+        ]);
+
+        $baseQuery->addSelect([
+            'min_price' => OfferPrice::selectRaw('MIN(COALESCE(price_with_discount_amount, price_amount))')
+                ->whereIn('offer_id', Offer::select('id')
+                    ->whereColumn('product_id', $table.'.id')
+                    ->whereNull('deleted_at')
+                ),
+        ]);
+
+        $baseQuery->addSelect([
+            'total_stock' => Stock::selectRaw('COALESCE(SUM(quantity - COALESCE(quantity_reserved, 0)), 0)')
+                ->whereIn('offer_id', Offer::select('id')
+                    ->whereColumn('product_id', $table.'.id')
+                    ->whereNull('deleted_at')
+                ),
+        ]);
+
+        return $baseQuery->paginate($perPage);
+    }
+
+    private function applySorting(Builder $query, ?string $sortBy, ?string $sortDir, string $table, string $exactCodeTerm): Builder
+    {
+        if ($sortBy === null || $sortBy === '' || $sortBy === 'default') {
+            return $query
+                ->orderByRaw('CASE WHEN code ILIKE ? THEN 0 ELSE 1 END', [$exactCodeTerm])
+                ->orderBy($table.'.name');
+        }
+
+        $dir = strtolower($sortDir ?? 'asc') === 'desc' ? 'desc' : 'asc';
+
+        return match ($sortBy) {
+            'price' => $dir === 'asc'
+                ? $query->orderBy(
+                    OfferPrice::selectRaw('MIN(COALESCE(price_with_discount_amount, price_amount))')
+                        ->whereIn('offer_id', Offer::select('id')
+                            ->whereColumn('product_id', $table.'.id')
+                            ->whereNull('deleted_at')
+                        )
+                )
+                : $query->orderBy(
+                    OfferPrice::selectRaw('MAX(COALESCE(price_with_discount_amount, price_amount))')
+                        ->whereIn('offer_id', Offer::select('id')
+                            ->whereColumn('product_id', $table.'.id')
+                            ->whereNull('deleted_at')
+                        ),
+                    'desc'
+                ),
+
+            'name' => $query->orderBy($table.'.name', $dir),
+
+            'supplier' => $query->orderBy($table.'.manufacturer_brand', $dir),
+
+            'article' => $query->orderBy($table.'.code', $dir),
+
+            'stock' => $query->orderBy(
+                Stock::selectRaw('COALESCE(SUM(quantity - COALESCE(quantity_reserved, 0)), 0)')
                     ->whereIn('offer_id', Offer::select('id')
                         ->whereColumn('product_id', $table.'.id')
                         ->whereNull('deleted_at')
                     ),
-            ])
-            ->addSelect([
-                'total_stock' => Stock::selectRaw('COALESCE(SUM(quantity - COALESCE(quantity_reserved, 0)), 0)')
-                    ->whereIn('offer_id', Offer::select('id')
-                        ->whereColumn('product_id', $table.'.id')
-                        ->whereNull('deleted_at')
-                    ),
-            ])
-            ->with([
-                'images' => fn ($q) => $q->where('is_main', true)->take(1),
-                'category',
-            ])
-            ->orderByRaw('CASE WHEN code ILIKE ? THEN 0 ELSE 1 END', [$query.'%'])
-            ->orderBy('name')
-            ->paginate($perPage);
+                $dir
+            ),
+
+            default => $query
+                ->orderByRaw('CASE WHEN code ILIKE ? THEN 0 ELSE 1 END', [$exactCodeTerm])
+                ->orderBy($table.'.name'),
+        };
     }
 }

@@ -29,7 +29,8 @@ final readonly class GetFilteredProductsHandler implements QueryHandlerInterface
         }
 
         $data = new GetFilteredProductsQueryData(
-            sort: $query->sort,
+            sort_by: $query->sort_by,
+            sort_dir: $query->sort_dir,
             price_min: $query->price_min,
             price_max: $query->price_max,
             category_id: $query->category_id,
