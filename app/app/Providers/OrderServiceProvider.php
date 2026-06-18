@@ -36,5 +36,9 @@ class OrderServiceProvider extends ServiceProvider
             UpsertCounterpartyCommand::class => UpsertCounterpartyHandler::class,
             SetupPasswordCommand::class => SetupPasswordHandler::class,
         ]);
+
+        \GeekCo\CommerceJson\Models\Order::saving(function (\GeekCo\CommerceJson\Models\Order $order) {
+            Order::handleStatusChange($order);
+        });
     }
 }

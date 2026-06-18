@@ -10,7 +10,6 @@ use App\Interfaces\CommandInterface;
 use App\Repositories\OrderRepository;
 use GeekCo\CommerceJson\Enums\OrderStatusEnum;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Str;
 
 final class CancelOrderHandler extends BaseCommandHandler
 {
@@ -47,16 +46,10 @@ final class CancelOrderHandler extends BaseCommandHandler
             throw new \RuntimeException('Заказ нельзя отменить в текущем статусе');
         }
 
-        return DB::transaction(function () use ($order): void {
-            $order->update(['status' => OrderStatusEnum::Cancelled]);
+        return DB::transaction(function () use ($order, $user): bool {
+            $order->changedBy = $user->getFullName() ?: $user->email;
 
-            DB::table('status_history_entries')->insert([
-                'id' => (string) Str::uuid(),
-                'order_id' => $order->id,
-                'status' => OrderStatusEnum::Cancelled->value,
-                'changed_at' => now(),
-                'changed_by' => 'Пользователь',
-            ]);
+            return $order->update(['status' => OrderStatusEnum::Cancelled]);
         });
     }
 }

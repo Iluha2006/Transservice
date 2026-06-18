@@ -4,10 +4,11 @@ import {Footer} from '@/components/Footer';
 import {Header} from '@/components/Header';
 import {appRoutes} from '@/lib/app-routes';
 import {cn} from '@/lib/utils';
+import type {PageProps} from '@inertiajs/core';
 import type {Auth} from '@/types/auth';
 import type {OrderData} from '@/types/order';
 
-interface OrdersPageProps {
+interface OrdersPageProps extends PageProps {
     orders: {
         data: OrderData[];
         meta: {

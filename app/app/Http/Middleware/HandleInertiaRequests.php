@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Middleware;
 
+use App\Data\Public\User\UserData;
 use App\Queries\Cart\GetCartQuery;
 use App\Support\CartCache;
 use GeekCo\CommerceJson\Bus\QueryBusInterface;
@@ -49,7 +50,7 @@ class HandleInertiaRequests extends Middleware
             'app_url' => config('app.url'),
             'company' => config('company'),
             'auth' => [
-                'user' => $request->user(),
+                'user' => $request->user() ? UserData::from($request->user()) : null,
             ],
             'cartCount' => $cartCount,
         ];

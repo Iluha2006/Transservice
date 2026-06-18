@@ -1,16 +1,17 @@
-import {useState} from 'react';
+import type {PageProps} from '@inertiajs/core';
 import {Head, Link, usePage, router} from '@inertiajs/react';
-import {User, Package, ArrowLeft, Package as PackageIcon, Phone, Mail, MapPin, Truck, CreditCard, Clock, AlertCircle, CheckCircle, XCircle, ShoppingBag, FileText} from 'lucide-react';
+import {User, Package, ArrowLeft, Package as PackageIcon, Mail, Truck, CreditCard, Clock, AlertCircle, CheckCircle, XCircle, FileText} from 'lucide-react';
+import {useState} from 'react';
 import {toast} from 'sonner';
-import {AlertDialog, AlertDialogTrigger, AlertDialogContent, AlertDialogHeader, AlertDialogTitle, AlertDialogDescription, AlertDialogFooter, AlertDialogAction, AlertDialogCancel} from '@/components/ui/alert-dialog';
 import {Footer} from '@/components/Footer';
 import {Header} from '@/components/Header';
+import {AlertDialog, AlertDialogTrigger, AlertDialogContent, AlertDialogHeader, AlertDialogTitle, AlertDialogDescription, AlertDialogFooter, AlertDialogAction, AlertDialogCancel} from '@/components/ui/alert-dialog';
 import {appRoutes} from '@/lib/app-routes';
 import {cn} from '@/lib/utils';
 import type {Auth} from '@/types/auth';
 import type {OrderDetailData} from '@/types/order';
 
-interface OrderDetailPageProps {
+interface OrderDetailPageProps extends PageProps {
     order: OrderDetailData;
     auth: Auth;
 }
@@ -316,7 +317,6 @@ export default function ProfileOrderDetail() {
                                         <div className="space-y-3">
                                             {order.status_history.map((entry, idx) => (
                                                 <div key={idx} className="flex items-start gap-3 text-sm">
-                                                    <div className="w-2 h-2 rounded-full bg-ts-brand-blue mt-1.5 shrink-0" />
                                                     <div className="min-w-0">
                                                         <div className="flex items-center gap-2">
                                                             <span className={cn(
@@ -329,7 +329,6 @@ export default function ProfileOrderDetail() {
                                                         </div>
                                                         <p className="text-xs text-ts-text-secondary mt-0.5">
                                                             {entry.changed_at}
-                                                            {entry.changed_by && <> · {entry.changed_by}</>}
                                                         </p>
                                                         {entry.comment && (
                                                             <p className="text-xs text-ts-text-primary mt-0.5">{entry.comment}</p>
