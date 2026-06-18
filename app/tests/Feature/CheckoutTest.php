@@ -10,6 +10,7 @@ use GeekCo\CommerceJson\Database\Factories\OfferFactory;
 use GeekCo\CommerceJson\Database\Factories\OfferPriceFactory;
 use GeekCo\CommerceJson\Database\Factories\PriceTypeFactory;
 use GeekCo\CommerceJson\Enums\CurrencyEnum;
+use GeekCo\CommerceJson\Enums\OrderStatusEnum;
 use GeekCo\CommerceJson\Models\Product;
 use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
 use Illuminate\Support\Facades\Hash;
@@ -152,7 +153,7 @@ it('creates order and redirects to success', function () {
         'comment' => 'Позвонить перед доставкой',
         'delivery_type' => 'courier',
         'document_type' => 'order',
-        'status' => 'new',
+        'status' => OrderStatusEnum::New->value,
         'totals_subtotal_amount' => 5000,
         'totals_total_amount' => 5000,
     ]);

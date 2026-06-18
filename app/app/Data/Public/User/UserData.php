@@ -14,16 +14,16 @@ class UserData extends BaseUserData
     public ?int $id = null;
 
     #[Hidden]
-    public ?DateTimeImmutable $lastLoginAt = null;
+    public ?DateTimeImmutable $last_login_at = null;
 
     #[Hidden]
-    public ?DateTimeImmutable $createdAt = null;
+    public ?DateTimeImmutable $created_at = null;
 
     #[Hidden]
-    public ?DateTimeImmutable $updatedAt = null;
+    public ?DateTimeImmutable $updated_at = null;
 
     #[Hidden]
-    public ?DateTimeImmutable $deletedAt = null;
+    public ?DateTimeImmutable $deleted_at = null;
 
     public function toArray(): array
     {
@@ -39,10 +39,10 @@ class UserData extends BaseUserData
             'full_name' => $this->getFullName(),
             'email' => $this->email,
             'is_email_verified' => $this->isEmailVerified(),
-            'email_verified_at' => $this->emailVerifiedAt?->format('Y-m-d H:i:s'),
+            'email_verified_at' => $this->email_verified_at?->format('Y-m-d H:i:s'),
             'phone' => $this->phone,
             'is_phone_verified' => $this->isPhoneVerified(),
-            'phone_verified_at' => $this->phoneVerifiedAt?->format('Y-m-d H:i:s'),
+            'phone_verified_at' => $this->phone_verified_at?->format('Y-m-d H:i:s'),
         ];
     }
 }

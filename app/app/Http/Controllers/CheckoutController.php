@@ -102,7 +102,7 @@ class CheckoutController extends Controller
                 'id' => $order->id,
                 'number' => $order->number,
                 'status' => $order->status->value,
-                'status_name' => $order->status->getLocalizedName('ru'),
+                'status_name' => $order->status->getLocalizedName(app()->getLocale()),
                 'created_at' => $order->created_at?->format('d.m.Y H:i'),
                 'customer_name' => $order->customer_name,
                 'customer_phone' => $order->customer_phone,

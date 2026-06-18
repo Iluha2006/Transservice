@@ -1,5 +1,5 @@
 import { Head, Link, usePage } from '@inertiajs/react';
-import { CheckCircle, Clock, Package, Phone, ShoppingBag } from 'lucide-react';
+import { CheckCircle, Clock, Package, ShoppingBag } from 'lucide-react';
 
 import { Footer } from '@/components/Footer';
 import { Header } from '@/components/Header';
@@ -159,10 +159,10 @@ export default function CheckoutSuccess({ order }: Props) {
                                     На главную
                                 </Link>
                                 <Link
-                                    href={appRoutes.profile.url()}
+                                    href={appRoutes.profileOrders.url('active')}
                                     className="inline-flex items-center gap-2 px-6 py-2.5 text-sm font-medium text-ts-text-primary border border-ts-border-input rounded-md hover:bg-ts-bg-gray transition-all focus:outline-2 focus:outline-ts-brand-blue focus:outline-offset-2"
                                 >
-                                    <Phone className="w-4 h-4" />
+                                    <Package className="w-4 h-4" />
                                     Мои заказы
                                 </Link>
                             </div>

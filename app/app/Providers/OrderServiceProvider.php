@@ -4,9 +4,11 @@ declare(strict_types=1);
 
 namespace App\Providers;
 
+use App\Commands\Order\CancelOrderCommand;
 use App\Commands\Order\PlaceOrderCommand;
 use App\Commands\User\SetupPasswordCommand;
 use App\Handlers\Commands\Counterparty\UpsertCounterpartyHandler;
+use App\Handlers\Commands\Order\CancelOrderHandler;
 use App\Handlers\Commands\Order\PlaceOrderHandler;
 use App\Handlers\Commands\User\SetupPasswordHandler;
 use App\Models\Order;
@@ -29,9 +31,14 @@ class OrderServiceProvider extends ServiceProvider
         Gate::policy(Order::class, OrderPolicy::class);
 
         Bus::map([
+            CancelOrderCommand::class => CancelOrderHandler::class,
             PlaceOrderCommand::class => PlaceOrderHandler::class,
             UpsertCounterpartyCommand::class => UpsertCounterpartyHandler::class,
             SetupPasswordCommand::class => SetupPasswordHandler::class,
         ]);
+
+        \GeekCo\CommerceJson\Models\Order::saving(function (\GeekCo\CommerceJson\Models\Order $order) {
+            Order::handleStatusChange($order);
+        });
     }
 }

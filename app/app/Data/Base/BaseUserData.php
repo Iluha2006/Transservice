@@ -6,9 +6,9 @@ namespace App\Data\Base;
 
 use App\Enums\UserStatusEnum;
 use DateTimeImmutable;
-use Spatie\LaravelData\Attributes\MapName;
 use Spatie\LaravelData\Attributes\Validation\Email;
 use Spatie\LaravelData\Attributes\Validation\Enum;
+use Spatie\LaravelData\Attributes\Validation\Exists;
 use Spatie\LaravelData\Attributes\Validation\IntegerType;
 use Spatie\LaravelData\Attributes\Validation\Max;
 use Spatie\LaravelData\Attributes\Validation\Min;
@@ -20,9 +20,7 @@ use Spatie\LaravelData\Attributes\Validation\Uuid;
 use Spatie\LaravelData\Attributes\WithCast;
 use Spatie\LaravelData\Casts\DateTimeInterfaceCast;
 use Spatie\LaravelData\Data;
-use Spatie\LaravelData\Mappers\SnakeCaseMapper;
 
-#[MapName(SnakeCaseMapper::class)]
 abstract class BaseUserData extends Data
 {
     #[Sometimes, Nullable, IntegerType]
@@ -47,38 +45,41 @@ abstract class BaseUserData extends Data
     public ?string $email = null;
 
     #[Sometimes, Nullable, WithCast(DateTimeInterfaceCast::class, format: ['Y-m-d H:i:s', 'Y-m-d\TH:i:sP', 'Y-m-d\TH:i:s'], type: DateTimeImmutable::class)]
-    public ?DateTimeImmutable $emailVerifiedAt = null;
+    public ?DateTimeImmutable $email_verified_at = null;
 
     #[Sometimes, Nullable, StringType, Min(12), Max(12)]
     public ?string $phone = null;
 
     #[Sometimes, Nullable, WithCast(DateTimeInterfaceCast::class, format: ['Y-m-d H:i:s', 'Y-m-d\TH:i:sP', 'Y-m-d\TH:i:s'], type: DateTimeImmutable::class)]
-    public ?DateTimeImmutable $phoneVerifiedAt = null;
+    public ?DateTimeImmutable $phone_verified_at = null;
 
     #[Sometimes, Nullable, WithCast(DateTimeInterfaceCast::class, format: ['Y-m-d H:i:s', 'Y-m-d\TH:i:sP', 'Y-m-d\TH:i:s'], type: DateTimeImmutable::class)]
-    public ?DateTimeImmutable $lastLoginAt = null;
+    public ?DateTimeImmutable $last_login_at = null;
 
     #[Sometimes, Nullable, WithCast(DateTimeInterfaceCast::class, format: ['Y-m-d H:i:s', 'Y-m-d\TH:i:sP', 'Y-m-d\TH:i:s'], type: DateTimeImmutable::class)]
-    public ?DateTimeImmutable $createdAt = null;
+    public ?DateTimeImmutable $created_at = null;
 
     #[Sometimes, Nullable, WithCast(DateTimeInterfaceCast::class, format: ['Y-m-d H:i:s', 'Y-m-d\TH:i:sP', 'Y-m-d\TH:i:s'], type: DateTimeImmutable::class)]
-    public ?DateTimeImmutable $updatedAt = null;
+    public ?DateTimeImmutable $updated_at = null;
 
     #[Sometimes, Nullable, WithCast(DateTimeInterfaceCast::class, format: ['Y-m-d H:i:s', 'Y-m-d\TH:i:sP', 'Y-m-d\TH:i:s'], type: DateTimeImmutable::class)]
-    public ?DateTimeImmutable $deletedAt = null;
+    public ?DateTimeImmutable $deleted_at = null;
+
+    #[Sometimes, Nullable, Uuid, Exists('counterparties', 'id')]
+    public ?string $counterparty_id = null;
 
     public function getFullName(): string
     {
-        return trim("{$this->name} {$this->lastname}");
+        return trim(implode(' ', array_filter([$this->lastname, $this->name, $this->patronymic])));
     }
 
     public function isEmailVerified(): bool
     {
-        return $this->emailVerifiedAt !== null;
+        return $this->email_verified_at !== null;
     }
 
     public function isPhoneVerified(): bool
     {
-        return $this->phoneVerifiedAt !== null;
+        return $this->phone_verified_at !== null;
     }
 }

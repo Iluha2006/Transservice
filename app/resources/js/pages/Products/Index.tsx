@@ -18,9 +18,9 @@ import type {
 import type {Product, PaginatedResponse} from '@/types/product';
 import {getPaginationRange, isEllipsis} from '@/utils/pagination';
 
-interface PageProps {
-    [key: string]: unknown;
+import type {PageProps} from '@inertiajs/core';
 
+interface ProductsPageProps extends PageProps {
     products?: PaginatedResponse<Product> | null;
     price_range: PriceRange;
     available_sorts: SortOption[];
@@ -51,7 +51,7 @@ function SkeletonCard() {
 
 const Index = () => {
     const {products, price_range, available_sorts, categories, partners, warehouses, name} =
-        usePage<PageProps>().props;
+        usePage<ProductsPageProps>().props;
 
     const [isModalOpen, setIsModalOpen] = useState(false);
     const [currentFilters, setCurrentFilters] = useState<ProductFilters>({});

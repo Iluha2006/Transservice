@@ -123,4 +123,9 @@ class User extends Authenticatable implements FilamentUser
     {
         return $this->belongsTo(Counterparty::class);
     }
+
+    public function getFullName(): string
+    {
+        return trim(implode(' ', array_filter([$this->lastname, $this->name, $this->patronymic])));
+    }
 }
