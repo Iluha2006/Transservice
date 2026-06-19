@@ -12,7 +12,7 @@ function isHexColor(value: string): boolean {
     return HEX_COLOR_RE.test(value.trim());
 }
 
-function SpecValue({value}: { value: string }) {
+function SpecValue({value, unit}: { value: string; unit?: string | null }) {
     if (isHexColor(value)) {
         return (
             <span className="inline-block w-5 h-5 rounded-full border border-ts-border-input shrink-0"
@@ -21,7 +21,7 @@ function SpecValue({value}: { value: string }) {
         );
     }
 
-    return <>{value}</>;
+    return <>{value}{unit ? <span className="text-ts-text-secondary ml-1">{unit}</span> : null}</>;
 }
 
 export function TechSpecs({specs}: Props) {
@@ -51,7 +51,7 @@ export function TechSpecs({specs}: Props) {
                         <tr key={spec.name} className={idx % 2 === 0 ? 'bg-white' : 'bg-ts-bg-gray'}>
                             <td className="px-6 py-3 text-ts-text-secondary w-1/3 font-medium">{spec.name}</td>
                             <td className="px-6 py-3 text-ts-text-primary font-medium">
-                                <SpecValue value={spec.value}/>
+                                <SpecValue value={spec.value} unit={spec.unit}/>
                             </td>
                         </tr>
                     ))}

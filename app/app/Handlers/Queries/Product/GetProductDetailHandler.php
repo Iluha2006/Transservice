@@ -4,10 +4,16 @@ declare(strict_types=1);
 
 namespace App\Handlers\Queries\Product;
 
+use App\Data\Product\CustomAttributeData;
+use App\Data\Product\ManufacturerData;
 use App\Data\Product\OfferItemData;
+use App\Data\Product\PriceTypeData;
+use App\Data\Product\ProductComponentData;
 use App\Data\Product\ProductDetailData;
 use App\Data\Product\ProductSpecData;
+use App\Data\Product\ProductVariantData;
 use App\Data\Product\RecommendationData;
+use App\Data\Product\WarehouseStockData;
 use App\Queries\Product\GetProductDetailQuery;
 use App\Repositories\ProductDetailRepository;
 use GeekCo\CommerceJson\Handlers\Queries\QueryHandlerInterface;
@@ -45,7 +51,16 @@ final readonly class GetProductDetailHandler implements QueryHandlerInterface
             category_name: $product->category?->name,
             country: $product->manufacturer_country,
             weight: $product->weight !== null ? (float) $product->weight : null,
+            dimensions_length: $product->dimensions_length !== null ? (float) $product->dimensions_length : null,
+            dimensions_width: $product->dimensions_width !== null ? (float) $product->dimensions_width : null,
+            dimensions_height: $product->dimensions_height !== null ? (float) $product->dimensions_height : null,
+            unit_short_name: $product->unit_short_name,
             oem_numbers: $this->getOemNumbers($product),
+            tax_rate: $product->tax_rate !== null ? (float) $product->tax_rate : null,
+            manufacturer: $this->buildManufacturer($product),
+            variants: $this->buildVariants($product),
+            components: $this->buildComponents($product),
+            custom_attributes: $this->buildCustomAttributes($product),
             specs: $this->buildSpecs($product),
             offers: $offers,
             recommendations: $this->buildRecommendations($product),
@@ -61,6 +76,7 @@ final readonly class GetProductDetailHandler implements QueryHandlerInterface
             ->map(fn ($pv) => new ProductSpecData(
                 name: $this->resolvePropertyName($pv->propertyDefinition->name),
                 value: $pv->value_string ?? (string) ($pv->value_number ?? $pv->value_boolean ?? ''),
+                unit: $pv->propertyDefinition->unit,
             ))
             ->values()
             ->all();
@@ -96,8 +112,28 @@ final readonly class GetProductDetailHandler implements QueryHandlerInterface
             : null;
 
         $stockQty = 0;
+        $warehouseStocks = [];
         foreach ($offer->stocks as $s) {
-            $stockQty += (int) ((float) ($s->quantity ?? 0) - (float) ($s->quantity_reserved ?? 0));
+            $qty = (int) ((float) ($s->quantity ?? 0) - (float) ($s->quantity_reserved ?? 0));
+            $stockQty += $qty;
+            if ($s->warehouse && $qty > 0) {
+                $warehouseStocks[] = new WarehouseStockData(
+                    warehouse_name: $s->warehouse->name,
+                    warehouse_city: $s->warehouse->address_city,
+                    quantity: max(0, $qty),
+                );
+            }
+        }
+
+        $priceType = null;
+        if ($price !== null && $price->priceType !== null) {
+            $priceType = new PriceTypeData(
+                id: $price->priceType->id,
+                name: $price->priceType->name,
+                currency: $price->priceType->currency?->value,
+                description: $price->priceType->description,
+                is_default: $price->priceType->is_default ?? false,
+            );
         }
 
         return new OfferItemData(
@@ -113,6 +149,11 @@ final readonly class GetProductDetailHandler implements QueryHandlerInterface
             original_price: $discountPercent !== null && $discountPercent > 0
                 ? (float) ($price?->price_amount ?? 0)
                 : null,
+            price_type: $priceType,
+            min_quantity: $price !== null && $price->min_quantity !== null
+                ? (float) $price->min_quantity
+                : null,
+            warehouse_stocks: $warehouseStocks,
         );
     }
 
@@ -161,6 +202,66 @@ final readonly class GetProductDetailHandler implements QueryHandlerInterface
             ->values();
 
         return $oems->isNotEmpty() ? $oems->implode(', ') : null;
+    }
+
+    private function buildManufacturer(Product $product): ?ManufacturerData
+    {
+        $m = $product->manufacturer;
+
+        if ($m === null) {
+            return null;
+        }
+
+        return new ManufacturerData(
+            name: $m->name,
+            short_name: $m->short_name,
+            inn: $m->inn,
+            kpp: $m->kpp,
+            ogrn: $m->ogrn,
+            legal_address_full: $m->legal_address_full,
+            country: $m->legal_address_country,
+        );
+    }
+
+    /** @return ProductVariantData[] */
+    private function buildVariants(Product $product): array
+    {
+        return $product->variants
+            ->filter(fn ($v) => $v->is_active ?? true)
+            ->map(fn ($v) => new ProductVariantData(
+                id: $v->id,
+                name: $v->name,
+                code: $v->code,
+                barcode: $v->barcode,
+            ))
+            ->values()
+            ->all();
+    }
+
+    /** @return ProductComponentData[] */
+    private function buildComponents(Product $product): array
+    {
+        return $product->components
+            ->map(fn (Product $component) => new ProductComponentData(
+                id: $component->id,
+                name: $component->name,
+                article: $component->code,
+                quantity: (float) ($component->pivot?->getAttribute('quantity') ?? 1),
+            ))
+            ->values()
+            ->all();
+    }
+
+    /** @return CustomAttributeData[] */
+    private function buildCustomAttributes(Product $product): array
+    {
+        return $product->customAttributes
+            ->map(fn ($attr) => new CustomAttributeData(
+                key: $attr->key,
+                value: $attr->value_string ?? (string) ($attr->value_number ?? $attr->value_boolean ?? ''),
+            ))
+            ->values()
+            ->all();
     }
 
     /** @return RecommendationData[] */

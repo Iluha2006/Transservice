@@ -86,7 +86,7 @@ export function Header({query = ''}: HeaderProps) {
             {/* ── Row 1: white bar — logo | phone+email | socials | cabinet ── */}
             <div className="bg-white border-b border-ts-border-input gap-80">
                 <div className="container mx-auto px-2 sm:px-3 lg:px-4 ">
-                    <div className="flex items-center justify-between gap-96  sm:gap-4 py-1.5 md:py-3">
+                    <div className="flex items-center justify-between gap-2 sm:gap-4 py-1.5 md:py-3">
                         {/* Logo */}
                         <Link
                             href="/"

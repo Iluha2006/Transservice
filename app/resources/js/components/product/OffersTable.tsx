@@ -30,17 +30,36 @@ function OfferRow({offer, idx}: { offer: OfferItem; idx: number }) {
                     {offer.is_promo && offer.discount_percent != null && (
                         <span className="text-[9px] font-bold text-white px-1 py-0.5 rounded bg-ts-brand-red-hover">АКЦИЯ &minus;{offer.discount_percent}%</span>
                     )}
-                    <a href="#" className="hover:underline">{offer.article}</a>
+                    {offer.article}
                 </div>
             </td>
             <td className="py-2.5 px-3 text-xs">
-                <div className="text-ts-text-secondary">{offer.warehouse ?? '\u2014'}</div>
+                <div className="space-y-0.5">
+                    <div className="text-ts-text-secondary">{offer.warehouse ?? '\u2014'}</div>
+                    {offer.warehouse_stocks.length > 1 && (
+                        <div className="text-[10px] text-ts-text-secondary space-y-0.5 mt-1">
+                            {offer.warehouse_stocks.map((ws) => (
+                                <div key={ws.warehouse_name}>
+                                    {ws.warehouse_city ?? ws.warehouse_name}: <span className="font-medium">{ws.quantity} шт</span>
+                                </div>
+                            ))}
+                        </div>
+                    )}
+                </div>
             </td>
             <td className="py-2.5 px-3 text-xs text-ts-text-primary max-w-[180px]">
                 <span className="line-clamp-2">{offer.name}</span>
             </td>
             <td className="py-2.5 px-3 whitespace-nowrap">
-                <span className="font-bold text-sm text-ts-text-primary">{formatPrice(offer.price)}</span>
+                <div className="flex flex-col gap-0.5">
+                    <span className="font-bold text-sm text-ts-text-primary">{formatPrice(offer.price)}</span>
+                    {offer.price_type && (
+                        <span className="text-[10px] text-ts-text-secondary">{offer.price_type.name}</span>
+                    )}
+                    {offer.min_quantity != null && offer.min_quantity > 1 && (
+                        <span className="text-[10px] text-ts-text-secondary">мин. {offer.min_quantity} шт</span>
+                    )}
+                </div>
             </td>
             <td className="py-2.5 px-3 text-xs whitespace-nowrap">
                 <span
@@ -240,7 +259,7 @@ export function OffersTable({offers}: Props) {
                         <table className="w-full text-sm border-collapse">
                             <thead>
                             <tr className="bg-ts-brand-blue text-white">
-                                {['Бренд', 'Артикул', 'Склад', 'Наименование', 'Цена', 'Наличие', ''].map((col, i) => (
+                                {['Производитель', 'Артикул', 'Склад', 'Наименование', 'Цена', 'Наличие', ''].map((col, i) => (
                                     <th key={i}
                                         className="py-3 px-3 text-xs font-semibold text-left whitespace-nowrap">{col}</th>
                                 ))}
