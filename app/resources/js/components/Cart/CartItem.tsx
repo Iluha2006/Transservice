@@ -1,7 +1,8 @@
-import { Package, Truck, Trash2 } from 'lucide-react';
+import { Package, Truck } from 'lucide-react';
 import { cartApi } from '@/services/cartApi';
-import { formatPrice } from '@/utils/format';
 import type { CartItem as CartItemType } from '@/types/cart';
+import { formatPrice } from '@/utils/format';
+import NotificationCart from '@/components/ui/NotificationRemoveCart/NotificattionCart';
 import { QuantityControl } from './QuantityControl';
 
 interface CartItemProps {
@@ -11,6 +12,10 @@ interface CartItemProps {
 export const CartItem = ({ item }: CartItemProps) => {
     const productName = item.product?.name ?? '';
     const productArticle = item.product?.code ?? '';
+
+    const handleDelete = () => {
+        cartApi.remove(item.id);
+    };
 
     return (
         <div className="bg-white rounded-lg shadow-sm border border-ts-border-input hover:shadow-md transition-shadow duration-200 overflow-hidden">
@@ -61,14 +66,14 @@ export const CartItem = ({ item }: CartItemProps) => {
                                 {formatPrice(item.price_amount * item.quantity)}
                             </div>
 
-                            <button
-                                onClick={() => cartApi.remove(item.id)}
-                                className="flex items-center justify-center w-9 h-9 rounded-md transition-all duration-150 hover:bg-ts-brand-red/[0.08] focus:outline-none focus:ring-2 focus:ring-ts-brand-red focus:ring-offset-2 text-ts-brand-red"
-                                title="Удалить товар"
-                                aria-label="Удалить товар"
-                            >
-                                <Trash2 className="w-4 h-4" />
-                            </button>
+                            <NotificationCart
+                                titleArial={item.name}
+                                onCancel={() => { }}
+                                onConfirm={() => {
+                                    cartApi.remove(item.id);
+
+                                }}
+                            />
                         </div>
                     </div>
                 </div>

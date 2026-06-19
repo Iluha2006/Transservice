@@ -5,6 +5,7 @@ export const cartApi = {
         router.post('/cart/add', { offer_id: offerId, quantity }, {
             preserveState: true,
             preserveScroll: true,
+            only: ['cartCount']
         });
     },
 
@@ -12,6 +13,7 @@ export const cartApi = {
         router.patch(`/cart/${cartItemId}`, { quantity }, {
             preserveState: true,
             preserveScroll: true,
+        
         });
     },
 
