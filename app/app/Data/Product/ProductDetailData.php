@@ -22,7 +22,19 @@ class ProductDetailData extends Data
         public ?string $category_name = null,
         public ?string $country = null,
         public ?float $weight = null,
+        public ?float $dimensions_length = null,
+        public ?float $dimensions_width = null,
+        public ?float $dimensions_height = null,
+        public ?string $unit_short_name = null,
         public ?string $oem_numbers = null,
+        public ?float $tax_rate = null,
+        public ?ManufacturerData $manufacturer = null,
+        /** @var ProductVariantData[] */
+        public array $variants = [],
+        /** @var ProductComponentData[] */
+        public array $components = [],
+        /** @var CustomAttributeData[] */
+        public array $custom_attributes = [],
         /** @var ProductSpecData[] */
         public array $specs = [],
         /** @var string[] */

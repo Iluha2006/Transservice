@@ -18,10 +18,14 @@ class ProductDetailRepository
             ->with([
                 'propertyValues.propertyDefinition',
                 'category',
-                'offers.prices',
+                'offers.prices.priceType',
                 'offers.stocks.warehouse',
                 'analogues',
                 'analogues.offers.prices',
+                'variants',
+                'components.offers.prices',
+                'manufacturer',
+                'customAttributes',
             ])
             ->findOrFail($id);
     }
