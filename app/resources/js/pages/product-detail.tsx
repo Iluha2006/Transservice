@@ -92,12 +92,6 @@ function ProductCard({product}: { product: ProductDetail }) {
 
                     <div className="lg:col-span-3 flex flex-col gap-4">
                         <div className="space-y-2 text-sm">
-                            {product.category_name && (
-                                <div className="flex items-center gap-2">
-                                    <span className="text-ts-text-secondary w-28 shrink-0">Категория:</span>
-                                    <span className="text-ts-text-primary">{product.category_name}</span>
-                                </div>
-                            )}
                             {product.brand && (
                                 <div className="flex items-center gap-2">
                                     <span className="text-ts-text-secondary w-28 shrink-0">Производитель:</span>
