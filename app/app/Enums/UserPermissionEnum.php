@@ -39,6 +39,14 @@ enum UserPermissionEnum: string
 
     case Exchange = 'exchange';
 
+    case PickupPointView = 'pickup-point.view';
+    case PickupPointViewAny = 'pickup-point.view.any';
+    case PickupPointCreate = 'pickup-point.create';
+    case PickupPointEdit = 'pickup-point.edit';
+    case PickupPointDelete = 'pickup-point.delete';
+    case PickupPointDeleteForce = 'pickup-point.delete.force';
+    case PickupPointRestore = 'pickup-point.restore';
+
     public static function list(): array
     {
         return array_map(fn (self $item) => $item->value, self::cases());
@@ -79,6 +87,14 @@ enum UserPermissionEnum: string
             self::FileDelete->value => 'Удаление файла',
 
             self::Exchange->value => 'Обмен данными с 1С',
+
+            self::PickupPointView->value => 'Просмотр пункта самовывоза',
+            self::PickupPointViewAny->value => 'Просмотр всех пунктов самовывоза',
+            self::PickupPointCreate->value => 'Создание пункта самовывоза',
+            self::PickupPointEdit->value => 'Редактирование пункта самовывоза',
+            self::PickupPointDelete->value => 'Удаление пункта самовывоза',
+            self::PickupPointDeleteForce->value => 'Полное удаление пункта самовывоза',
+            self::PickupPointRestore->value => 'Восстановление пункта самовывоза',
         ];
     }
 
