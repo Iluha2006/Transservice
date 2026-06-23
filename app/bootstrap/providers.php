@@ -9,6 +9,7 @@ use App\Providers\Filament\AdminPanelProvider;
 use App\Providers\FortifyServiceProvider;
 use App\Providers\HorizonServiceProvider;
 use App\Providers\OrderServiceProvider;
+use App\Providers\PickupPointServiceProvider;
 use App\Providers\UserServiceProvider;
 use GeekCo\CommerceJson\CommerceJsonServiceProvider;
 
@@ -22,4 +23,5 @@ return [
     UserServiceProvider::class,
     CommerceJsonServiceProvider::class,
     OrderServiceProvider::class,
+    PickupPointServiceProvider::class,
 ];

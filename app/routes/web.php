@@ -3,6 +3,7 @@
 use App\Http\Controllers\CallbackRequestController;
 use App\Http\Controllers\CartController;
 use App\Http\Controllers\CheckoutController;
+use App\Http\Controllers\HomeController;
 use App\Http\Controllers\PasswordSetupController;
 use App\Http\Controllers\ProductController;
 use App\Http\Controllers\ProfileController;
@@ -10,7 +11,7 @@ use App\Http\Controllers\RegisterController;
 use App\Http\Controllers\SearchController;
 use Illuminate\Support\Facades\Route;
 
-Route::inertia('/', 'home')->name('home');
+Route::get('/', HomeController::class)->name('home');
 
 Route::get('/maintenance', function () {
     return response()->view('maintenance');

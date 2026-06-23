@@ -45,6 +45,15 @@ return [
                     UserPermissionEnum::FileCreate->value,
                     UserPermissionEnum::FileEdit->value,
                     UserPermissionEnum::FileDelete->value,
+
+                    // Пункты самовывоза
+                    UserPermissionEnum::PickupPointView->value,
+                    UserPermissionEnum::PickupPointViewAny->value,
+                    UserPermissionEnum::PickupPointCreate->value,
+                    UserPermissionEnum::PickupPointEdit->value,
+                    UserPermissionEnum::PickupPointDelete->value,
+                    UserPermissionEnum::PickupPointRestore->value,
+                    UserPermissionEnum::PickupPointDeleteForce->value,
                 ],
 
                 // Модератор
