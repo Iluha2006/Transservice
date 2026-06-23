@@ -22,9 +22,9 @@ Route::get('/search', SearchController::class)
 
 Route::inertia('/contacts', 'contacts')->name('contacts');
 Route::inertia('/about', 'about')->name('about');
-Route::inertia('/for-shops', 'for-shops')->name('forShops');
 Route::inertia('/for-fleets', 'for-fleets')->name('forFleets');
 Route::inertia('/for-suppliers', 'for-suppliers')->name('forSuppliers');
+Route::inertia('/for-buyers', 'for-buyers')->name('forBuyers');
 Route::inertia('/payment-delivery', 'payment-delivery')->name('paymentDelivery');
 Route::inertia('/warranty-returns', 'warranty-returns')->name('warrantyReturns');
 Route::inertia('/politics', 'legal/politics')->name('politics');

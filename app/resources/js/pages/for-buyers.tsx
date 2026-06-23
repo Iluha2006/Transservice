@@ -17,57 +17,57 @@ import {appRoutes} from '@/lib/app-routes';
 const benefits = [
     {
         icon: Percent,
-        title: 'Специальные цены',
-        description: 'Оптовые скидки от 5% до 25% в зависимости от объёма заказа. Для постоянных клиентов — индивидуальные условия.',
+        title: 'Выгодные цены',
+        description: 'Оптовые и розничные цены на весь ассортимент. Для постоянных клиентов — индивидуальные скидки и персональные условия.',
     },
     {
         icon: Package,
         title: 'Широкий ассортимент',
-        description: 'Более 5 000 наименований в наличии. Доступ к каталогу с актуальными ценами и остатками в режиме реального времени.',
+        description: 'Более 5 000 наименований автозапчастей и автотоваров в наличии. Актуальный каталог с ценами и остатками 24/7.',
     },
     {
         icon: Truck,
-        title: 'Удобная доставка',
-        description: 'Доставка по всей России. Минимальная сумма заказа — 5 000 ₽. Бесплатная доставка при заказе от 30 000 ₽.',
+        title: 'Быстрая доставка',
+        description: 'Доставка по всей России. Удобные пункты выдачи в крупных городах. Отгрузка день в день при заказе до 15:00.',
     },
     {
         icon: Headphones,
-        title: 'Персональный менеджер',
-        description: 'Закреплённый менеджер помогает с подбором запчастей, отслеживанием заказов и решением любых вопросов.',
+        title: 'Поддержка 24/7',
+        description: 'Профессиональная помощь в подборе запчастей. Персональный менеджер для корпоративных клиентов.',
     },
 ];
 
 const steps = [
     {
         title: 'Оставьте заявку',
-        description: 'Заполните форму на сайте или позвоните нам. Мы свяжемся с вами в течение часа.',
+        description: 'Заполните форму на сайте или свяжитесь с нами любым удобным способом.',
     },
     {
-        title: 'Заключите договор',
-        description: 'Мы подготовим договор поставки с вашими индивидуальными условиями.',
+        title: 'Получите консультацию',
+        description: 'Мы поможем подобрать запчасти, согласуем цены и сроки поставки.',
     },
     {
-        title: 'Получите доступ',
-        description: 'После подписания договора вы получите доступ к личному кабинету и оптовому каталогу.',
+        title: 'Оформите заказ',
+        description: 'Работаем с физическими и юридическими лицами. Удобные способы оплаты.',
     },
     {
-        title: 'Начинайте работать',
-        description: 'Оформляйте заказы онлайн, отслеживайте статус и получайте закрывающие документы.',
+        title: 'Получите детали',
+        description: 'Заберите заказ самовывозом или получите доставкой в удобное время.',
     },
 ];
 
-export default function ForShops() {
+export default function ForBuyers() {
     const {name} = usePage<{name: string}>().props;
     const callbackModal = useCallbackModal();
 
     return (
         <>
-            <Head title="Для магазинов — оптовые поставки">
-                <meta name="description" content="Оптовые поставки автозапчастей для магазинов. Скидки до 25%, широкий ассортимент 5 000+ позиций, доставка по России, персональный менеджер. Работаем с ИП и юрлицами." />
-                <meta property="og:title" content={`Для магазинов — оптовые поставки автозапчастей | ${name}`} />
-                <meta property="og:description" content="Оптовые поставки автозапчастей для магазинов. Скидки до 25%, ассортимент 5 000+ позиций, доставка по России, персональный менеджер." />
+            <Head title="Для покупателей">
+                <meta name="description" content="Автозапчасти и автотовары оптом и в розницу. Широкий ассортимент 5 000+ позиций, доставка по России, поддержка 24/7. Работаем с физлицами и юрлицами." />
+                <meta property="og:title" content={`Для покупателей — автозапчасти оптом и в розницу | ${name}`} />
+                <meta property="og:description" content="Автозапчасти и автотовары оптом и в розницу. Ассортимент 5 000+ позиций, доставка по России, поддержка 24/7." />
                 <meta property="og:type" content="website" />
-                <link rel="canonical" href={appRoutes.forShops.url()} />
+                <link rel="canonical" href={appRoutes.forBuyers.url()} />
             </Head>
             <div className="min-h-screen bg-ts-bg-gray overflow-x-hidden max-w-full">
                 <Header/>
@@ -77,18 +77,18 @@ export default function ForShops() {
                         <nav className="flex items-center gap-1.5 py-4 text-sm text-ts-text-secondary">
                             <Link href="/" className="hover:text-ts-brand-blue transition-colors">Главная</Link>
                             <ChevronRight className="w-3.5 h-3.5"/>
-                            <span className="text-ts-text-primary font-medium">Для магазинов</span>
+                            <span className="text-ts-text-primary font-medium">Для покупателей</span>
                         </nav>
 
                         {/* Hero */}
                         <section className="mb-10">
                             <div className="bg-ts-brand-blue rounded-lg p-8 md:p-10 text-white">
                                 <h1 className="text-3xl lg:text-4xl font-semibold mb-4">
-                                    Оптовые поставки автозапчастей для вашего магазина
+                                    Автозапчасти
                                 </h1>
                                 <p className="text-white/80 max-w-2xl text-lg">
-                                    Стабильные поставки, конкурентные цены и полный пакет закрывающих документов.
-                                    Работаем с ИП и юридическими лицами по всей России.
+                                    Работаем с оптовыми и розничными покупателями. Собственный склад 5 000 м²,
+                                    прямые поставки от мировых производителей, быстрая доставка по всей России.
                                 </p>
                             </div>
                         </section>
@@ -118,7 +118,7 @@ export default function ForShops() {
                             <div className="bg-white rounded-lg p-6 md:p-8 shadow-sm border border-ts-border-input">
                                 <h2 className="text-xl font-semibold text-ts-text-primary mb-6 flex items-center gap-3">
                                     <ShoppingBag className="w-6 h-6 text-ts-brand-blue"/>
-                                    Как начать сотрудничество
+                                    Как сделать заказ
                                 </h2>
                                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
                                     {steps.map((s, i) => (
@@ -138,16 +138,16 @@ export default function ForShops() {
                         <section className="mb-10">
                             <div className="bg-white rounded-lg p-6 md:p-8 shadow-sm border border-ts-border-input">
                                 <h2 className="text-xl font-semibold text-ts-text-primary mb-5">
-                                    Условия сотрудничества
+                                    Наши преимущества
                                 </h2>
                                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                                     {[
-                                        'Минимальная сумма заказа — 5 000 ₽',
-                                        'Отсрочка платежа для постоянных клиентов',
+                                        'Собственный склад 5 000 м²',
+                                        'Прямые поставки от производителей',
+                                        'Оригинальные детали и качественные аналоги',
+                                        'Гибкая система скидок',
+                                        'Удобные способы оплаты',
                                         'Электронный документооборот (ЭДО)',
-                                        'Еженедельная рассылка новинок и спецпредложений',
-                                        'Закрывающие документы в течение 3 дней',
-                                        'Бесплатный доступ к онлайн-каталогу',
                                     ].map((item) => (
                                         <div key={item} className="flex items-start gap-2 text-sm text-ts-text-primary">
                                             <CheckCircle2 className="w-4 h-4 text-ts-brand-blue shrink-0 mt-0.5"/>
@@ -162,17 +162,17 @@ export default function ForShops() {
                         <section className="mb-10">
                             <div className="bg-ts-brand-blue rounded-lg p-8 md:p-10 text-white text-center">
                                 <h2 className="text-2xl font-semibold mb-3">
-                                    Готовы начать?
+                                    Готовы сделать заказ?
                                 </h2>
                                 <p className="text-white/80 mb-6 max-w-xl mx-auto">
-                                    Оставьте заявку — мы свяжемся с вами и подготовим индивидуальное коммерческое предложение
+                                    Свяжитесь с нами — мы поможем подобрать запчасти и подготовим индивидуальное предложение
                                 </p>
                                 <button
                                     onClick={() => callbackModal.open()}
                                     className="inline-flex items-center gap-2 px-6 py-3 bg-white text-ts-brand-blue rounded-md font-semibold hover:bg-white/90 transition-colors cursor-pointer"
                                 >
                                     <Phone className="w-4 h-4"/>
-                                    Стать партнёром
+                                    Связаться с нами
                                 </button>
                             </div>
                         </section>
