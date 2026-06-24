@@ -13,7 +13,6 @@ export const cartApi = {
         router.patch(`/cart/${cartItemId}`, { quantity }, {
             preserveState: true,
             preserveScroll: true,
-        
         });
     },
 
@@ -21,6 +20,7 @@ export const cartApi = {
         router.delete(`/cart/${cartItemId}`, {
             preserveState: true,
             preserveScroll: true,
+            only: ['cart', 'cartCount'],
         });
     },
 

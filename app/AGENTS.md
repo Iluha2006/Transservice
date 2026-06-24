@@ -176,11 +176,14 @@ UpsertCounterpartyHandler (переопределён в app/)
 ### Repeater для JSON-колонок с cast to array
 
 Repeater отдаёт массив, модель сохраняет как JSON, Eloquent кастует обратно в массив при чтении.
-**Важно:** в `formatStateUsing` не типизировать `$state` как `?array` — до применения каста значение может быть JSON-строкой. Использовать `mixed $state` с `is_array()`.
+**Важно:** в `formatStateUsing` не типизировать `$state` как `?array` — до применения каста значение может быть
+JSON-строкой. Использовать `mixed $state` с `is_array()`.
 
 ### `getStateUsing` vs `formatStateUsing` в Infolist
 
-Для сложных вычисляемых состояний (HTML из аттрибута/отношения) предпочитать `getStateUsing` — он полностью замещает состояние. Коллбэк принимает `$record` — **не указывать type-hint**, иначе PHP резолвит неймспейс относительно директории файла (напр. `Schemas\TransportCompany` вместо `Models\TransportCompany`).
+Для сложных вычисляемых состояний (HTML из аттрибута/отношения) предпочитать `getStateUsing` — он полностью замещает
+состояние. Коллбэк принимает `$record` — **не указывать type-hint**, иначе PHP резолвит неймспейс относительно
+директории файла (напр. `Schemas\TransportCompany` вместо `Models\TransportCompany`).
 
 ### FileUpload: automaticallyResizeImagesToWidth/Height
 
@@ -189,15 +192,18 @@ Deprecated-алиасы `imageResizeTargetWidth/Height` не использов�
 
 ### ImageColumn с кастомным диском
 
-`ImageColumn::make('logo')->disk('public')` автоматически резолвит URL через `Storage::disk('public')->url()`. Не хардкодить `/upload/` — использовать `Storage::url()`.
+`ImageColumn::make('logo')->disk('public')` автоматически резолвит URL через `Storage::disk('public')->url()`. Не
+хардкодить `/upload/` — использовать `Storage::url()`.
 
 ### Диск public для файлов
 
-`config/filesystems.php`: диск `public` → `public_path('upload')`. Файлы доступны по `/upload/...`. При подключении CDN достаточно сменить диск без правок кода.
+`config/filesystems.php`: диск `public` → `public_path('upload')`. Файлы доступны по `/upload/...`. При подключении CDN
+достаточно сменить диск без правок кода.
 
 ### Octane + Spatie PermissionRegistrar
 
-При добавлении новых permissions через seeder необходим **рестарт контейнера** (`docker compose restart app`), reload не сбрасывает кеш PermissionRegistrar'а в памяти Octane.
+При добавлении новых permissions через seeder необходим **рестарт контейнера** (`docker compose restart app`), reload не
+сбрасывает кеш PermissionRegistrar'а в памяти Octane.
 
 === security rules ===
 
@@ -556,5 +562,10 @@ Use Wayfinder to generate TypeScript functions for Laravel routes. Import from `
 # Inertia + React
 
 - IMPORTANT: Activate `inertia-react-development` when working with Inertia React client-side patterns.
+
+## Frontend Imports
+
+- Always use `@/` path alias for all internal imports (e.g. `@/components/Cart/QuantityControl`, not
+  `./QuantityControl`). Relative imports (`./`, `../`) are not allowed.
 
 </laravel-boost-guidelines>
