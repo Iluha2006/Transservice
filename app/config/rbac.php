@@ -54,6 +54,15 @@ return [
                     UserPermissionEnum::PickupPointDelete->value,
                     UserPermissionEnum::PickupPointRestore->value,
                     UserPermissionEnum::PickupPointDeleteForce->value,
+
+                    // Транспортные компании
+                    UserPermissionEnum::TransportCompanyView->value,
+                    UserPermissionEnum::TransportCompanyViewAny->value,
+                    UserPermissionEnum::TransportCompanyCreate->value,
+                    UserPermissionEnum::TransportCompanyEdit->value,
+                    UserPermissionEnum::TransportCompanyDelete->value,
+                    UserPermissionEnum::TransportCompanyRestore->value,
+                    UserPermissionEnum::TransportCompanyDeleteForce->value,
                 ],
 
                 // Модератор

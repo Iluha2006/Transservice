@@ -24,6 +24,7 @@ class DatabaseSeeder extends Seeder
             LoadTestDatabaseSeeder::class,
             UserSeeder::class,
             PickupPointSeeder::class,
+            TransportCompanySeeder::class,
         ]);
     }
 }
