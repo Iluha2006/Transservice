@@ -69,7 +69,7 @@ export default function Cart({ cart }: Props) {
                                         cancelText="Отмена"
                                         onConfirm={() => cartApi.clear()}
                                         trigger={
-                                            <button className="flex items-center gap-2 px-5 py-2.5 rounded-lg transition-all duration-200 font-medium shadow-sm hover:translate-y-[-1px] active:translate-y-0 bg-ts-brand-blue-hover hover:bg-ts-brand-red text-white">
+                                            <button className="flex items-center gap-1 px-5 py-3 rounded-lg transition-all duration-200 font-medium shadow-sm hover:translate-y-[-1px] active:translate-y-0 bg-ts-brand-blue-hover hover:bg-ts-brand-red text-white">
                                                 <Trash2 className="w-4 h-4" />
                                                 Очистить корзину
                                             </button>

@@ -1,8 +1,9 @@
 import { Package, Truck, Trash2 } from 'lucide-react';
+import { QuantityControl } from '@/components/Cart/QuantityControl';
+import { ConfirmDialog } from '@/components/ui/notification';
 import { cartApi } from '@/services/cartApi';
-import { formatPrice } from '@/utils/format';
 import type { CartItem as CartItemType } from '@/types/cart';
-import { QuantityControl } from './QuantityControl';
+import { formatPrice } from '@/utils/format';
 
 interface CartItemProps {
     item: CartItemType;
@@ -61,14 +62,22 @@ export const CartItem = ({ item }: CartItemProps) => {
                                 {formatPrice(item.price_amount * item.quantity)}
                             </div>
 
-                            <button
-                                onClick={() => cartApi.remove(item.id)}
-                                className="flex items-center justify-center w-9 h-9 rounded-md transition-all duration-150 hover:bg-ts-brand-red/[0.08] focus:outline-none focus:ring-2 focus:ring-ts-brand-red focus:ring-offset-2 text-ts-brand-red"
-                                title="Удалить товар"
-                                aria-label="Удалить товар"
-                            >
-                                <Trash2 className="w-4 h-4" />
-                            </button>
+                            <ConfirmDialog
+                                title="Удаление товара"
+                                message={<>Вы уверены, что хотите удалить товар <strong className="text-ts-text-primary">{productName}</strong>?</>}
+                                confirmText="Удалить"
+                                cancelText="Отмена"
+                                onConfirm={() => cartApi.remove(item.id)}
+                                trigger={
+                                    <button
+                                        className="flex items-center justify-center w-11 h-11 rounded-md transition-all duration-150 hover:bg-ts-brand-red/[0.08] focus:outline-none focus:ring-2 focus:ring-ts-brand-red focus:ring-offset-2 text-ts-brand-red"
+                                        title="Удалить товар"
+                                        aria-label="Удалить товар"
+                                    >
+                                        <Trash2 className="w-4 h-4" />
+                                    </button>
+                                }
+                            />
                         </div>
                     </div>
                 </div>
