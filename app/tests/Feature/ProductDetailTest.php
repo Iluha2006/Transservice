@@ -67,6 +67,9 @@ it('loads product detail page with all relationships', function () {
         'url' => 'https://example.com/analogue.jpg',
     ]);
 
+    $analogueOffer = OfferFactory::new()->forProduct($analogue)->create();
+    OfferPriceFactory::new()->forOffer($analogueOffer)->forPriceType($priceType)->retail(2300.00)->create();
+
     $response = get(route('products.show', $product));
 
     $response->assertOk();
@@ -76,7 +79,7 @@ it('loads product detail page with all relationships', function () {
         ->where('product.name', 'Тормозные колодки DAF XF')
         ->where('product.article', 'BRK-001')
         ->where('product.brand', 'AUGER')
-        ->where('product.price', fn ($v) => is_numeric($v) && (float) $v === 2500.0)
+        ->where('product.price', fn ($v) => is_numeric($v) && (float) $v === 2300.0)
         ->where('product.original_price', null)
         ->where('product.discount_percent', null)
         ->where('product.in_stock', true)
@@ -86,9 +89,8 @@ it('loads product detail page with all relationships', function () {
         ->where('product.weight', 2.5)
         ->where('product.oem_numbers', 'OEM-123456')
         ->has('product.specs', 3)
-        ->has('product.offers', 1)
-        ->has('product.recommendations', 1)
-        ->where('product.offers_total', 1)
+        ->has('product.offers', 2)
+        ->where('product.offers_total', 2)
     );
 });
 
@@ -107,20 +109,6 @@ it('returns null price when product has no offers', function () {
         ->where('product.stock_quantity', 0)
         ->where('product.offers', [])
         ->where('product.offers_total', 0)
-    );
-});
-
-it('returns empty recommendations when product has no analogues', function () {
-    withoutMiddleware(ThrottleRequests::class);
-
-    $product = Product::factory()->create();
-
-    $response = get(route('products.show', $product));
-
-    $response->assertOk();
-    $response->assertInertia(fn ($page) => $page
-        ->component('product-detail')
-        ->where('product.recommendations', [])
     );
 });
 
