@@ -10,16 +10,6 @@ export interface Product {
     currency: string;
 }
 
-export interface Recommendation {
-    id: string;
-    offer_id: string;
-    name: string;
-    article: string | null;
-    brand: string | null;
-    price: number | null;
-    image: string | null;
-}
-
 export interface PaginationMeta {
     current_page: number;
     last_page: number;
@@ -48,12 +38,6 @@ export interface PriceType {
     is_default: boolean;
 }
 
-export interface WarehouseStock {
-    warehouse_name: string;
-    warehouse_city: string | null;
-    quantity: number;
-}
-
 export interface OfferItem {
     id: string;
     brand: string;
@@ -62,12 +46,12 @@ export interface OfferItem {
     price: number;
     stock_quantity: number;
     warehouse: string | null;
+    warehouse_city: string | null;
     is_promo: boolean;
     discount_percent: number | null;
     original_price: number | null;
     price_type: PriceType | null;
     min_quantity: number | null;
-    warehouse_stocks: WarehouseStock[];
 }
 
 export interface Manufacturer {
@@ -121,7 +105,6 @@ export interface ProductDetail {
     description: string | null;
     category_name: string | null;
     offers: OfferItem[];
-    recommendations: Recommendation[];
     specs: ProductSpec[];
     manufacturer: Manufacturer | null;
     variants: ProductVariant[];

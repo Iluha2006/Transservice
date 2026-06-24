@@ -41,8 +41,6 @@ class ProductDetailData extends Data
         public array $compatibility = [],
         /** @var OfferItemData[] */
         public array $offers = [],
-        /** @var RecommendationData[] */
-        public array $recommendations = [],
         public int $offers_total = 0,
     ) {}
 }
