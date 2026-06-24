@@ -263,7 +263,7 @@ function ComponentsBlock({components}: { components: ProductComponent[] }) {
 }
 
 export default function ProductDetailPage({product}: Props) {
-    
+
     return (
         <>
             <Head title={product.name}>
