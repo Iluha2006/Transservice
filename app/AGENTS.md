@@ -171,6 +171,34 @@ UpsertCounterpartyHandler (переопределён в app/)
 - Rate limiting через `throttle` middleware на всех auth-роутах (конфиг `rate_limit`/`rate_limit_decay`)
 - Идемпотентность на POST/PATCH/DELETE через `IdempotencyMiddleware` (X-Idempotency-Key + cache, TTL из конфига)
 
+## Filament v5 — подводные камни и соглашения
+
+### Repeater для JSON-колонок с cast to array
+
+Repeater отдаёт массив, модель сохраняет как JSON, Eloquent кастует обратно в массив при чтении.
+**Важно:** в `formatStateUsing` не типизировать `$state` как `?array` — до применения каста значение может быть JSON-строкой. Использовать `mixed $state` с `is_array()`.
+
+### `getStateUsing` vs `formatStateUsing` в Infolist
+
+Для сложных вычисляемых состояний (HTML из аттрибута/отношения) предпочитать `getStateUsing` — он полностью замещает состояние. Коллбэк принимает `$record` — **не указывать type-hint**, иначе PHP резолвит неймспейс относительно директории файла (напр. `Schemas\TransportCompany` вместо `Models\TransportCompany`).
+
+### FileUpload: automaticallyResizeImagesToWidth/Height
+
+Ожидают `Closure|string|null`, не int. Передавать строку: `->automaticallyResizeImagesToWidth('200')`.
+Deprecated-алиасы `imageResizeTargetWidth/Height` не использовать.
+
+### ImageColumn с кастомным диском
+
+`ImageColumn::make('logo')->disk('public')` автоматически резолвит URL через `Storage::disk('public')->url()`. Не хардкодить `/upload/` — использовать `Storage::url()`.
+
+### Диск public для файлов
+
+`config/filesystems.php`: диск `public` → `public_path('upload')`. Файлы доступны по `/upload/...`. При подключении CDN достаточно сменить диск без правок кода.
+
+### Octane + Spatie PermissionRegistrar
+
+При добавлении новых permissions через seeder необходим **рестарт контейнера** (`docker compose restart app`), reload не сбрасывает кеш PermissionRegistrar'а в памяти Octane.
+
 === security rules ===
 
 # OWASP Top 10 — Практические правила безопасности

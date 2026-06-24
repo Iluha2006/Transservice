@@ -124,11 +124,25 @@ class PickupPointSeeder extends Seeder
             ],
         ];
 
+        $this->command->info('Начало загрузки пунктов выдачи...');
+
+        $created = 0;
+        $existing = 0;
+
         foreach ($points as $point) {
-            PickupPoint::firstOrCreate(
+            $model = PickupPoint::firstOrCreate(
                 ['name' => $point['name']],
                 $point,
             );
+
+            if ($model->wasRecentlyCreated) {
+                $created++;
+            } else {
+                $existing++;
+            }
         }
+
+        $this->command->info("  ✓ Создано пунктов выдачи: {$created}");
+        $this->command->info("  ✓ Уже существовало: {$existing}");
     }
 }

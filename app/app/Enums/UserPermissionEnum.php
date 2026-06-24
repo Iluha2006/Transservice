@@ -47,6 +47,14 @@ enum UserPermissionEnum: string
     case PickupPointDeleteForce = 'pickup-point.delete.force';
     case PickupPointRestore = 'pickup-point.restore';
 
+    case TransportCompanyView = 'transport-company.view';
+    case TransportCompanyViewAny = 'transport-company.view.any';
+    case TransportCompanyCreate = 'transport-company.create';
+    case TransportCompanyEdit = 'transport-company.edit';
+    case TransportCompanyDelete = 'transport-company.delete';
+    case TransportCompanyDeleteForce = 'transport-company.delete.force';
+    case TransportCompanyRestore = 'transport-company.restore';
+
     public static function list(): array
     {
         return array_map(fn (self $item) => $item->value, self::cases());
@@ -95,6 +103,14 @@ enum UserPermissionEnum: string
             self::PickupPointDelete->value => 'Удаление пункта самовывоза',
             self::PickupPointDeleteForce->value => 'Полное удаление пункта самовывоза',
             self::PickupPointRestore->value => 'Восстановление пункта самовывоза',
+
+            self::TransportCompanyView->value => 'Просмотр транспортной компании',
+            self::TransportCompanyViewAny->value => 'Просмотр всех транспортных компаний',
+            self::TransportCompanyCreate->value => 'Создание транспортной компании',
+            self::TransportCompanyEdit->value => 'Редактирование транспортной компании',
+            self::TransportCompanyDelete->value => 'Удаление транспортной компании',
+            self::TransportCompanyDeleteForce->value => 'Полное удаление транспортной компании',
+            self::TransportCompanyRestore->value => 'Восстановление транспортной компании',
         ];
     }
 
