@@ -282,8 +282,8 @@ function Recommendations({items}: { items: Recommendation[] }) {
             <h2 className="text-xl font-semibold text-ts-text-primary mb-4">Рекомендуем также купить</h2>
             <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
                 {items.map((item) => (
-                    <a key={item.id} href={`/products/${item.id}`}
-                       className="group bg-white border border-ts-border-input rounded-lg overflow-hidden hover:border-ts-brand-blue hover:shadow-md transition-all flex flex-col">
+                    <div key={item.id} onClick={() => window.location.href = `/products/${item.id}`}
+                         className="group bg-white border border-ts-border-input rounded-lg overflow-hidden hover:border-ts-brand-blue hover:shadow-md transition-all flex flex-col cursor-pointer">
                         <div className="h-36 overflow-hidden bg-ts-bg-gray">
                             {item.image ? (
                                 <img src={item.image} alt={item.name}
@@ -307,7 +307,7 @@ function Recommendations({items}: { items: Recommendation[] }) {
                                 </button>
                             </div>
                         </div>
-                    </a>
+                    </div>
                 ))}
             </div>
         </section>
