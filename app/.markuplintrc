@@ -1,0 +1,50 @@
+{
+    "parser": {
+        "\\.tsx$": "@markuplint/jsx-parser",
+        "\\.ts$": "@markuplint/jsx-parser"
+    },
+    "specs": {
+        "\\.tsx$": "@markuplint/react-spec",
+        "\\.ts$": "@markuplint/react-spec"
+    },
+    "excludeFiles": [
+        "node_modules/**",
+        "vendor/**",
+        "public/**",
+        "bootstrap/ssr/**",
+        "resources/js/components/ui/**",
+        "resources/js/actions/**",
+        "resources/js/routes/**",
+        "resources/js/wayfinder/**"
+    ],
+    "rules": {
+        "attr-duplication": true,
+        "case-sensitive-tag-name": true,
+        "deprecated-attr": true,
+        "no-refer-to-non-existent-id": true,
+        "no-ambiguous-navigable-target-names": true,
+        "no-use-event-handler-attr": false,
+        "no-hard-code-id": false,
+        "no-empty-palpable-content": false,
+        "no-orphaned-end-tag": true,
+        "permitted-contents": true,
+        "required-h1": false
+    },
+    "overrides": {
+        "resources/js/components/SearchGrid.tsx": {
+            "rules": {
+                "permitted-contents": false
+            }
+        },
+        "resources/js/components/ProductGrid.tsx": {
+            "rules": {
+                "permitted-contents": false
+            }
+        },
+        "resources/js/components/product/OffersTable.tsx": {
+            "rules": {
+                "permitted-contents": false
+            }
+        }
+    }
+}

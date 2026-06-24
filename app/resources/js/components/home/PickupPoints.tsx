@@ -15,7 +15,11 @@ export interface PickupPointData {
 
 function extractCity(address: string): string {
     const match = address.match(/г\.?\s*([^,\d]+)/);
-    if (match) return `г. ${match[1].trim()}`;
+
+    if (match) {
+        return `г. ${match[1].trim()}`;
+    }
+
     return 'Москва';
 }
 
@@ -26,11 +30,17 @@ interface Group {
 
 function groupByCity(points: PickupPointData[]): Group[] {
     const map = new Map<string, PickupPointData[]>();
+
     for (const point of points) {
         const city = extractCity(point.address);
-        if (!map.has(city)) map.set(city, []);
+
+        if (!map.has(city)) {
+            map.set(city, []);
+        }
+
         map.get(city)!.push(point);
     }
+
     return Array.from(map.entries()).map(([city, addresses]) => ({ city, addresses }));
 }
 
@@ -64,7 +74,7 @@ export function PickupPoints({ pickupPoints }: { pickupPoints?: PickupPointData[
                                             {addr.phone && (
                                                 <p className="flex items-center gap-1.5">
                                                     <Phone className="w-3 h-3 text-ts-text-secondary"/>
-                                                    <a href={`tel:${addr.phone.replace(/[\s\(\)\-]/g, '')}`}
+                                                    <a href={`tel:${addr.phone.replace(/[-\s()]/g, '')}`}
                                                        className="hover:text-ts-brand-blue transition-colors">
                                                         {addr.phone}
                                                     </a>

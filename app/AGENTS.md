@@ -356,6 +356,17 @@ work in that domain—don't wait until you're stuck.
 - If the user doesn't see a frontend change reflected in the UI, it could mean they need to run `npm run build`,
   `npm run dev`, or `composer run dev`. Ask them.
 
+## Frontend Validation (ESLint + Markuplint + TypeScript)
+
+После любых изменений в `resources/js/` необходимо запускать полную проверку:
+
+```bash
+npm run lint:all    # ESLint + markuplint
+npm run types:check # tsc --noEmit
+```
+
+Обе команды должны проходить без ошибок перед коммитом. Если ошибки есть — исправить их.
+
 ## Documentation Files
 
 - You must only create documentation files if explicitly requested by the user.
