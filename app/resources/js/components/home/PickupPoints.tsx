@@ -1,34 +1,42 @@
-import {MapPin, Phone, Clock} from 'lucide-react';
+import { MapPin, Phone, Clock } from 'lucide-react';
 
-const branches = [
-    {
-        city: 'Москва',
-        addresses: [
-            {street: 'ул. Кржижановского, д. 36', phone: '+7 (495) 777-66-88', hours: 'Пн–Пт 9:00–18:00'},
-            {street: 'Волгоградский пр-кт, 32', phone: '+7 (495) 777-66-99', hours: 'Пн–Пт 9:00–18:00'},
-        ],
-    },
-    {
-        city: 'Санкт-Петербург',
-        addresses: [
-            {street: 'Софийская ул., д. 73', phone: '+7 (812) 777-66-88', hours: 'Пн–Пт 9:00–17:00'},
-        ],
-    },
-    {
-        city: 'Краснодар',
-        addresses: [
-            {street: 'ул. Крылова, д. 74', phone: '+7 (861) 777-66-88', hours: 'Пн–Пт 9:00–17:00'},
-        ],
-    },
-    {
-        city: 'Екатеринбург',
-        addresses: [
-            {street: 'ул. Фурманова, д. 4', phone: '+7 (343) 777-66-88', hours: 'Пн–Пт 9:00–17:00'},
-        ],
-    },
-];
+export interface PickupPointData {
+    name: string;
+    address: string;
+    phone: string | null;
+    email: string | null;
+    opening_hours: string | null;
+    description: string | null;
+    latitude: number;
+    longitude: number;
+    is_active: boolean;
+    sort: number;
+}
 
-export function PickupPoints() {
+function extractCity(address: string): string {
+    const match = address.match(/г\.?\s*([^,\d]+)/);
+    if (match) return `г. ${match[1].trim()}`;
+    return 'Москва';
+}
+
+interface Group {
+    city: string;
+    addresses: PickupPointData[];
+}
+
+function groupByCity(points: PickupPointData[]): Group[] {
+    const map = new Map<string, PickupPointData[]>();
+    for (const point of points) {
+        const city = extractCity(point.address);
+        if (!map.has(city)) map.set(city, []);
+        map.get(city)!.push(point);
+    }
+    return Array.from(map.entries()).map(([city, addresses]) => ({ city, addresses }));
+}
+
+export function PickupPoints({ pickupPoints }: { pickupPoints?: PickupPointData[] }) {
+    const branches = pickupPoints ? groupByCity(pickupPoints) : [];
+
     return (
         <section className="py-6 md:py-10 lg:py-12 bg-ts-bg-gray mb-10">
             <div className="container mx-auto px-2 sm:px-3 lg:px-4">
@@ -37,6 +45,9 @@ export function PickupPoints() {
 
                     {/* Left — branch list */}
                     <div className="space-y-4 min-w-0">
+                        {branches.length === 0 && (
+                            <p className="text-ts-text-secondary text-sm">Нет доступных пунктов выдачи</p>
+                        )}
                         {branches.map((branch) => (
                             <div
                                 key={branch.city}
@@ -48,19 +59,23 @@ export function PickupPoints() {
                                 </h3>
                                 <ul className="space-y-3">
                                     {branch.addresses.map((addr) => (
-                                        <li key={addr.street} className="text-sm text-ts-text-secondary space-y-1 pl-0 sm:pl-6">
-                                            <p className="font-medium text-ts-text-primary">{addr.street}</p>
-                                            <p className="flex items-center gap-1.5">
-                                                <Phone className="w-3 h-3 text-ts-text-secondary"/>
-                                                <a href={`tel:${addr.phone.replace(/\s|\(|\)|-/g, '')}`}
-                                                   className="hover:text-ts-brand-blue transition-colors">
-                                                    {addr.phone}
-                                                </a>
-                                            </p>
-                                            <p className="flex items-center gap-1.5">
-                                                <Clock className="w-3 h-3 text-ts-text-secondary"/>
-                                                {addr.hours}
-                                            </p>
+                                        <li key={addr.address} className="text-sm text-ts-text-secondary space-y-1 pl-0 sm:pl-6">
+                                            <p className="font-medium text-ts-text-primary">{addr.address}</p>
+                                            {addr.phone && (
+                                                <p className="flex items-center gap-1.5">
+                                                    <Phone className="w-3 h-3 text-ts-text-secondary"/>
+                                                    <a href={`tel:${addr.phone.replace(/[\s\(\)\-]/g, '')}`}
+                                                       className="hover:text-ts-brand-blue transition-colors">
+                                                        {addr.phone}
+                                                    </a>
+                                                </p>
+                                            )}
+                                            {addr.opening_hours && (
+                                                <p className="flex items-center gap-1.5">
+                                                    <Clock className="w-3 h-3 text-ts-text-secondary"/>
+                                                    {addr.opening_hours.split('\n')[0]}
+                                                </p>
+                                            )}
                                         </li>
                                     ))}
                                 </ul>
@@ -68,16 +83,13 @@ export function PickupPoints() {
                         ))}
                     </div>
 
-                    {/* Right — map placeholder with red markers */}
+                    {/* Right — map with markers */}
                     <div
                         className="bg-white overflow-hidden shadow-sm min-h-[280px] md:min-h-[420px] relative rounded-md min-w-0"
                     >
-                        {/* Static map background */}
                         <div className="absolute inset-0 bg-ts-bg-gray">
-                            {/* Simple SVG map pattern */}
                             <svg className="w-full h-full opacity-30" viewBox="0 0 600 420" fill="none">
                                 <rect width="600" height="420" fill="#c8dce8"/>
-                                {/* Roads */}
                                 <line x1="0" y1="210" x2="600" y2="210" stroke="#b0cad8" strokeWidth="3"/>
                                 <line x1="300" y1="0" x2="300" y2="420" stroke="#b0cad8" strokeWidth="3"/>
                                 <line x1="0" y1="100" x2="600" y2="320" stroke="#b0cad8" strokeWidth="2"/>
@@ -86,33 +98,18 @@ export function PickupPoints() {
                                 <line x1="450" y1="0" x2="450" y2="420" stroke="#b0cad8" strokeWidth="1.5"/>
                                 <line x1="0" y1="140" x2="600" y2="140" stroke="#b0cad8" strokeWidth="1.5"/>
                                 <line x1="0" y1="280" x2="600" y2="280" stroke="#b0cad8" strokeWidth="1.5"/>
-                                {/* Blocks */}
-                                <rect x="60" y="60" width="60" height="40" fill="#b8cdd8" rx="3"/>
-                                <rect x="160" y="60" width="80" height="30" fill="#b8cdd8" rx="3"/>
-                                <rect x="340" y="80" width="70" height="45" fill="#b8cdd8" rx="3"/>
-                                <rect x="460" y="60" width="80" height="35" fill="#b8cdd8" rx="3"/>
-                                <rect x="60" y="170" width="50" height="50" fill="#b8cdd8" rx="3"/>
-                                <rect x="160" y="160" width="90" height="40" fill="#b8cdd8" rx="3"/>
-                                <rect x="340" y="160" width="60" height="55" fill="#b8cdd8" rx="3"/>
-                                <rect x="460" y="170" width="70" height="40" fill="#b8cdd8" rx="3"/>
-                                <rect x="80" y="300" width="70" height="50" fill="#b8cdd8" rx="3"/>
-                                <rect x="200" y="310" width="80" height="40" fill="#b8cdd8" rx="3"/>
-                                <rect x="360" y="300" width="65" height="50" fill="#b8cdd8" rx="3"/>
-                                <rect x="470" y="310" width="80" height="40" fill="#b8cdd8" rx="3"/>
                             </svg>
                         </div>
 
-                        {/* Red map markers */}
-                        {[
-                            {x: '30%', y: '40%', label: 'Москва'},
-                            {x: '55%', y: '20%', label: 'Санкт-Петербург'},
-                            {x: '20%', y: '72%', label: 'Краснодар'},
-                            {x: '72%', y: '38%', label: 'Екатеринбург'},
-                        ].map((marker) => (
+                        {pickupPoints?.map((point) => (
                             <div
-                                key={marker.label}
+                                key={point.name}
                                 className="absolute flex flex-col items-center"
-                                style={{left: marker.x, top: marker.y, transform: 'translate(-50%, -100%)'}}
+                                style={{
+                                    left: `${((point.longitude - 37) / 1.5) * 50 + 30}%`,
+                                    top: `${((55.9 - point.latitude) / 0.6) * 40 + 10}%`,
+                                    transform: 'translate(-50%, -100%)',
+                                }}
                             >
                                 <div
                                     className="w-7 h-7 rounded-full flex items-center justify-center shadow-md border-2 border-white bg-ts-brand-red"
@@ -122,7 +119,7 @@ export function PickupPoints() {
                                 <span
                                     className="mt-1 text-[10px] font-bold text-white px-1.5 py-0.5 shadow bg-ts-brand-red rounded-sm"
                                 >
-                                    {marker.label}
+                                    {point.name}
                                 </span>
                             </div>
                         ))}

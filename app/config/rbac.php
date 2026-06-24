@@ -45,6 +45,24 @@ return [
                     UserPermissionEnum::FileCreate->value,
                     UserPermissionEnum::FileEdit->value,
                     UserPermissionEnum::FileDelete->value,
+
+                    // Пункты самовывоза
+                    UserPermissionEnum::PickupPointView->value,
+                    UserPermissionEnum::PickupPointViewAny->value,
+                    UserPermissionEnum::PickupPointCreate->value,
+                    UserPermissionEnum::PickupPointEdit->value,
+                    UserPermissionEnum::PickupPointDelete->value,
+                    UserPermissionEnum::PickupPointRestore->value,
+                    UserPermissionEnum::PickupPointDeleteForce->value,
+
+                    // Транспортные компании
+                    UserPermissionEnum::TransportCompanyView->value,
+                    UserPermissionEnum::TransportCompanyViewAny->value,
+                    UserPermissionEnum::TransportCompanyCreate->value,
+                    UserPermissionEnum::TransportCompanyEdit->value,
+                    UserPermissionEnum::TransportCompanyDelete->value,
+                    UserPermissionEnum::TransportCompanyRestore->value,
+                    UserPermissionEnum::TransportCompanyDeleteForce->value,
                 ],
 
                 // Модератор

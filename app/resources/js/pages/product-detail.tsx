@@ -1,8 +1,7 @@
 import {Head} from '@inertiajs/react';
 import {
-    ChevronRight, ShoppingCart, Truck, Package,
-    Copy, Check,
-    AlertCircle,
+    ChevronRight, ShoppingCart, Package,
+    Copy, Check, PackageOpen,
 } from 'lucide-react';
 import {useState} from 'react';
 import {Footer} from '@/components/Footer';
@@ -11,7 +10,10 @@ import {OffersTable} from '@/components/product/OffersTable';
 import {TechSpecs} from '@/components/product/TechSpecs';
 import {useAddToCart} from '@/hooks/useAddToCart';
 import {appRoutes} from '@/lib/app-routes';
-import type {ProductDetail, Recommendation} from '@/types/product';
+import type {
+    ProductDetail, Recommendation,
+    ProductComponent,
+} from '@/types/product';
 import {formatPrice, stockLabel} from '@/utils/format';
 
 interface Props {
@@ -19,16 +21,20 @@ interface Props {
 }
 
 function Breadcrumbs({name}: { name: string }) {
-    const crumbs = ['Главная', 'Ассортимент', name];
+    const crumbs: { label: string; href?: string }[] = [
+        {label: 'Главная', href: appRoutes.home.url()},
+        {label: 'Ассортимент', href: appRoutes.products.url()},
+        {label: name},
+    ];
 
     return (
         <nav className="flex items-center gap-1 text-xs py-3" aria-label="Хлебные крошки">
             {crumbs.map((crumb, i) => (
-                <span key={`${crumb}-${i}`} className="flex items-center gap-1">
+                <span key={`${crumb.label}-${i}`} className="flex items-center gap-1">
                     {i > 0 && <ChevronRight className="w-3 h-3 text-ts-text-secondary shrink-0"/>}
-                    {i < crumbs.length - 1
-                        ? <a href="#" className="text-ts-brand-blue hover:underline">{crumb}</a>
-                        : <span className="text-ts-text-secondary">{crumb}</span>
+                    {crumb.href
+                        ? <a href={crumb.href} className="text-ts-brand-blue hover:underline">{crumb.label}</a>
+                        : <span className="text-ts-text-secondary">{crumb.label}</span>
                     }
                 </span>
             ))}
@@ -65,6 +71,19 @@ function ProductCard({product}: { product: ProductDetail }) {
             setTimeout(() => setAddedToCart(false), 2500);
         });
     };
+
+    const priceTypes = product.offers.reduce<Map<string, { name: string; price: number }>>((acc, o) => {
+        if (o.price_type) {
+            const existing = acc.get(o.price_type.id);
+
+            if (!existing || o.price < existing.price) {
+                acc.set(o.price_type.id, {name: o.price_type.name, price: o.price});
+            }
+        }
+
+        return acc;
+    }, new Map());
+    const otherPriceTypes = [...priceTypes.entries()].filter(([, pt]) => pt.price !== product.price);
 
     return (
         <section className="bg-white rounded-lg shadow-sm border border-ts-border-input mb-8">
@@ -108,9 +127,27 @@ function ProductCard({product}: { product: ProductDetail }) {
                             {product.weight != null && (
                                 <div className="flex items-center gap-2">
                                     <span className="text-ts-text-secondary w-28 shrink-0">Вес:</span>
-                                    <span className="text-ts-text-primary">{product.weight} кг</span>
+                                    <span className="text-ts-text-primary">{product.weight} кг{product.unit_short_name ? ` / ${product.unit_short_name}` : ''}</span>
                                 </div>
                             )}
+                            {product.dimensions_length != null && product.dimensions_width != null && product.dimensions_height != null && (
+                                <div className="flex items-center gap-2">
+                                    <span className="text-ts-text-secondary w-28 shrink-0">Габариты:</span>
+                                    <span className="text-ts-text-primary">{product.dimensions_length} × {product.dimensions_width} × {product.dimensions_height} см</span>
+                                </div>
+                            )}
+                            {product.tax_rate != null && (
+                                <div className="flex items-center gap-2">
+                                    <span className="text-ts-text-secondary w-28 shrink-0">НДС:</span>
+                                    <span className="text-ts-text-primary">{product.tax_rate}%</span>
+                                </div>
+                            )}
+                            {product.custom_attributes.map((attr) => (
+                                <div key={attr.key} className="flex items-center gap-2">
+                                    <span className="text-ts-text-secondary w-28 shrink-0">{attr.key}:</span>
+                                    <span className="text-ts-text-primary">{attr.value}</span>
+                                </div>
+                            ))}
                         </div>
                     </div>
 
@@ -130,6 +167,16 @@ function ProductCard({product}: { product: ProductDetail }) {
                                                 </span>
                                             </div>
                                         )}
+                                        {otherPriceTypes.length > 0 && (
+                                            <div className="mt-2 space-y-0.5">
+                                                {otherPriceTypes.map(([id, pt]) => (
+                                                    <div key={id} className="flex items-center gap-2 text-xs text-ts-text-secondary">
+                                                        <span>{pt.name}:</span>
+                                                        <span className="font-medium text-ts-text-primary">{formatPrice(pt.price)}</span>
+                                                    </div>
+                                                ))}
+                                            </div>
+                                        )}
                                     </div>
 
                                     <div className="space-y-2 mb-4">
@@ -138,16 +185,6 @@ function ProductCard({product}: { product: ProductDetail }) {
                                             <span className="text-green-700 font-medium">
                                                 {product.in_stock ? `В наличии: ${stockLabel(product.stock_quantity)}` : 'Нет в наличии'}
                                             </span>
-                                        </div>
-                                        {product.in_stock && (
-                                            <div className="flex items-center gap-2 text-sm">
-                                                <Truck className="w-4 h-4 text-ts-brand-blue shrink-0"/>
-                                                <span className="text-ts-text-secondary">Доставка: <strong className="text-ts-text-primary">завтра</strong></span>
-                                            </div>
-                                        )}
-                                        <div className="flex items-center gap-2 text-xs text-ts-text-secondary">
-                                            <AlertCircle className="w-3.5 h-3.5 shrink-0"/>
-                                            Самовывоз бесплатно
                                         </div>
                                     </div>
 
@@ -184,6 +221,42 @@ function ProductCard({product}: { product: ProductDetail }) {
 
                     </div>
                 </div>
+            </div>
+        </section>
+    );
+}
+
+function ComponentsBlock({components}: { components: ProductComponent[] }) {
+    if (components.length === 0) {
+        return null;
+    }
+
+    return (
+        <section className="mb-10 bg-white rounded-lg border border-ts-border-input overflow-hidden">
+            <div className="px-6 py-4 bg-ts-brand-blue">
+                <h2 className="text-base font-semibold flex items-center gap-2">
+                    <PackageOpen className="w-4 h-4"/> Состав комплекта
+                </h2>
+            </div>
+            <div className="overflow-x-auto">
+                <table className="w-full text-sm">
+                    <thead>
+                    <tr className="bg-ts-bg-gray">
+                        <th className="px-6 py-3 text-left text-xs font-semibold text-ts-text-secondary uppercase">Деталь</th>
+                        <th className="px-6 py-3 text-left text-xs font-semibold text-ts-text-secondary uppercase">Артикул</th>
+                        <th className="px-6 py-3 text-right text-xs font-semibold text-ts-text-secondary uppercase">Кол-во</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    {components.map((c) => (
+                        <tr key={c.id} className="border-t border-ts-border-input">
+                            <td className="px-6 py-3 text-ts-text-primary font-medium">{c.name}</td>
+                            <td className="px-6 py-3 font-mono text-xs text-ts-text-secondary">{c.article ?? '\u2014'}</td>
+                            <td className="px-6 py-3 text-right text-ts-text-primary">{c.quantity} шт</td>
+                        </tr>
+                    ))}
+                    </tbody>
+                </table>
             </div>
         </section>
     );
@@ -283,6 +356,20 @@ export default function ProductDetailPage({product}: Props) {
                     </h1>
 
                     <ProductCard product={product}/>
+
+                    <ComponentsBlock components={product.components}/>
+
+                    {product.description && (
+                        <section className="mb-10 bg-white rounded-lg border border-ts-border-input overflow-hidden">
+                            <div className="px-6 py-4 bg-ts-brand-blue">
+                                <h2 className="text-base font-semibold text-white">Описание товара</h2>
+                            </div>
+                            <div className="px-6 py-4 text-sm text-ts-text-primary leading-relaxed whitespace-pre-line">
+                                {product.description}
+                            </div>
+                        </section>
+                    )}
+
                     <TechSpecs specs={product.specs}/>
                     <OffersTable offers={product.offers}/>
                     <Recommendations items={product.recommendations}/>

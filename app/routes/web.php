@@ -3,6 +3,7 @@
 use App\Http\Controllers\CallbackRequestController;
 use App\Http\Controllers\CartController;
 use App\Http\Controllers\CheckoutController;
+use App\Http\Controllers\HomeController;
 use App\Http\Controllers\PasswordSetupController;
 use App\Http\Controllers\ProductController;
 use App\Http\Controllers\ProfileController;
@@ -10,7 +11,7 @@ use App\Http\Controllers\RegisterController;
 use App\Http\Controllers\SearchController;
 use Illuminate\Support\Facades\Route;
 
-Route::inertia('/', 'home')->name('home');
+Route::get('/', HomeController::class)->name('home');
 
 Route::get('/maintenance', function () {
     return response()->view('maintenance');
@@ -22,9 +23,9 @@ Route::get('/search', SearchController::class)
 
 Route::inertia('/contacts', 'contacts')->name('contacts');
 Route::inertia('/about', 'about')->name('about');
-Route::inertia('/for-shops', 'for-shops')->name('forShops');
 Route::inertia('/for-fleets', 'for-fleets')->name('forFleets');
 Route::inertia('/for-suppliers', 'for-suppliers')->name('forSuppliers');
+Route::inertia('/for-buyers', 'for-buyers')->name('forBuyers');
 Route::inertia('/payment-delivery', 'payment-delivery')->name('paymentDelivery');
 Route::inertia('/warranty-returns', 'warranty-returns')->name('warrantyReturns');
 Route::inertia('/politics', 'legal/politics')->name('politics');

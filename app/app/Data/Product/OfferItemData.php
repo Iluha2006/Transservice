@@ -19,5 +19,9 @@ class OfferItemData extends Data
         public bool $is_promo = false,
         public ?int $discount_percent = null,
         public ?float $original_price = null,
+        public ?PriceTypeData $price_type = null,
+        public ?float $min_quantity = null,
+        /** @var WarehouseStockData[] */
+        public array $warehouse_stocks = [],
     ) {}
 }
