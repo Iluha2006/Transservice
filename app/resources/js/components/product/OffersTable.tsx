@@ -76,7 +76,7 @@ function WarehouseRow({item, itemIdx, showProduct, rowSpan}: {
     const bgClass = itemIdx % 2 === 0 ? 'bg-white' : 'bg-ts-bg-gray';
 
     return (
-        <tr className={`${bgClass} transition-colors hover:bg-[rgba(26,79,126,0.08)]`}>
+        <tr className={bgClass}>
             {showProduct && (
                 <>
                     <td rowSpan={rowSpan} className="align-top py-2.5 px-3">
@@ -100,10 +100,10 @@ function WarehouseRow({item, itemIdx, showProduct, rowSpan}: {
                     </td>
                 </>
             )}
-            <td className="py-2.5 px-3 text-xs whitespace-nowrap">
+            <td className="py-2.5 px-3 text-xs whitespace-nowrap transition-colors hover:bg-[rgba(26,79,126,0.08)]">
                 <span className="text-ts-text-secondary">{item.warehouse ?? '\u2014'}</span>
             </td>
-            <td className="py-2.5 px-3 whitespace-nowrap">
+            <td className="py-2.5 px-3 whitespace-nowrap transition-colors hover:bg-[rgba(26,79,126,0.08)]">
                 <div className="flex flex-col gap-0.5">
                     <span className="font-bold text-sm text-ts-text-primary">{formatPrice(item.price)}</span>
                     {item.price_type && (
@@ -114,11 +114,11 @@ function WarehouseRow({item, itemIdx, showProduct, rowSpan}: {
                     )}
                 </div>
             </td>
-            <td className="py-2.5 px-3 text-xs whitespace-nowrap">
+            <td className="py-2.5 px-3 text-xs whitespace-nowrap transition-colors hover:bg-[rgba(26,79,126,0.08)]">
                 <span
                     className={item.stock_quantity > 0 ? 'text-green-700 font-medium' : 'text-ts-text-secondary'}>{stockLabel(item.stock_quantity)}</span>
             </td>
-            <td className="py-2.5 px-3">
+            <td className="py-2.5 px-3 transition-colors hover:bg-[rgba(26,79,126,0.08)]">
                 <div className="flex items-center gap-1">
                     <div className="flex items-center border border-ts-border-input rounded overflow-hidden text-xs">
                         <button className="px-2 py-1.5 hover:bg-ts-bg-gray leading-none"
