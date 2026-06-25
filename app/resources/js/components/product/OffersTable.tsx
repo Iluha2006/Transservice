@@ -76,7 +76,7 @@ function WarehouseRow({item, itemIdx, showProduct, rowSpan}: {
     const bgClass = itemIdx % 2 === 0 ? 'bg-white' : 'bg-ts-bg-gray';
 
     return (
-        <tr className={bgClass}>
+        <tr className={`${bgClass} transition-colors hover:bg-[rgba(26,79,126,0.08)]`}>
             {showProduct && (
                 <>
                     <td rowSpan={rowSpan} className="align-top py-2.5 px-3">
@@ -129,8 +129,9 @@ function WarehouseRow({item, itemIdx, showProduct, rowSpan}: {
                         </button>
                     </div>
                     <button onClick={handleAddToCart}
-                        className={`flex items-center gap-1.5 px-4 py-2 text-xs font-semibold text-white rounded whitespace-nowrap leading-none transition-colors ${adding ? 'bg-green-600' : 'bg-ts-brand-blue hover:bg-ts-brand-blue-hover'}`}>
-                        <ShoppingCart className="w-3 h-3"/> {adding ? 'Добавлено' : 'В корзину'}
+                        className={`flex items-center justify-center gap-1.5 px-3 py-2 text-xs font-semibold text-white rounded whitespace-nowrap leading-none transition-colors w-[110px] ${adding ? 'bg-green-600' : 'bg-ts-brand-blue hover:bg-ts-brand-blue-hover'}`}>
+                        {adding ? <Check className="w-3 h-3 shrink-0"/> : <ShoppingCart className="w-3 h-3 shrink-0"/>}
+                        <span className="w-[68px] inline-block text-center">{adding ? 'Добавлено' : 'В корзину'}</span>
                     </button>
                 </div>
             </td>
@@ -167,8 +168,9 @@ function WarehouseCard({item}: { item: OfferItem }) {
                 </span>
             </div>
             <button onClick={handleAddToCart}
-                    className={`shrink-0 flex items-center gap-1.5 px-3 py-1.5 text-sm font-semibold text-white rounded transition-colors ml-3 ${adding ? 'bg-green-600' : 'bg-ts-brand-blue hover:bg-ts-brand-blue-hover'}`}>
-                <ShoppingCart className="w-3.5 h-3.5"/> {adding ? 'Добавлено' : 'В корзину'}
+                    className={`shrink-0 flex items-center justify-center gap-1.5 px-3 py-1.5 text-sm font-semibold text-white rounded transition-colors ml-3 w-[118px] ${adding ? 'bg-green-600' : 'bg-ts-brand-blue hover:bg-ts-brand-blue-hover'}`}>
+                {adding ? <Check className="w-3.5 h-3.5 shrink-0"/> : <ShoppingCart className="w-3.5 h-3.5 shrink-0"/>}
+                <span className="w-[74px] inline-block text-center">{adding ? 'Добавлено' : 'В корзину'}</span>
             </button>
         </div>
     );

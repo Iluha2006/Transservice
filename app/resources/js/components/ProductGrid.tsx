@@ -56,7 +56,7 @@ const ProductGrid = memo(({ products, sortFields, onSort, renderSortIcon, render
                         <col />
                         <col className="w-[110px]" />
                         <col className="w-[70px]" />
-                        <col className="w-[130px]" />
+                        <col className="w-[150px]" />
                     </colgroup>
                     {sortFields && onSort && renderSortIcon && renderSortClass && (
                         <thead>

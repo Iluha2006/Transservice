@@ -73,7 +73,7 @@ export function SearchGrid({ items, sortFields, sortBy, sortDir, onSort }: Searc
                         <col />
                         <col className="w-[110px]" />
                         <col className="w-[70px]" />
-                        <col className="w-[130px]" />
+                        <col className="w-[150px]" />
                     </colgroup>
                     <thead>
                         <tr className="bg-ts-bg-gray text-sm">
