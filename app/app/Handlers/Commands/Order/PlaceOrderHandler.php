@@ -10,7 +10,6 @@ use App\Interfaces\CommandInterface;
 use App\Models\Order;
 use App\Repositories\CartRepository;
 use App\Repositories\OrderRepository;
-use App\Support\CartCache;
 use GeekCo\CommerceJson\Enums\CurrencyEnum;
 use GeekCo\CommerceJson\Enums\DeliveryMethodEnum;
 use GeekCo\CommerceJson\Enums\DocumentTypeEnum;
@@ -85,8 +84,6 @@ final class PlaceOrderHandler extends BaseCommandHandler
             }
 
             $this->cartRepository->clearCart($cart);
-
-            CartCache::forget($user->id);
 
             return $order->fresh();
         });

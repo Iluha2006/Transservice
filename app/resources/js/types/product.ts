@@ -46,6 +46,7 @@ export interface OfferItem {
     price: number;
     stock_quantity: number;
     warehouse: string | null;
+    warehouse_id: string | null;
     warehouse_city: string | null;
     is_promo: boolean;
     discount_percent: number | null;

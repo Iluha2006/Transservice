@@ -8,7 +8,7 @@ use App\Commands\Order\PlaceOrderCommand;
 use App\Data\Checkout\CheckoutData;
 use App\Models\Order;
 use App\Queries\Cart\GetCartQuery;
-use App\Support\CartCache;
+use App\Repositories\CartRepository;
 use GeekCo\CommerceJson\Bus\QueryBusInterface;
 use Illuminate\Bus\Dispatcher;
 use Illuminate\Http\RedirectResponse;
@@ -21,6 +21,7 @@ class CheckoutController extends Controller
     public function __construct(
         private readonly Dispatcher $commandBus,
         private readonly QueryBusInterface $queryBus,
+        private readonly CartRepository $cartRepository,
     ) {}
 
     public function index(Request $request): Response|RedirectResponse
@@ -35,19 +36,12 @@ class CheckoutController extends Controller
 
         $userId = $user->id;
 
-        $cartData = CartCache::get($userId);
+        $cart = $this->queryBus->ask(new GetCartQuery(
+            userId: $userId,
+            loadRelations: true,
+        ));
 
-        if ($cartData === null) {
-            $cart = $this->queryBus->ask(new GetCartQuery(
-                userId: $userId,
-                loadRelations: true,
-            ));
-
-            if ($cart) {
-                $cartData = CartCache::buildCartData($cart);
-                CartCache::put($userId, $cartData);
-            }
-        }
+        $cartData = $cart ? $this->cartRepository->buildCartData($cart) : null;
 
         if (! $cartData || count($cartData['items']) === 0) {
             return redirect()->route('cart.index');

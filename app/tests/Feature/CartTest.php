@@ -7,6 +7,7 @@ use App\Models\User;
 use GeekCo\CommerceJson\Database\Factories\OfferFactory;
 use GeekCo\CommerceJson\Database\Factories\OfferPriceFactory;
 use GeekCo\CommerceJson\Database\Factories\PriceTypeFactory;
+use GeekCo\CommerceJson\Database\Factories\WarehouseFactory;
 use GeekCo\CommerceJson\Enums\CurrencyEnum;
 use GeekCo\CommerceJson\Models\Product;
 use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
@@ -137,8 +138,50 @@ it('validates quantity range', function () {
     postJson(route('cart.add'), ['offer_id' => $this->offer->id, 'quantity' => 0])
         ->assertStatus(422);
 
-    postJson(route('cart.add'), ['offer_id' => $this->offer->id, 'quantity' => 100])
+    postJson(route('cart.add'), ['offer_id' => $this->offer->id, 'quantity' => -5])
         ->assertStatus(422);
+
+    postJson(route('cart.add'), ['offer_id' => $this->offer->id, 'quantity' => 9999999])
+        ->assertStatus(422);
+});
+
+it('adds item to cart with warehouse_id', function () {
+    $warehouse = WarehouseFactory::new()->create();
+
+    actingAs($this->user)
+        ->post(route('cart.add'), [
+            'offer_id' => $this->offer->id,
+            'warehouse_id' => $warehouse->id,
+            'quantity' => 3,
+        ])->assertRedirect();
+
+    assertDatabaseHas('cart_items', [
+        'offer_id' => $this->offer->id,
+        'warehouse_id' => $warehouse->id,
+        'quantity' => 3,
+    ]);
+});
+
+it('increments quantity for same offer from different warehouses', function () {
+    $warehouseA = WarehouseFactory::new()->create();
+    $warehouseB = WarehouseFactory::new()->create();
+
+    actingAs($this->user);
+    post(route('cart.add'), ['offer_id' => $this->offer->id, 'warehouse_id' => $warehouseA->id, 'quantity' => 2]);
+    post(route('cart.add'), ['offer_id' => $this->offer->id, 'warehouse_id' => $warehouseB->id, 'quantity' => 3]);
+    post(route('cart.add'), ['offer_id' => $this->offer->id, 'warehouse_id' => $warehouseA->id, 'quantity' => 1]);
+
+    assertDatabaseCount('cart_items', 2);
+    assertDatabaseHas('cart_items', [
+        'offer_id' => $this->offer->id,
+        'warehouse_id' => $warehouseA->id,
+        'quantity' => 3,
+    ]);
+    assertDatabaseHas('cart_items', [
+        'offer_id' => $this->offer->id,
+        'warehouse_id' => $warehouseB->id,
+        'quantity' => 3,
+    ]);
 });
 
 it('handles non-existent offer', function () {
@@ -163,7 +206,8 @@ it('clears all items from cart', function () {
     post(route('cart.add'), ['offer_id' => $this->offer->id, 'quantity' => 2]);
     assertDatabaseCount('cart_items', 1);
 
-    post(route('cart.clear'))->assertRedirect();
+    post(route('cart.clear'))
+        ->assertRedirect();
 
     assertDatabaseCount('cart_items', 0);
 });
@@ -171,7 +215,8 @@ it('clears all items from cart', function () {
 it('does nothing when clearing empty cart', function () {
     actingAs($this->user);
 
-    post(route('cart.clear'))->assertRedirect();
+    post(route('cart.clear'))
+        ->assertRedirect();
 
     assertDatabaseCount('cart_items', 0);
 });

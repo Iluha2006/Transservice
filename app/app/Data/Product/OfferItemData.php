@@ -16,6 +16,7 @@ class OfferItemData extends Data
         public float $price,
         public int $stock_quantity,
         public ?string $warehouse = null,
+        public ?string $warehouse_id = null,
         public ?string $warehouse_city = null,
         public bool $is_promo = false,
         public ?int $discount_percent = null,

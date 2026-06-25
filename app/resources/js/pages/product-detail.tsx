@@ -61,6 +61,7 @@ function ProductCard({product}: { product: ProductDetail }) {
 
     const handleAddToCart = () => {
         const offerId = product.offers?.[0]?.id;
+        const warehouseId = product.offers?.[0]?.warehouse_id;
 
         if (!offerId) {
             return;
@@ -69,7 +70,7 @@ function ProductCard({product}: { product: ProductDetail }) {
         addToCart(offerId, qty, () => {
             setAddedToCart(true);
             setTimeout(() => setAddedToCart(false), 2500);
-        });
+        }, warehouseId);
     };
 
     const priceTypes = product.offers.reduce<Map<string, { name: string; price: number }>>((acc, o) => {

@@ -11,13 +11,14 @@ export function useAddToCart() {
         offerId: string,
         quantity: number = 1,
         onAdded?: () => void,
+        warehouseId?: string | null,
     ) => {
         if (auth?.user) {
-            cartApi.add(offerId, quantity);
+            cartApi.add(offerId, quantity, warehouseId);
             onAdded?.();
         } else {
             authModal.open(true, true, () => {
-                cartApi.add(offerId, quantity);
+                cartApi.add(offerId, quantity, warehouseId);
             });
         }
     }, [auth?.user, authModal]);

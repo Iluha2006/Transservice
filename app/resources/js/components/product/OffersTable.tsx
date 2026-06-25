@@ -70,7 +70,7 @@ function WarehouseRow({item, itemIdx, showProduct, rowSpan}: {
         addToCart(item.id, qty, () => {
             setAdding(true);
             setTimeout(() => setAdding(false), 1500);
-        });
+        }, item.warehouse_id);
     };
 
     const bgClass = itemIdx % 2 === 0 ? 'bg-white' : 'bg-ts-bg-gray';
@@ -147,7 +147,7 @@ function WarehouseCard({item}: { item: OfferItem }) {
         addToCart(item.id, 1, () => {
             setAdding(true);
             setTimeout(() => setAdding(false), 1500);
-        });
+        }, item.warehouse_id);
     };
 
     return (

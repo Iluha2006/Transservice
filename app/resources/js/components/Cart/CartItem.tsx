@@ -1,4 +1,6 @@
-import { Package, Truck, Trash2 } from 'lucide-react';
+import { Link } from '@inertiajs/react';
+import { Check, Copy, Package, Building2, Trash2 } from 'lucide-react';
+import { memo, useState } from 'react';
 import { QuantityControl } from '@/components/Cart/QuantityControl';
 import { ConfirmDialog } from '@/components/ui/notification';
 import { cartApi } from '@/services/cartApi';
@@ -9,9 +11,21 @@ interface CartItemProps {
     item: CartItemType;
 }
 
-export const CartItem = ({ item }: CartItemProps) => {
+const CartItemComponent = ({ item }: CartItemProps) => {
+    const [copied, setCopied] = useState(false);
     const productName = item.product?.name ?? '';
     const productArticle = item.product?.code ?? '';
+    const productId = item.product?.id;
+
+    const handleCopyArticle = () => {
+        if (!productArticle) {
+            return;
+        }
+
+        navigator.clipboard.writeText(productArticle).catch(() => {});
+        setCopied(true);
+        setTimeout(() => setCopied(false), 1500);
+    };
 
     return (
         <div className="bg-white rounded-lg shadow-sm border border-ts-border-input hover:shadow-md transition-shadow duration-200 overflow-hidden">
@@ -21,22 +35,45 @@ export const CartItem = ({ item }: CartItemProps) => {
                     <div className="flex-1">
                         <div className="flex items-start justify-between">
                             <div className="flex-1">
-                                <h3 className="font-semibold text-ts-text-primary text-base sm:text-lg mb-1">
-                                    {productName}
-                                </h3>
+                                {productId ? (
+                                    <Link href={`/products/${productId}`}
+                                          className="font-semibold text-ts-text-primary text-base sm:text-lg mb-3 hover:text-ts-brand-blue underline underline-offset-2 decoration-1 transition-colors line-clamp-2 block">
+                                        {productName}
+                                    </Link>
+                                ) : (
+                                    <h3 className="font-semibold text-ts-text-primary text-base sm:text-lg mb-3">
+                                        {productName}
+                                    </h3>
+                                )}
 
-                                <div className="flex flex-wrap gap-3 text-xs text-ts-text-secondary mb-2">
+                                <div className="flex flex-col gap-2 text-xs text-ts-text-secondary mb-3">
                                     <span className="flex items-center gap-1">
-                                        <Package className="w-3 h-3 text-ts-brand-blue" />
+                                        <Package className="w-3 h-3 text-ts-brand-blue shrink-0" />
                                         <span>Артикул: {productArticle}</span>
+                                        {productArticle && (
+                                            <button onClick={handleCopyArticle}
+                                                    className="shrink-0 opacity-40 hover:opacity-100 transition-opacity"
+                                                    title="Копировать артикул">
+                                                {copied
+                                                    ? <Check className="w-3 h-3 text-green-600"/>
+                                                    : <Copy className="w-3 h-3 text-ts-text-secondary"/>
+                                                }
+                                            </button>
+                                        )}
                                     </span>
-                                    <span className="flex items-center gap-1">
-                                        <Truck className="w-3 h-3 text-ts-brand-blue" />
-                                        <span>Доставка: 1 дн.</span>
+                                    {item.warehouse && (
+                                        <span className="flex items-center gap-1">
+                                            <Building2 className="w-3 h-3 text-ts-brand-blue shrink-0" />
+                                            <span>{item.warehouse}</span>
+                                        </span>
+                                    )}
+                                    <span className="flex items-center gap-1 text-green-700 font-medium">
+                                        <Package className="w-3 h-3 shrink-0" />
+                                        <span>В наличии: {item.stock} шт.</span>
                                     </span>
                                 </div>
 
-                                <div className="text-sm font-medium text-ts-text-primary">
+                                <div className="text-sm font-medium text-ts-text-primary mb-1">
                                     {formatPrice(item.price_amount)} / шт.
                                 </div>
                             </div>
@@ -85,3 +122,15 @@ export const CartItem = ({ item }: CartItemProps) => {
         </div>
     );
 };
+
+export const CartItem = memo(CartItemComponent, (prevProps, nextProps) => {
+    const prev = prevProps.item;
+    const next = nextProps.item;
+
+    return prev.id === next.id
+        && prev.quantity === next.quantity
+        && prev.stock === next.stock
+        && prev.price_amount === next.price_amount
+        && prev.warehouse_id === next.warehouse_id
+        && prev.warehouse === next.warehouse;
+});
