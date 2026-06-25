@@ -10,7 +10,7 @@ use App\Commands\Cart\RemoveCartItemCommand;
 use App\Commands\Cart\UpdateCartItemCommand;
 use App\Models\CartItem;
 use App\Queries\Cart\GetCartQuery;
-use App\Support\CartCache;
+use App\Repositories\CartRepository;
 use GeekCo\CommerceJson\Bus\QueryBusInterface;
 use Illuminate\Bus\Dispatcher;
 use Illuminate\Http\RedirectResponse;
@@ -24,25 +24,19 @@ class CartController extends Controller
     public function __construct(
         private readonly Dispatcher $commandBus,
         private readonly QueryBusInterface $queryBus,
+        private readonly CartRepository $cartRepository,
     ) {}
 
     public function index(Request $request): Response
     {
         $userId = $request->user()->id;
 
-        $cartData = CartCache::get($userId);
+        $cart = $this->queryBus->ask(new GetCartQuery(
+            userId: $userId,
+            loadRelations: true,
+        ));
 
-        if ($cartData === null) {
-            $cart = $this->queryBus->ask(new GetCartQuery(
-                userId: $userId,
-                loadRelations: true,
-            ));
-
-            if ($cart) {
-                $cartData = CartCache::buildCartData($cart);
-                CartCache::put($userId, $cartData);
-            }
-        }
+        $cartData = $cart ? $this->cartRepository->buildCartData($cart) : null;
 
         return Inertia::render('Cart/ProductCart', [
             'cart' => $cartData,
@@ -53,14 +47,20 @@ class CartController extends Controller
     {
         $validated = $request->validate([
             'offer_id' => ['required', 'string', 'uuid'],
-            'quantity' => ['required', 'integer', 'min:1', 'max:99'],
+            'warehouse_id' => ['nullable', 'string', 'uuid'],
+            'quantity' => ['required', 'integer', 'min:1', 'max:999999'],
         ]);
 
         $this->commandBus->dispatch(new AddOfferCommand(
             userId: $request->user()->id,
             offerId: $validated['offer_id'],
+            warehouseId: $validated['warehouse_id'] ?? null,
             quantity: (int) $validated['quantity'],
         ));
+
+        if ($request->wantsJson()) {
+            return response()->noContent();
+        }
 
         return redirect()->back();
     }
@@ -70,7 +70,7 @@ class CartController extends Controller
         Gate::authorize('update', $cartItem->cart);
 
         $validated = $request->validate([
-            'quantity' => ['required', 'integer', 'min:1', 'max:99'],
+            'quantity' => ['required', 'integer', 'min:1', 'max:999999'],
         ]);
 
         $this->commandBus->dispatch(new UpdateCartItemCommand(

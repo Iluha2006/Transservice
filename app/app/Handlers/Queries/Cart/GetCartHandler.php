@@ -27,9 +27,11 @@ final readonly class GetCartHandler implements QueryHandlerInterface
         $cart = $this->repository->findForUser($query->userId);
 
         if (! $query->loadRelations) {
-            return $cart?->load('items');
+            return $cart?->load(['items' => fn ($q) => $q->orderBy('id')]);
         }
 
-        return $cart?->load(['items' => fn ($q) => $q->orderBy('id'), 'items.offer.stocks', 'items.offer.product']);
+        return $cart?->load(['items' => fn ($q) => $q->orderBy('id')
+            ->with(['warehouse', 'offer.stocks.warehouse', 'offer.product']),
+        ]);
     }
 }

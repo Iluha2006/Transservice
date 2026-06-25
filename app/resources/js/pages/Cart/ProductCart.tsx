@@ -19,8 +19,8 @@ export default function Cart({ cart }: Props) {
     const {name} = usePage<{name: string}>().props;
     const cartItems = cart?.items ?? [];
 
-    const totalPrice = cartItems.reduce((sum, item) => sum + item.price_amount * item.quantity, 0);
-    const totalItems = cartItems.reduce((sum, item) => sum + item.quantity, 0);
+    const totalPrice = cart?.total ?? 0;
+    const totalItems = cart?.count ?? 0;
     const deliveryPrice = totalPrice > 5000 ? 0 : 300;
     const finalPrice = totalPrice + deliveryPrice;
 
@@ -57,7 +57,7 @@ export default function Cart({ cart }: Props) {
 
                             <div className="lg:col-span-2 space-y-4">
                                 {cartItems.map((item) => (
-                                    <CartItem key={item.offer_id} item={item} />
+                                    <CartItem key={item.id} item={item} />
                                 ))}
 
                                 <div className="flex justify-between items-center pt-2">

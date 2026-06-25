@@ -6,6 +6,7 @@ namespace App\Models;
 
 use GeekCo\CommerceJson\Enums\CurrencyEnum;
 use GeekCo\CommerceJson\Models\Offer;
+use GeekCo\CommerceJson\Models\Warehouse;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
@@ -14,6 +15,7 @@ class CartItem extends Model
     protected $fillable = [
         'cart_id',
         'offer_id',
+        'warehouse_id',
         'quantity',
         'price_amount',
         'price_currency',
@@ -36,6 +38,11 @@ class CartItem extends Model
     public function offer(): BelongsTo
     {
         return $this->belongsTo(Offer::class);
+    }
+
+    public function warehouse(): BelongsTo
+    {
+        return $this->belongsTo(Warehouse::class);
     }
 
     public function getSubtotalAttribute(): float

@@ -26,8 +26,8 @@ final class AddOfferHandler extends BaseCommandHandler
         $offer = $this->offerRepository->findOrFail($command->offerId);
         $cart = $this->repository->findOrCreateForUser($command->userId);
 
-        $this->repository->addOffer($cart, $offer, $command->quantity);
+        $this->repository->addOffer($cart, $offer, $command->quantity, $command->warehouseId);
 
-        return null;
+        return $cart;
     }
 }

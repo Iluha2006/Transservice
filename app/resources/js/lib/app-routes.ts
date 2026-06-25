@@ -3,6 +3,7 @@ import { index as checkoutIndex, store as checkoutStore, success as checkoutSucc
 import { create as passwordSetupCreate, store as passwordSetupStore }
     from '@/actions/App/Http/Controllers/PasswordSetupController';
 import {about, callbackRequest, contacts, forBuyers, forFleets, forSuppliers, home, login, logout, paymentDelivery, politics, profile, register, search, warrantyReturns} from '@/routes';
+import { add as cartAdd, update as cartUpdate, remove as cartRemove, clear as cartClear } from '@/routes/cart';
 import { index as productsIndex, show as productShow } from '@/routes/products';
 import profileRoutes from '@/routes/profile';
 
@@ -26,6 +27,12 @@ export const appRoutes = {
     callbackRequest,
     products: productsIndex,
     productShow,
+    cart: {
+        add: cartAdd,
+        update: cartUpdate,
+        remove: cartRemove,
+        clear: cartClear,
+    },
     checkout: {
         index: checkoutIndex,
         store: checkoutStore,

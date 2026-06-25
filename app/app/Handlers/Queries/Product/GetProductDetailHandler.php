@@ -157,6 +157,7 @@ final readonly class GetProductDetailHandler implements QueryHandlerInterface
             price: $amount,
             stock_quantity: max(0, $stockQty),
             warehouse: $stock?->warehouse?->name,
+            warehouse_id: $stock?->warehouse_id,
             warehouse_city: $stock?->warehouse?->address_city,
             is_promo: $discountPercent !== null && $discountPercent > 0,
             discount_percent: $discountPercent,
