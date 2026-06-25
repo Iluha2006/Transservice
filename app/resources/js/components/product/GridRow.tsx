@@ -57,7 +57,7 @@ const GridRow = memo(({ item, isEven, disableCart }: GridRowProps) => {
                     {item.stock > 0 ? `${item.stock} шт.` : 'Нет'}
                 </span>
             </td>
-            <td className="px-4 py-3 w-[130px]">
+            <td className="px-4 py-3 w-[150px]">
                 <button
                     onClick={handleAddToCart}
                     disabled={isAdding || disableCart || !item.offer_id}
@@ -65,13 +65,13 @@ const GridRow = memo(({ item, isEven, disableCart }: GridRowProps) => {
                 >
                     {isAdding ? (
                         <>
-                            <Check className="w-4 h-4" />
-                            <span>Добавлено</span>
+                            <Check className="w-4 h-4 shrink-0" />
+                            <span className="w-24 inline-block text-center">Добавлено</span>
                         </>
                     ) : (
                         <>
-                            <ShoppingCart className="w-4 h-4" />
-                            <span>В корзину</span>
+                            <ShoppingCart className="w-4 h-4 shrink-0" />
+                            <span className="w-24 inline-block text-center">В корзину</span>
                         </>
                     )}
                 </button>
