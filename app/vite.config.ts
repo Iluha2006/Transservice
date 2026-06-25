@@ -8,7 +8,8 @@ import laravel from 'laravel-vite-plugin';
 // @ts-ignore
 import {defineConfig} from 'vite';
 
-export default defineConfig({
+export default defineConfig(({command}) => ({
+    publicDir: command === 'serve' ? 'public' : false,
     plugins: [
         laravel({
             input: [
@@ -66,4 +67,4 @@ export default defineConfig({
             usePolling: true,
         },
     },
-});
+}));
