@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import type { PickupPointData } from '@/types/pickupPoint';
 
-const picpoints_key = 'picpoints';
+const picpoints_key = 'pickup_points';
 const CACHE_TTL = 24 * 60 * 60 * 1000; 
 
 interface CachedWarehouses {
@@ -21,8 +21,8 @@ export function useWarehousesCache(apiWarehouses: PickupPointData[]) {
           return cached.data;
         }
       }
-    } catch (error) {
-      console.error(' error:', error);
+    } catch {
+      // ignore
     }
     
     return apiWarehouses;
@@ -42,9 +42,8 @@ export function useWarehousesCache(apiWarehouses: PickupPointData[]) {
      
       try {
         localStorage.setItem(picpoints_key, JSON.stringify(cached));
-        console.log('Сейв в локальное хранилище');
-      } catch (error) {
-        console.error('Cache write error:', error);
+      } catch {
+        // ignore
       }
     }
   }, [apiWarehouses]);

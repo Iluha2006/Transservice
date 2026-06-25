@@ -1,9 +1,9 @@
 import { Map, YMaps } from '@pbe/react-yandex-maps';
 import { memo, useRef, useEffect, useCallback, useMemo, forwardRef, useImperativeHandle } from 'react';
+import { yandexMapsApiKey } from '@/config/yandex';
 import { useMapState } from '@/hooks/useMapState';
 import { useWarehousesCache } from '@/hooks/usePickupPoints';
 import type { PickupPointData } from '@/types/pickupPoint';
-import yandexConfig from '../../config/keyMap.json';
 import WarehouseMarker from './WarehouseMarker';
 
 interface WarehouseMapsProps {
@@ -21,7 +21,6 @@ function WarehouseMapsInner({ warehouses: apiWarehouses }: WarehouseMapsProps, r
   const mapRef = useRef<ymaps.Map | null>(null);
   const placemarkRefs = useRef<Record<string, ymaps.Placemark>>({});
   const { warehouses } = useWarehousesCache(apiWarehouses);
-  const isMounted = useRef(true);
 
   const center = useMemo<[number, number]>(() =>
     warehouses.length > 0
@@ -29,7 +28,7 @@ function WarehouseMapsInner({ warehouses: apiWarehouses }: WarehouseMapsProps, r
       : [55.75, 37.57],
     [warehouses]
   );
-  const yandexQuery = useMemo(() => ({ apikey: yandexConfig.YANDEX_KEY }), [])
+  const yandexQuery = useMemo(() => ({ apikey: yandexMapsApiKey }), [])
 
   const { state: mapState, saveState } = useMapState(center, 9)
 
@@ -37,6 +36,7 @@ function WarehouseMapsInner({ warehouses: apiWarehouses }: WarehouseMapsProps, r
   const initialState = useMemo(() => ({
     center: mapState?.center || center,
     zoom: mapState?.zoom || 9,
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }), []);
 
 
@@ -103,14 +103,6 @@ function WarehouseMapsInner({ warehouses: apiWarehouses }: WarehouseMapsProps, r
     });
   }, []);
 
-
-  useEffect(() => {
-    isMounted.current = true;
-
-    return () => {
-      isMounted.current = false;
-    };
-  }, []);
 
   return (
     <div className="w-full h-full min-h-70 md:min-h-105">
