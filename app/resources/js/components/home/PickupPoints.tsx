@@ -1,146 +1,117 @@
-import { MapPin, Phone, Clock } from 'lucide-react';
+import { MapPin } from 'lucide-react';
+import { memo, useCallback, useEffect, useRef, useState } from 'react';
+import { AddressCard } from '@/components/home/AddressCard';
+import { MapErrorBoundary } from '@/components/Maps/MapErrorBoundary';
+import WarehouseMaps from '@/components/Maps/WarehouseMaps';
+import type { WarehouseMapsHandle } from '@/components/Maps/WarehouseMaps';
+import { MAPS_API_ORIGIN } from '@/config/yandex';
+import type { PickupPointData } from '@/types/pickupPoint';
 
-export interface PickupPointData {
-    name: string;
-    address: string;
-    phone: string | null;
-    email: string | null;
-    opening_hours: string | null;
-    description: string | null;
-    latitude: number;
-    longitude: number;
-    is_active: boolean;
-    sort: number;
-}
+const PickupPoints = memo(function PickupPoints({ pickupPoints }: { pickupPoints?: PickupPointData[] }) {
+    const points = pickupPoints ?? [];
+    const [isNearViewport, setIsNearViewport] = useState(false);
+    const [activeName, setActiveName] = useState<string | null>(null);
+    const activeNameRef = useRef<string | null>(null);
+    const containerRef = useRef<HTMLDivElement>(null);
+    const mapRef = useRef<WarehouseMapsHandle | null>(null);
+    const preconnectAdded = useRef(false);
 
-function extractCity(address: string): string {
-    const match = address.match(/г\.?\s*([^,\d]+)/);
+    useEffect(() => {
+        const el = containerRef.current;
 
-    if (match) {
-        return `г. ${match[1].trim()}`;
-    }
-
-    return 'Москва';
-}
-
-interface Group {
-    city: string;
-    addresses: PickupPointData[];
-}
-
-function groupByCity(points: PickupPointData[]): Group[] {
-    const map = new Map<string, PickupPointData[]>();
-
-    for (const point of points) {
-        const city = extractCity(point.address);
-
-        if (!map.has(city)) {
-            map.set(city, []);
+        if (!el) {
+            return;
         }
 
-        map.get(city)!.push(point);
-    }
+        const observer = new IntersectionObserver(
+            ([entry]) => {
+                if (entry.isIntersecting) {
+                    setIsNearViewport(true);
+                    observer.disconnect();
+                }
+            },
+            { rootMargin: '200px' }
+        );
 
-    return Array.from(map.entries()).map(([city, addresses]) => ({ city, addresses }));
-}
+        observer.observe(el);
 
-export function PickupPoints({ pickupPoints }: { pickupPoints?: PickupPointData[] }) {
-    const branches = pickupPoints ? groupByCity(pickupPoints) : [];
+        return () => observer.disconnect();
+    }, []);
+
+    useEffect(() => {
+        if (isNearViewport && !preconnectAdded.current) {
+            const link = document.createElement('link');
+            link.rel = 'preconnect';
+            link.href = MAPS_API_ORIGIN;
+            document.head.appendChild(link);
+            preconnectAdded.current = true;
+        }
+    }, [isNearViewport]);
+
+    const handleBalloonClose = useCallback(() => {
+        setActiveName(null);
+        activeNameRef.current = null;
+    }, []);
+
+    const handleAddressClick = useCallback((address: PickupPointData) => {
+        if (!mapRef.current) {
+            return;
+        }
+
+        if (activeNameRef.current === address.name) {
+            mapRef.current.closeBalloon();
+            setActiveName(null);
+            activeNameRef.current = null;
+        } else {
+            mapRef.current.flyTo([address.latitude, address.longitude], address.name);
+            setActiveName(address.name);
+            activeNameRef.current = address.name;
+        }
+    }, []);
 
     return (
-        <section className="py-6 md:py-10 lg:py-12 bg-ts-bg-gray mb-10">
+        <section className="py-6 md:py-10 bg-ts-bg-gray mb-10">
             <div className="container mx-auto px-2 sm:px-3 lg:px-4">
                 <h2 className="text-xl md:text-2xl font-bold text-ts-text-primary mb-4 md:mb-8">Пункты выдачи</h2>
-                <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 md:gap-8">
 
-                    {/* Left — branch list */}
-                    <div className="space-y-4 min-w-0">
-                        {branches.length === 0 && (
-                            <p className="text-ts-text-secondary text-sm">Нет доступных пунктов выдачи</p>
-                        )}
-                        {branches.map((branch) => (
-                            <div
-                                key={branch.city}
-                                className="bg-white p-4 md:p-5 shadow-sm rounded-md"
-                            >
-                                <h3 className="font-bold text-ts-brand-blue mb-3 flex items-center gap-2">
-                                    <MapPin className="w-4 h-4 text-ts-brand-red"/>
-                                    {branch.city}
-                                </h3>
-                                <ul className="space-y-3">
-                                    {branch.addresses.map((addr) => (
-                                        <li key={addr.address} className="text-sm text-ts-text-secondary space-y-1 pl-0 sm:pl-6">
-                                            <p className="font-medium text-ts-text-primary">{addr.address}</p>
-                                            {addr.phone && (
-                                                <p className="flex items-center gap-1.5">
-                                                    <Phone className="w-3 h-3 text-ts-text-secondary"/>
-                                                    <a href={`tel:${addr.phone.replace(/[-\s()]/g, '')}`}
-                                                       className="hover:text-ts-brand-blue transition-colors">
-                                                        {addr.phone}
-                                                    </a>
-                                                </p>
-                                            )}
-                                            {addr.opening_hours && (
-                                                <p className="flex items-center gap-1.5">
-                                                    <Clock className="w-3 h-3 text-ts-text-secondary"/>
-                                                    {addr.opening_hours.split('\n')[0]}
-                                                </p>
-                                            )}
-                                        </li>
-                                    ))}
-                                </ul>
-                            </div>
-                        ))}
+                {points.length === 0 ? (
+                    <div className="flex flex-col items-center justify-center py-10 gap-3">
+                        <MapPin className="w-8 h-8 text-ts-text-secondary" />
+                        <p className="text-ts-text-secondary text-sm">Нет доступных пунктов выдачи</p>
                     </div>
-
-                    {/* Right — map with markers */}
-                    <div
-                        className="bg-white overflow-hidden shadow-sm min-h-[280px] md:min-h-[420px] relative rounded-md min-w-0"
-                    >
-                        <div className="absolute inset-0 bg-ts-bg-gray">
-                            <svg className="w-full h-full opacity-30" viewBox="0 0 600 420" fill="none">
-                                <rect width="600" height="420" fill="#c8dce8"/>
-                                <line x1="0" y1="210" x2="600" y2="210" stroke="#b0cad8" strokeWidth="3"/>
-                                <line x1="300" y1="0" x2="300" y2="420" stroke="#b0cad8" strokeWidth="3"/>
-                                <line x1="0" y1="100" x2="600" y2="320" stroke="#b0cad8" strokeWidth="2"/>
-                                <line x1="0" y1="320" x2="600" y2="100" stroke="#b0cad8" strokeWidth="2"/>
-                                <line x1="150" y1="0" x2="150" y2="420" stroke="#b0cad8" strokeWidth="1.5"/>
-                                <line x1="450" y1="0" x2="450" y2="420" stroke="#b0cad8" strokeWidth="1.5"/>
-                                <line x1="0" y1="140" x2="600" y2="140" stroke="#b0cad8" strokeWidth="1.5"/>
-                                <line x1="0" y1="280" x2="600" y2="280" stroke="#b0cad8" strokeWidth="1.5"/>
-                            </svg>
+                ) : (
+                    <div className="grid grid-cols-1 lg:grid-cols-[2fr_3fr] gap-6 md:gap-8">
+                        <div className="space-y-4 cursor-pointer min-w-0 overflow-y-auto max-h-70 md:max-h-[420px] pr-1">
+                            {points.map((addr) => (
+                                <AddressCard
+                                    key={addr.address}
+                                    address={addr}
+                                    onClick={handleAddressClick}
+                                    isSelected={activeName === addr.name}
+                                />
+                            ))}
                         </div>
-
-                        {pickupPoints?.map((point) => (
-                            <div
-                                key={point.name}
-                                className="absolute flex flex-col items-center"
-                                style={{
-                                    left: `${((point.longitude - 37) / 1.5) * 50 + 30}%`,
-                                    top: `${((55.9 - point.latitude) / 0.6) * 40 + 10}%`,
-                                    transform: 'translate(-50%, -100%)',
-                                }}
-                            >
-                                <div
-                                    className="w-7 h-7 rounded-full flex items-center justify-center shadow-md border-2 border-white bg-ts-brand-red"
-                                >
-                                    <MapPin className="w-3.5 h-3.5 text-white"/>
-                                </div>
-                                <span
-                                    className="mt-1 text-[10px] font-bold text-white px-1.5 py-0.5 shadow bg-ts-brand-red rounded-sm"
-                                >
-                                    {point.name}
-                                </span>
-                            </div>
-                        ))}
 
                         <div
-                            className="absolute bottom-4 right-4 bg-white/90 text-xs text-ts-text-secondary px-3 py-1.5 rounded shadow">
-                            © Транссервис — схематичная карта
+                            ref={containerRef}
+                            className="overflow-hidden min-h-70 md:min-h-[420px] relative rounded-md min-w-0"
+                        >
+                            {isNearViewport ? (
+                                <MapErrorBoundary>
+                                    <WarehouseMaps warehouses={points} ref={mapRef} onBalloonClose={handleBalloonClose} />
+                                </MapErrorBoundary>
+                            ) : (
+                                <div className="w-full h-full min-h-70 md:min-h-[420px] bg-ts-bg-search/10 flex flex-col items-center justify-center gap-3 rounded-md motion-safe:animate-pulse">
+                                    <div className="w-12 h-12 rounded-full bg-ts-brand-blue/20" />
+                                    <div className="h-4 w-48 rounded bg-ts-brand-blue/10" />
+                                </div>
+                            )}
                         </div>
                     </div>
-                </div>
+                )}
             </div>
         </section>
     );
-}
+});
+
+export { PickupPoints };
