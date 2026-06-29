@@ -1,14 +1,14 @@
 
 import { X, AlertTriangle } from 'lucide-react';
-import { useState } from 'react';
+import React, { useState } from 'react';
 
 interface ConfirmDialogProps {
     title: string;
-    message: string;
+    message: React.ReactNode;
     confirmText?: string;
     cancelText?: string;
     onConfirm: () => void;
-    trigger: React.ReactNode;  
+    trigger: React.ReactNode;
 }
 
 export const ConfirmDialog = ({
@@ -28,19 +28,19 @@ export const ConfirmDialog = ({
 
     return (
         <>
-           
+
             <div onClick={() => setIsOpen(true)}>
                 {trigger}
             </div>
 
-          
+
             {isOpen && (
                 <div className="fixed inset-0 z-300 flex items-center justify-center p-4">
-                    <div 
-                        className="absolute inset-0 transition-opacity duration-200"
+                    <div
+                        className="absolute inset-0 bg-black/50 transition-opacity duration-200"
                         onClick={() => setIsOpen(false)}
                     />
-                    
+
                     <div className="relative bg-white rounded-lg shadow-xl w-full max-w-sm mx-auto overflow-hidden animate-in fade-in zoom-in duration-200">
                         <div className="flex items-center justify-between px-4 py-3 border-b border-ts-border-input bg-ts-bg-gray">
                             <div className="flex items-center gap-2">
@@ -54,11 +54,11 @@ export const ConfirmDialog = ({
                                 <X className="w-4 h-4 text-ts-text-secondary" />
                             </button>
                         </div>
-                        
+
                         <div className="px-4 py-6">
                             <p className="text-sm text-ts-text-primary leading-relaxed">{message}</p>
                         </div>
-                        
+
                         <div className="flex gap-3 px-4 py-3 border-t border-ts-border-input bg-ts-bg-gray">
                             <button
                                 onClick={() => setIsOpen(false)}

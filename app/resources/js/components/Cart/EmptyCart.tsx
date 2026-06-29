@@ -1,5 +1,6 @@
 import { Link } from '@inertiajs/react';
 import { ShoppingCart, ArrowRight } from 'lucide-react';
+import { appRoutes } from '@/lib/app-routes';
 
 export const EmptyCart = () => {
     return (
@@ -15,7 +16,7 @@ export const EmptyCart = () => {
                 Добавьте товары из каталога, чтобы оформить заказ. У нас есть множество качественных запчастей.
             </p>
             <Link
-                href="/products"
+                href={appRoutes.products.url()}
                 className="group inline-flex items-center gap-2 px-8 py-4 text-white rounded-xl transition-all duration-300 font-medium shadow-lg hover:shadow-xl transform hover:-translate-y-0.5 bg-ts-brand-blue"
             >
                 Перейти в каталог

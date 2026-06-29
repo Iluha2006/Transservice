@@ -6,7 +6,6 @@ namespace App\Http\Middleware;
 
 use App\Data\Public\User\UserData;
 use App\Queries\Cart\GetCartQuery;
-use App\Support\CartCache;
 use GeekCo\CommerceJson\Bus\QueryBusInterface;
 use Illuminate\Http\Request;
 use Inertia\Middleware;
@@ -29,19 +28,12 @@ class HandleInertiaRequests extends Middleware
         $cartCount = 0;
 
         if ($request->user()) {
-            $userId = $request->user()->id;
-            $cached = CartCache::get($userId);
+            $cart = $this->queryBus->ask(new GetCartQuery(
+                userId: $request->user()->id,
+                loadRelations: false,
+            ));
 
-            if ($cached !== null) {
-                $cartCount = $cached['count'] ?? 0;
-            } else {
-                $cart = $this->queryBus->ask(new GetCartQuery(
-                    userId: $userId,
-                    loadRelations: false,
-                ));
-
-                $cartCount = $cart ? $cart->items->sum('quantity') : 0;
-            }
+            $cartCount = $cart ? $cart->items->sum('quantity') : 0;
         }
 
         return [

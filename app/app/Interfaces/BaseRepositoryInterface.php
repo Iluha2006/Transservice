@@ -10,9 +10,9 @@ use Illuminate\Pagination\LengthAwarePaginator;
 
 interface BaseRepositoryInterface
 {
-    public function findById(int $id, array $with = [], array $withCount = []): ?Model;
+    public function findById(int|string $id, array $with = [], array $withCount = []): ?Model;
 
-    public function findByIdOrFail(int $id, array $with = [], array $withCount = []): Model;
+    public function findByIdOrFail(int|string $id, array $with = [], array $withCount = []): Model;
 
     public function findByUuid(string $uuid, array $with = [], array $withCount = []): ?Model;
 
@@ -36,7 +36,7 @@ interface BaseRepositoryInterface
 
     public function restore(Model $model): bool;
 
-    public function existsById(int $id): bool;
+    public function existsById(int|string $id): bool;
 
     public function existsByUuid(string $uuid): bool;
 

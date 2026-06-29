@@ -9,7 +9,6 @@ use App\Handlers\Commands\BaseCommandHandler;
 use App\Interfaces\CommandInterface;
 use App\Models\CartItem;
 use App\Repositories\CartItemRepository;
-use App\Support\CartCache;
 
 final class UpdateCartItemHandler extends BaseCommandHandler
 {
@@ -23,10 +22,6 @@ final class UpdateCartItemHandler extends BaseCommandHandler
 
         $item = $this->cartItemRepository->findByIdOrFail($command->cartItemId);
 
-        $result = $this->cartItemRepository->updateQuantity($item, $command->quantity);
-
-        CartCache::forget($item->cart->user_id);
-
-        return $result;
+        return $this->cartItemRepository->updateQuantity($item, $command->quantity);
     }
 }

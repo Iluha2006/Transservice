@@ -5,11 +5,13 @@ declare(strict_types=1);
 use App\Providers\AppServiceProvider;
 use App\Providers\CallbackServiceProvider;
 use App\Providers\CartServiceProvider;
+use App\Providers\CounterpartyServiceProvider;
 use App\Providers\Filament\AdminPanelProvider;
 use App\Providers\FortifyServiceProvider;
 use App\Providers\HorizonServiceProvider;
 use App\Providers\OrderServiceProvider;
 use App\Providers\PickupPointServiceProvider;
+use App\Providers\TransportCompanyServiceProvider;
 use App\Providers\UserServiceProvider;
 use GeekCo\CommerceJson\CommerceJsonServiceProvider;
 
@@ -22,6 +24,8 @@ return [
     CartServiceProvider::class,
     UserServiceProvider::class,
     CommerceJsonServiceProvider::class,
+    CounterpartyServiceProvider::class,
     OrderServiceProvider::class,
     PickupPointServiceProvider::class,
+    TransportCompanyServiceProvider::class,
 ];

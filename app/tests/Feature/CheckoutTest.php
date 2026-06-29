@@ -5,6 +5,7 @@ declare(strict_types=1);
 use App\Enums\UserStatusEnum;
 use App\Models\Order;
 use App\Models\User;
+use Database\Factories\PickupPointFactory as AppPickupPointFactory;
 use GeekCo\CommerceJson\Database\Factories\CounterpartyFactory;
 use GeekCo\CommerceJson\Database\Factories\OfferFactory;
 use GeekCo\CommerceJson\Database\Factories\OfferPriceFactory;
@@ -37,6 +38,8 @@ beforeEach(function () {
         'price_amount' => 2500.00,
         'price_currency' => CurrencyEnum::RUB->value,
     ]);
+
+    $this->pickupPoint = AppPickupPointFactory::new()->create();
 });
 
 it('redirects to cart when cart is empty', function () {
@@ -70,7 +73,7 @@ it('shows checkout page with cart items', function () {
         );
 });
 
-it('requires delivery address', function () {
+it('requires delivery type', function () {
     actingAs($this->user);
     post(route('cart.add'), ['offer_id' => $this->offer->id, 'quantity' => 1]);
 
@@ -79,10 +82,40 @@ it('requires delivery address', function () {
             'name' => 'Иван Иванов',
             'phone' => '+7 (999) 123-45-67',
             'email' => 'ivan@example.com',
-            'delivery_address' => '',
             'comment' => '',
         ])
-        ->assertInvalid('delivery_address');
+        ->assertInvalid('delivery_type');
+});
+
+it('requires pickup point when delivery type is pickup', function () {
+    actingAs($this->user);
+    post(route('cart.add'), ['offer_id' => $this->offer->id, 'quantity' => 1]);
+
+    actingAs($this->user)
+        ->post(route('checkout.store'), [
+            'name' => 'Иван Иванов',
+            'phone' => '+7 (999) 123-45-67',
+            'email' => 'ivan@example.com',
+            'delivery_type' => 'pickup',
+            'pickup_point_id' => null,
+            'comment' => '',
+        ])
+        ->assertInvalid('pickup_point_id');
+});
+
+it('requires transport company fields when delivery type is transport', function () {
+    actingAs($this->user);
+    post(route('cart.add'), ['offer_id' => $this->offer->id, 'quantity' => 1]);
+
+    actingAs($this->user)
+        ->post(route('checkout.store'), [
+            'name' => 'Иван Иванов',
+            'phone' => '+7 (999) 123-45-67',
+            'email' => 'ivan@example.com',
+            'delivery_type' => 'transport_company',
+            'comment' => '',
+        ])
+        ->assertInvalid(['transport_company_id', 'transport_delivery_method']);
 });
 
 it('requires name', function () {
@@ -94,7 +127,8 @@ it('requires name', function () {
             'name' => '',
             'phone' => '+7 (999) 123-45-67',
             'email' => 'ivan@example.com',
-            'delivery_address' => 'г. Москва, ул. Ленина, д. 1',
+            'delivery_type' => 'pickup',
+            'pickup_point_id' => $this->pickupPoint->id,
             'comment' => '',
         ])
         ->assertInvalid('name');
@@ -109,7 +143,8 @@ it('requires phone', function () {
             'name' => 'Иван Иванов',
             'phone' => '',
             'email' => 'ivan@example.com',
-            'delivery_address' => 'г. Москва, ул. Ленина, д. 1',
+            'delivery_type' => 'pickup',
+            'pickup_point_id' => $this->pickupPoint->id,
             'comment' => '',
         ])
         ->assertInvalid('phone');
@@ -124,13 +159,14 @@ it('requires email', function () {
             'name' => 'Иван Иванов',
             'phone' => '+7 (999) 123-45-67',
             'email' => '',
-            'delivery_address' => 'г. Москва, ул. Ленина, д. 1',
+            'delivery_type' => 'pickup',
+            'pickup_point_id' => $this->pickupPoint->id,
             'comment' => '',
         ])
         ->assertInvalid('email');
 });
 
-it('creates order and redirects to success', function () {
+it('creates order via pickup and redirects to success', function () {
     actingAs($this->user);
     post(route('cart.add'), ['offer_id' => $this->offer->id, 'quantity' => 2]);
 
@@ -139,7 +175,8 @@ it('creates order and redirects to success', function () {
             'name' => 'Иван Иванов',
             'phone' => '+7 (999) 123-45-67',
             'email' => 'ivan@example.com',
-            'delivery_address' => 'г. Москва, ул. Ленина, д. 1',
+            'delivery_type' => 'pickup',
+            'pickup_point_id' => $this->pickupPoint->id,
             'comment' => 'Позвонить перед доставкой',
         ])
         ->assertRedirect();
@@ -149,9 +186,10 @@ it('creates order and redirects to success', function () {
         'customer_name' => 'Иван Иванов',
         'customer_phone' => '+7 (999) 123-45-67',
         'customer_email' => 'ivan@example.com',
-        'delivery_address_full' => 'г. Москва, ул. Ленина, д. 1',
+        'delivery_address_full' => null,
+        'pickup_point_id' => $this->pickupPoint->id,
         'comment' => 'Позвонить перед доставкой',
-        'delivery_type' => 'courier',
+        'delivery_type' => 'pickup',
         'document_type' => 'order',
         'status' => OrderStatusEnum::New->value,
         'totals_subtotal_amount' => 5000,
@@ -175,7 +213,8 @@ it('prevents accessing another users order success', function () {
             'name' => 'Иван',
             'phone' => '+7 (999) 123-45-67',
             'email' => 'ivan@example.com',
-            'delivery_address' => 'г. Москва',
+            'delivery_type' => 'pickup',
+            'pickup_point_id' => $this->pickupPoint->id,
             'comment' => '',
         ]);
 
@@ -199,7 +238,8 @@ it('shows order success page for the owner', function () {
             'name' => 'Иван Иванов',
             'phone' => '+7 (999) 123-45-67',
             'email' => 'ivan@example.com',
-            'delivery_address' => 'г. Москва, ул. Ленина, д. 1',
+            'delivery_type' => 'pickup',
+            'pickup_point_id' => $this->pickupPoint->id,
             'comment' => '',
         ]);
 
@@ -211,7 +251,7 @@ it('shows order success page for the owner', function () {
             ->component('Checkout/Success')
             ->where('order.number', $order->number)
             ->where('order.customer_name', 'Иван Иванов')
-            ->where('order.delivery_address', 'г. Москва, ул. Ленина, д. 1')
+            ->where('order.delivery_address', $this->pickupPoint->address)
             ->has('order.items', 1)
         );
 });
@@ -224,7 +264,8 @@ it('handles empty cart gracefully during checkout', function () {
             'name' => 'Иван Иванов',
             'phone' => '+7 (999) 123-45-67',
             'email' => 'ivan@example.com',
-            'delivery_address' => 'г. Москва',
+            'delivery_type' => 'pickup',
+            'pickup_point_id' => $this->pickupPoint->id,
             'comment' => '',
         ])
         ->assertRedirect()
@@ -242,8 +283,9 @@ it('redirects to checkout page when user has no counterparty during order placem
             'name' => 'Иван Иванов',
             'phone' => '+7 (999) 123-45-67',
             'email' => 'ivan@example.com',
-            'delivery_address' => 'г. Москва',
+            'delivery_type' => 'pickup',
+            'pickup_point_id' => $this->pickupPoint->id,
             'comment' => '',
         ])
-        ->assertRedirect(route('checkout.index'));
+        ->assertInvalid('cart');
 });

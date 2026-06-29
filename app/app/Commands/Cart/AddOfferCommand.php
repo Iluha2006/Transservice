@@ -11,6 +11,7 @@ final readonly class AddOfferCommand extends BaseCommand
     public function __construct(
         public int $userId,
         public string $offerId,
+        public ?string $warehouseId = null,
         public int $quantity = 1,
     ) {
         parent::__construct();

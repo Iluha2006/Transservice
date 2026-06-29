@@ -11,7 +11,7 @@ import {TechSpecs} from '@/components/product/TechSpecs';
 import {useAddToCart} from '@/hooks/useAddToCart';
 import {appRoutes} from '@/lib/app-routes';
 import type {
-    ProductDetail, Recommendation,
+    ProductDetail,
     ProductComponent,
 } from '@/types/product';
 import {formatPrice, stockLabel} from '@/utils/format';
@@ -61,6 +61,7 @@ function ProductCard({product}: { product: ProductDetail }) {
 
     const handleAddToCart = () => {
         const offerId = product.offers?.[0]?.id;
+        const warehouseId = product.offers?.[0]?.warehouse_id;
 
         if (!offerId) {
             return;
@@ -69,7 +70,7 @@ function ProductCard({product}: { product: ProductDetail }) {
         addToCart(offerId, qty, () => {
             setAddedToCart(true);
             setTimeout(() => setAddedToCart(false), 2500);
-        });
+        }, warehouseId);
     };
 
     const priceTypes = product.offers.reduce<Map<string, { name: string; price: number }>>((acc, o) => {
@@ -262,60 +263,8 @@ function ComponentsBlock({components}: { components: ProductComponent[] }) {
     );
 }
 
-function Recommendations({items}: { items: Recommendation[] }) {
-    const {addToCart} = useAddToCart();
-
-    if (items.length === 0) {
-        return null;
-    }
-
-    const handleAddToCart = (e: React.MouseEvent, item: Recommendation) => {
-        e.preventDefault();
-
-        if (item.offer_id) {
-            addToCart(item.offer_id, 1);
-        }
-    };
-
-    return (
-        <section className="mb-10">
-            <h2 className="text-xl font-semibold text-ts-text-primary mb-4">Рекомендуем также купить</h2>
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-                {items.map((item) => (
-                    <a key={item.id} href={`/products/${item.id}`}
-                       className="group bg-white border border-ts-border-input rounded-lg overflow-hidden hover:border-ts-brand-blue hover:shadow-md transition-all flex flex-col">
-                        <div className="h-36 overflow-hidden bg-ts-bg-gray">
-                            {item.image ? (
-                                <img src={item.image} alt={item.name}
-                                     className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"/>
-                            ) : (
-                                <div className="w-full h-full flex items-center justify-center">
-                                    <Package className="w-10 h-10 text-ts-border-input"/>
-                                </div>
-                            )}
-                        </div>
-                        <div className="p-3 flex flex-col flex-1">
-                            {item.brand &&
-                                <p className="text-xs font-semibold mb-0.5 text-ts-brand-blue">{item.brand}</p>}
-                            {item.article && <p className="text-xs font-mono text-ts-text-secondary mb-1">{item.article}</p>}
-                            <p className="text-xs text-ts-text-primary mb-3 flex-1 leading-relaxed">{item.name}</p>
-                            <div className="flex items-center justify-between mt-auto">
-                                <span className="font-bold text-sm text-ts-text-primary">{formatPrice(item.price)}</span>
-                                <button className="p-1.5 rounded text-white transition-colors bg-ts-brand-blue"
-                                        onClick={(e) => handleAddToCart(e, item)}>
-                                    <ShoppingCart className="w-3.5 h-3.5"/>
-                                </button>
-                            </div>
-                        </div>
-                    </a>
-                ))}
-            </div>
-        </section>
-    );
-}
-
 export default function ProductDetailPage({product}: Props) {
-    
+
     return (
         <>
             <Head title={product.name}>
@@ -372,7 +321,6 @@ export default function ProductDetailPage({product}: Props) {
 
                     <TechSpecs specs={product.specs}/>
                     <OffersTable offers={product.offers}/>
-                    <Recommendations items={product.recommendations}/>
                 </main>
 
                 <Footer/>

@@ -19,8 +19,8 @@ export default function Cart({ cart }: Props) {
     const {name} = usePage<{name: string}>().props;
     const cartItems = cart?.items ?? [];
 
-    const totalPrice = cartItems.reduce((sum, item) => sum + item.price_amount * item.quantity, 0);
-    const totalItems = cartItems.reduce((sum, item) => sum + item.quantity, 0);
+    const totalPrice = cart?.total ?? 0;
+    const totalItems = cart?.count ?? 0;
     const deliveryPrice = totalPrice > 5000 ? 0 : 300;
     const finalPrice = totalPrice + deliveryPrice;
 
@@ -57,7 +57,7 @@ export default function Cart({ cart }: Props) {
 
                             <div className="lg:col-span-2 space-y-4">
                                 {cartItems.map((item) => (
-                                    <CartItem key={item.offer_id} item={item} />
+                                    <CartItem key={item.id} item={item} />
                                 ))}
 
                                 <div className="flex justify-between items-center pt-2">
@@ -69,14 +69,14 @@ export default function Cart({ cart }: Props) {
                                         cancelText="Отмена"
                                         onConfirm={() => cartApi.clear()}
                                         trigger={
-                                            <button className="flex items-center gap-2 px-5 py-2.5 rounded-lg transition-all duration-200 font-medium shadow-sm hover:translate-y-[-1px] active:translate-y-0 bg-ts-brand-blue-hover hover:bg-ts-brand-red text-white">
+                                            <button className="flex items-center gap-1 px-5 py-3 rounded-lg transition-all duration-200 font-medium shadow-sm hover:translate-y-[-1px] active:translate-y-0 bg-ts-brand-blue-hover hover:bg-ts-brand-red text-white">
                                                 <Trash2 className="w-4 h-4" />
                                                 Очистить корзину
                                             </button>
                                         }
                                     />
                                     <Link
-                                        href="/products"
+                                        href={appRoutes.products.url()}
                                         className="text-sm text-ts-brand-blue hover:text-ts-brand-blue-hover transition-colors flex items-center gap-1"
                                     >
                                         Продолжить покупки

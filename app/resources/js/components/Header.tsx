@@ -75,7 +75,7 @@ export function Header({query = ''}: HeaderProps) {
             return;
         }
 
-        router.visit('/search', {
+        router.visit(appRoutes.search.url(), {
             method: 'get',
             data: {q: trimmed},
         });
@@ -89,7 +89,7 @@ export function Header({query = ''}: HeaderProps) {
                     <div className="flex items-center justify-between gap-2 sm:gap-4 py-1.5 md:py-3">
                         {/* Logo */}
                         <Link
-                            href="/"
+                            href={appRoutes.home.url()}
                             className="flex items-center shrink-0"
                         >
                             <img
@@ -141,7 +141,7 @@ export function Header({query = ''}: HeaderProps) {
 
                             {isAuthenticated && (
                                 <Link
-                                    href="/cart"
+                                    href={appRoutes.cart.index.url()}
                                     className="relative flex items-center m-3 justify-center w-10 h-10 rounded-full hover:bg-ts-bg-gray transition-colors"
                                     title="Корзина"
                                 >

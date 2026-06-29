@@ -6,11 +6,10 @@ import tailwindcss from '@tailwindcss/vite';
 import react from '@vitejs/plugin-react';
 import laravel from 'laravel-vite-plugin';
 // @ts-ignore
-import {bunny} from 'laravel-vite-plugin/fonts';
-// @ts-ignore
 import {defineConfig} from 'vite';
 
-export default defineConfig({
+export default defineConfig(({command}) => ({
+    publicDir: command === 'serve' ? 'public' : false,
     plugins: [
         laravel({
             input: [
@@ -40,11 +39,6 @@ export default defineConfig({
             ],
             ssr: 'resources/js/ssr.tsx',
             refresh: true,
-            fonts: [
-                bunny('Instrument Sans', {
-                    weights: [400, 500, 600],
-                }),
-            ],
         }),
         inertia(),
         react({
@@ -73,4 +67,4 @@ export default defineConfig({
             usePolling: true,
         },
     },
-});
+}));

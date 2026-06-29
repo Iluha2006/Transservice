@@ -6,9 +6,12 @@ namespace App\Http\Controllers;
 
 use App\Commands\Order\PlaceOrderCommand;
 use App\Data\Checkout\CheckoutData;
+use App\Data\Checkout\OrderSuccessData;
 use App\Models\Order;
 use App\Queries\Cart\GetCartQuery;
-use App\Support\CartCache;
+use App\Repositories\CartRepository;
+use App\Repositories\PickupPointRepository;
+use App\Repositories\TransportCompanyRepository;
 use GeekCo\CommerceJson\Bus\QueryBusInterface;
 use Illuminate\Bus\Dispatcher;
 use Illuminate\Http\RedirectResponse;
@@ -21,6 +24,9 @@ class CheckoutController extends Controller
     public function __construct(
         private readonly Dispatcher $commandBus,
         private readonly QueryBusInterface $queryBus,
+        private readonly CartRepository $cartRepository,
+        private readonly PickupPointRepository $pickupPointRepository,
+        private readonly TransportCompanyRepository $transportCompanyRepository,
     ) {}
 
     public function index(Request $request): Response|RedirectResponse
@@ -33,25 +39,38 @@ class CheckoutController extends Controller
             ]);
         }
 
-        $userId = $user->id;
+        $cart = $this->queryBus->ask(new GetCartQuery(
+            userId: $user->id,
+            loadRelations: true,
+        ));
 
-        $cartData = CartCache::get($userId);
-
-        if ($cartData === null) {
-            $cart = $this->queryBus->ask(new GetCartQuery(
-                userId: $userId,
-                loadRelations: true,
-            ));
-
-            if ($cart) {
-                $cartData = CartCache::buildCartData($cart);
-                CartCache::put($userId, $cartData);
-            }
-        }
+        $cartData = $cart ? $this->cartRepository->buildCartData($cart) : null;
 
         if (! $cartData || count($cartData['items']) === 0) {
             return redirect()->route('cart.index');
         }
+
+        $pickupPoints = $this->pickupPointRepository->findByIsActive(true)
+            ->map(fn ($p) => [
+                'id' => $p->id,
+                'name' => $p->name,
+                'address' => $p->address,
+                'phone' => $p->phone,
+                'opening_hours' => $p->opening_hours,
+                'description' => $p->description,
+                'latitude' => (float) $p->latitude,
+                'longitude' => (float) $p->longitude,
+            ])->values()->toArray();
+
+        $transportCompanies = $this->transportCompanyRepository->findByIsActive(true);
+
+        $transportData = $transportCompanies->map(fn ($company) => [
+            'id' => $company->id,
+            'name' => $company->name,
+            'description' => $company->description,
+            'phone' => $company->phone,
+            'delivery_methods' => $company->delivery_methods ?? [],
+        ])->values()->toArray();
 
         return Inertia::render('Checkout/Index', [
             'cart' => $cartData,
@@ -60,6 +79,10 @@ class CheckoutController extends Controller
                 'lastname' => $user->lastname,
                 'phone' => $user->phone,
                 'email' => $user->email,
+            ],
+            'deliveryOptions' => [
+                'pickup_points' => $pickupPoints,
+                'transport_companies' => $transportData,
             ],
         ]);
     }
@@ -74,10 +97,6 @@ class CheckoutController extends Controller
                 checkoutData: $checkoutData,
             ));
         } catch (\RuntimeException $e) {
-            if ($request->user()->counterparty_id === null) {
-                return redirect()->route('checkout.index');
-            }
-
             return redirect()->back()
                 ->withInput()
                 ->withErrors(['cart' => $e->getMessage()]);
@@ -95,29 +114,10 @@ class CheckoutController extends Controller
             abort(403);
         }
 
-        $order->load('items');
+        $order->load(['items', 'pickupPoint', 'transportCompany']);
 
         return Inertia::render('Checkout/Success', [
-            'order' => [
-                'id' => $order->id,
-                'number' => $order->number,
-                'status' => $order->status->value,
-                'status_name' => $order->status->getLocalizedName(app()->getLocale()),
-                'created_at' => $order->created_at?->format('d.m.Y H:i'),
-                'customer_name' => $order->customer_name,
-                'customer_phone' => $order->customer_phone,
-                'customer_email' => $order->customer_email,
-                'delivery_address' => $order->delivery_address_full,
-                'comment' => $order->comment,
-                'items' => $order->items->map(fn ($item) => [
-                    'product_name' => $item->product_name,
-                    'product_code' => $item->product_code,
-                    'quantity' => (float) $item->quantity,
-                    'price_amount' => (float) $item->price_amount,
-                    'total_amount' => (float) $item->total_amount,
-                ]),
-                'total' => (float) $order->totals_total_amount,
-            ],
+            'order' => OrderSuccessData::fromOrder($order),
         ]);
     }
 }

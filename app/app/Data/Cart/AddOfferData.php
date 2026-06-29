@@ -18,7 +18,10 @@ class AddOfferData extends Data
         #[Required, StringType, Uuid]
         public string $offer_id,
 
-        #[IntegerType, Min(1), Max(99)]
+        #[StringType, Uuid]
+        public ?string $warehouse_id = null,
+
+        #[IntegerType, Min(1), Max(999999)]
         public int $quantity = 1,
     ) {}
 }

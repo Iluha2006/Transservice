@@ -10,12 +10,11 @@ use App\Interfaces\CommandInterface;
 use App\Models\Order;
 use App\Repositories\CartRepository;
 use App\Repositories\OrderRepository;
-use App\Support\CartCache;
 use GeekCo\CommerceJson\Enums\CurrencyEnum;
 use GeekCo\CommerceJson\Enums\DeliveryMethodEnum;
 use GeekCo\CommerceJson\Enums\DocumentTypeEnum;
 use GeekCo\CommerceJson\Enums\OrderStatusEnum;
-use GeekCo\CommerceJson\Repositories\CounterpartyRepository;
+use GeekCo\CommerceJson\Models\Counterparty;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 
@@ -23,7 +22,6 @@ final class PlaceOrderHandler extends BaseCommandHandler
 {
     public function __construct(
         private readonly CartRepository $cartRepository,
-        private readonly CounterpartyRepository $counterpartyRepository,
         private readonly OrderRepository $orderRepository,
     ) {}
 
@@ -47,10 +45,19 @@ final class PlaceOrderHandler extends BaseCommandHandler
                 throw new \RuntimeException('Заказ можно оформить только после активации аккаунта и привязки контрагента.');
             }
 
-            $this->counterpartyRepository->findOrFail($user->counterparty_id);
+            $counterparty = Counterparty::find($user->counterparty_id);
+
+            if ($counterparty === null || ! $counterparty->is_active) {
+                throw new \RuntimeException('Контрагент не найден или деактивирован.');
+            }
+
             $subtotal = (float) $cart->items->sum(fn ($item) => $item->price_amount * $item->quantity);
 
-            $order = $this->orderRepository->create([
+            $deliveryAddress = $checkout->delivery_type === DeliveryMethodEnum::Pickup
+                ? null
+                : $checkout->delivery_address;
+
+            $orderData = [
                 'number' => $this->generateOrderNumber(),
                 'status' => OrderStatusEnum::New,
                 'document_type' => DocumentTypeEnum::Order,
@@ -59,22 +66,29 @@ final class PlaceOrderHandler extends BaseCommandHandler
                 'customer_name' => $checkout->name,
                 'customer_phone' => $checkout->phone,
                 'customer_email' => $checkout->email,
-                'delivery_type' => DeliveryMethodEnum::Courier->value,
-                'delivery_address_full' => $checkout->delivery_address,
+                'delivery_type' => $checkout->delivery_type->value,
+                'delivery_address_full' => $deliveryAddress,
                 'comment' => $checkout->comment,
                 'totals_subtotal_amount' => $subtotal,
                 'totals_subtotal_currency' => CurrencyEnum::RUB,
                 'totals_total_amount' => $subtotal,
                 'totals_total_currency' => CurrencyEnum::RUB,
-            ]);
+                'pickup_point_id' => $checkout->pickup_point_id,
+                'transport_company_id' => $checkout->transport_company_id,
+                'delivery_details' => $checkout->transport_delivery_method
+                    ? ['transport_delivery_method' => $checkout->transport_delivery_method->value]
+                    : null,
+            ];
+
+            $order = $this->orderRepository->create($orderData);
 
             foreach ($cart->items as $cartItem) {
                 $offer = $cartItem->offer;
                 $product = $offer->product;
 
                 $order->items()->create([
-                    'product_id' => $product?->id ?? Str::uuid()->toString(),
-                    'product_name' => $product?->name ?? 'Товар',
+                    'product_id' => $product?->id ?? throw new \RuntimeException('Товар не найден для оффера '.$offer->id),
+                    'product_name' => $product?->name ?? throw new \RuntimeException('Товар не найден для оффера '.$offer->id),
                     'product_code' => $product?->code,
                     'quantity' => $cartItem->quantity,
                     'price_amount' => (float) $cartItem->price_amount,
@@ -86,17 +100,19 @@ final class PlaceOrderHandler extends BaseCommandHandler
 
             $this->cartRepository->clearCart($cart);
 
-            CartCache::forget($user->id);
-
-            return $order->fresh();
+            return $order;
         });
     }
 
     private function generateOrderNumber(): string
     {
         $date = now()->format('Ymd');
-        $random = strtoupper(Str::random(6));
 
-        return "TS-{$date}-{$random}";
+        do {
+            $random = strtoupper(Str::random(6));
+            $number = "TS-{$date}-{$random}";
+        } while (Order::where('number', $number)->exists());
+
+        return $number;
     }
 }

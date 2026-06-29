@@ -8,6 +8,7 @@ export interface CartItemProduct {
 export interface CartItem {
     id: number;
     offer_id: string;
+    warehouse_id: string | null;
     quantity: number;
     price_amount: number;
     price_currency: string;
@@ -15,6 +16,7 @@ export interface CartItem {
     stock: number;
     brand: string | null;
     product: CartItemProduct | null;
+    warehouse: string | null;
 }
 
 export interface CartData {

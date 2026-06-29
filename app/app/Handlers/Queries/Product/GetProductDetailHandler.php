@@ -12,13 +12,12 @@ use App\Data\Product\ProductComponentData;
 use App\Data\Product\ProductDetailData;
 use App\Data\Product\ProductSpecData;
 use App\Data\Product\ProductVariantData;
-use App\Data\Product\RecommendationData;
-use App\Data\Product\WarehouseStockData;
 use App\Queries\Product\GetProductDetailQuery;
 use App\Repositories\ProductDetailRepository;
 use GeekCo\CommerceJson\Handlers\Queries\QueryHandlerInterface;
 use GeekCo\CommerceJson\Models\Offer;
 use GeekCo\CommerceJson\Models\Product;
+use GeekCo\CommerceJson\Models\Stock;
 use GeekCo\CommerceJson\Queries\QueryInterface;
 
 final readonly class GetProductDetailHandler implements QueryHandlerInterface
@@ -63,7 +62,6 @@ final readonly class GetProductDetailHandler implements QueryHandlerInterface
             custom_attributes: $this->buildCustomAttributes($product),
             specs: $this->buildSpecs($product),
             offers: $offers,
-            recommendations: $this->buildRecommendations($product),
             offers_total: count($offers),
         );
     }
@@ -94,17 +92,41 @@ final readonly class GetProductDetailHandler implements QueryHandlerInterface
     /** @return OfferItemData[] */
     private function buildOffers(Product $product): array
     {
-        return $product->offers
-            ->filter(fn (Offer $offer) => $offer->prices->isNotEmpty())
-            ->map(fn (Offer $offer) => $this->mapOffer($offer))
+        $offers = [];
+
+        foreach ($product->offers as $offer) {
+            if ($offer->prices->isNotEmpty()) {
+                array_push($offers, ...$this->flattenOffer($offer));
+            }
+        }
+
+        foreach ($product->analogues as $analogue) {
+            foreach ($analogue->offers as $offer) {
+                if ($offer->prices->isNotEmpty()) {
+                    array_push($offers, ...$this->flattenOffer($offer));
+                }
+            }
+        }
+
+        return $offers;
+    }
+
+    /** @return OfferItemData[] */
+    private function flattenOffer(Offer $offer): array
+    {
+        if ($offer->stocks->isEmpty()) {
+            return [$this->mapOffer($offer, null)];
+        }
+
+        return $offer->stocks
+            ->map(fn (Stock $stock) => $this->mapOffer($offer, $stock))
             ->values()
             ->all();
     }
 
-    private function mapOffer(Offer $offer): OfferItemData
+    private function mapOffer(Offer $offer, ?Stock $stock): OfferItemData
     {
         $price = $offer->prices->first();
-        $stock = $offer->stocks->first();
 
         $amount = (float) ($price?->price_with_discount_amount ?? $price?->price_amount ?? 0);
         $discountPercent = $price !== null && $price->discount_percent !== null
@@ -112,17 +134,8 @@ final readonly class GetProductDetailHandler implements QueryHandlerInterface
             : null;
 
         $stockQty = 0;
-        $warehouseStocks = [];
-        foreach ($offer->stocks as $s) {
-            $qty = (int) ((float) ($s->quantity ?? 0) - (float) ($s->quantity_reserved ?? 0));
-            $stockQty += $qty;
-            if ($s->warehouse && $qty > 0) {
-                $warehouseStocks[] = new WarehouseStockData(
-                    warehouse_name: $s->warehouse->name,
-                    warehouse_city: $s->warehouse->address_city,
-                    quantity: max(0, $qty),
-                );
-            }
+        if ($stock !== null) {
+            $stockQty = (int) ((float) ($stock->quantity ?? 0) - (float) ($stock->quantity_reserved ?? 0));
         }
 
         $priceType = null;
@@ -144,6 +157,8 @@ final readonly class GetProductDetailHandler implements QueryHandlerInterface
             price: $amount,
             stock_quantity: max(0, $stockQty),
             warehouse: $stock?->warehouse?->name,
+            warehouse_id: $stock?->warehouse_id,
+            warehouse_city: $stock?->warehouse?->address_city,
             is_promo: $discountPercent !== null && $discountPercent > 0,
             discount_percent: $discountPercent,
             original_price: $discountPercent !== null && $discountPercent > 0
@@ -153,7 +168,6 @@ final readonly class GetProductDetailHandler implements QueryHandlerInterface
             min_quantity: $price !== null && $price->min_quantity !== null
                 ? (float) $price->min_quantity
                 : null,
-            warehouse_stocks: $warehouseStocks,
         );
     }
 
@@ -259,22 +273,6 @@ final readonly class GetProductDetailHandler implements QueryHandlerInterface
             ->map(fn ($attr) => new CustomAttributeData(
                 key: $attr->key,
                 value: $attr->value_string ?? (string) ($attr->value_number ?? $attr->value_boolean ?? ''),
-            ))
-            ->values()
-            ->all();
-    }
-
-    /** @return RecommendationData[] */
-    private function buildRecommendations(Product $product): array
-    {
-        return $product->analogues
-            ->map(fn (Product $analogue) => new RecommendationData(
-                id: $analogue->id,
-                name: $analogue->name,
-                offer_id: $analogue->offers->first()?->id,
-                article: $analogue->code,
-                brand: $analogue->manufacturer_brand,
-                price: (float) ($analogue->offers->first()?->prices->first()?->price_amount ?? 0),
             ))
             ->values()
             ->all();

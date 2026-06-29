@@ -1,5 +1,5 @@
-import {ShoppingCart, SlidersHorizontal} from 'lucide-react';
-import {useState} from 'react';
+import {Check, Copy, Package, ShoppingCart} from 'lucide-react';
+import {useMemo, useState} from 'react';
 import {useAddToCart} from '@/hooks/useAddToCart';
 import type {OfferItem} from '@/types/product';
 import {formatPrice, stockLabel} from '@/utils/format';
@@ -8,64 +8,117 @@ interface Props {
     offers: OfferItem[];
 }
 
-function OfferRow({offer, idx}: { offer: OfferItem; idx: number }) {
+interface ProductGroup {
+    brand: string;
+    article: string;
+    name: string;
+    items: OfferItem[];
+}
+
+function useProductGroups(offers: OfferItem[]): ProductGroup[] {
+    return useMemo(() => {
+        const groups = new Map<string, ProductGroup>();
+
+        for (const offer of offers) {
+            const key = `${offer.brand}::${offer.article}::${offer.name}`;
+
+            if (!groups.has(key)) {
+                groups.set(key, {
+                    brand: offer.brand,
+                    article: offer.article,
+                    name: offer.name,
+                    items: [],
+                });
+            }
+
+            groups.get(key)!.items.push(offer);
+        }
+
+        return [...groups.values()];
+    }, [offers]);
+}
+
+function CopyButton({text}: { text: string }) {
+    const [copied, setCopied] = useState(false);
+
+    const copy = () => {
+        navigator.clipboard.writeText(text).then(() => {
+            setCopied(true);
+            setTimeout(() => setCopied(false), 1500);
+        }).catch(() => {});
+    };
+
+    return (
+        <button type="button" onClick={copy}
+                className="shrink-0 opacity-40 hover:opacity-100 transition-opacity" title="Копировать артикул">
+            {copied ? <Check className="w-3 h-3 text-green-600"/> : <Copy className="w-3 h-3 text-ts-text-secondary"/>}
+        </button>
+    );
+}
+
+function WarehouseRow({item, itemIdx, showProduct, rowSpan}: {
+    item: OfferItem;
+    itemIdx: number;
+    showProduct: boolean;
+    rowSpan?: number;
+}) {
     const [qty, setQty] = useState(1);
     const [adding, setAdding] = useState(false);
     const {addToCart} = useAddToCart();
 
     const handleAddToCart = () => {
-        addToCart(offer.id, qty, () => {
+        addToCart(item.id, qty, () => {
             setAdding(true);
             setTimeout(() => setAdding(false), 1500);
-        });
+        }, item.warehouse_id);
     };
 
+    const bgClass = itemIdx % 2 === 0 ? 'bg-white' : 'bg-ts-bg-gray';
+
     return (
-        <tr className={`transition-colors cursor-pointer hover:bg-ts-brand-blue/8 ${idx % 2 === 0 ? 'bg-white' : 'bg-ts-bg-gray'}`}>
-            <td className="py-2.5 px-3">
-                <span className="font-bold text-xs whitespace-nowrap text-ts-brand-blue">{offer.brand}</span>
-            </td>
-            <td className="py-2.5 px-3 font-mono text-xs text-ts-brand-blue font-semibold whitespace-nowrap">
-                <div className="flex items-center gap-1.5">
-                    {offer.is_promo && offer.discount_percent != null && (
-                        <span className="text-[9px] font-bold text-white px-1 py-0.5 rounded bg-ts-brand-red-hover">АКЦИЯ &minus;{offer.discount_percent}%</span>
-                    )}
-                    {offer.article}
-                </div>
-            </td>
-            <td className="py-2.5 px-3 text-xs">
-                <div className="space-y-0.5">
-                    <div className="text-ts-text-secondary">{offer.warehouse ?? '\u2014'}</div>
-                    {offer.warehouse_stocks.length > 1 && (
-                        <div className="text-[10px] text-ts-text-secondary space-y-0.5 mt-1">
-                            {offer.warehouse_stocks.map((ws) => (
-                                <div key={ws.warehouse_name}>
-                                    {ws.warehouse_city ?? ws.warehouse_name}: <span className="font-medium">{ws.quantity} шт</span>
-                                </div>
-                            ))}
+        <tr className={bgClass}>
+            {showProduct && (
+                <>
+                    <td rowSpan={rowSpan} className="align-top py-2.5 px-3">
+                        <span className="font-bold text-xs whitespace-nowrap text-ts-brand-blue">{item.brand}</span>
+                    </td>
+                    <td rowSpan={rowSpan} className="align-top py-2.5 px-3 font-mono text-xs text-ts-brand-blue font-semibold whitespace-nowrap">
+                        <div className="flex items-center gap-1.5">
+                            <span className="flex items-center gap-1">
+                                {item.article}
+                                <CopyButton text={item.article}/>
+                            </span>
                         </div>
-                    )}
-                </div>
+                    </td>
+                    <td rowSpan={rowSpan} className="align-top py-2.5 px-3 text-xs text-ts-text-primary max-w-[320px]">
+                        <div className="flex items-center gap-1.5">
+                            {item.is_promo && item.discount_percent != null && (
+                                <span className="text-[9px] font-bold text-white px-1 py-0.5 rounded bg-ts-brand-red-hover shrink-0">АКЦИЯ &minus;{item.discount_percent}%</span>
+                            )}
+                            <span className="line-clamp-2">{item.name}</span>
+                        </div>
+                    </td>
+                </>
+            )}
+            <td className="py-2.5 px-3 text-xs whitespace-nowrap transition-colors hover:bg-[rgba(26,79,126,0.08)]">
+                <span className="text-ts-text-secondary">{item.warehouse ?? '\u2014'}</span>
             </td>
-            <td className="py-2.5 px-3 text-xs text-ts-text-primary max-w-[180px]">
-                <span className="line-clamp-2">{offer.name}</span>
-            </td>
-            <td className="py-2.5 px-3 whitespace-nowrap">
+            <td className="py-2.5 px-3 whitespace-nowrap transition-colors hover:bg-[rgba(26,79,126,0.08)]">
                 <div className="flex flex-col gap-0.5">
-                    <span className="font-bold text-sm text-ts-text-primary">{formatPrice(offer.price)}</span>
-                    {offer.price_type && (
-                        <span className="text-[10px] text-ts-text-secondary">{offer.price_type.name}</span>
+                    <span className="font-bold text-sm text-ts-text-primary">{formatPrice(item.price)}</span>
+                    {item.price_type && (
+                        <span className="text-[10px] text-ts-text-secondary">{item.price_type.name}</span>
                     )}
-                    {offer.min_quantity != null && offer.min_quantity > 1 && (
-                        <span className="text-[10px] text-ts-text-secondary">мин. {offer.min_quantity} шт</span>
+                    {item.min_quantity != null && item.min_quantity > 1 && (
+                        <span className="text-[10px] text-ts-text-secondary">мин. {item.min_quantity} шт</span>
                     )}
                 </div>
             </td>
-            <td className="py-2.5 px-3 text-xs whitespace-nowrap">
+            <td className="py-2.5 px-3 text-xs whitespace-nowrap transition-colors hover:bg-[rgba(26,79,126,0.08)]">
                 <span
-                    className={offer.stock_quantity > 0 ? 'text-green-700 font-medium' : 'text-ts-text-secondary'}>{stockLabel(offer.stock_quantity)}</span>
+                    className={item.stock_quantity > 0 ? 'text-ts-brand-blue font-medium' : 'text-ts-text-secondary'}>{stockLabel(item.stock_quantity)}</span>
             </td>
-            <td className="py-2.5 px-3">
+            <td className="py-2.5 px-3 transition-colors hover:bg-[rgba(26,79,126,0.08)]">
                 <div className="flex items-center gap-1">
                     <div className="flex items-center border border-ts-border-input rounded overflow-hidden text-xs">
                         <button className="px-2 py-1.5 hover:bg-ts-bg-gray leading-none"
@@ -76,8 +129,9 @@ function OfferRow({offer, idx}: { offer: OfferItem; idx: number }) {
                         </button>
                     </div>
                     <button onClick={handleAddToCart}
-                        className={`flex items-center gap-1.5 px-4 py-2 text-xs font-semibold text-white rounded whitespace-nowrap leading-none transition-colors ${adding ? 'bg-green-600' : 'bg-ts-brand-blue hover:bg-ts-brand-blue-hover'}`}>
-                        <ShoppingCart className="w-3 h-3"/> {adding ? 'Добавлено' : 'В корзину'}
+                        className={`flex items-center justify-center gap-1.5 px-3 py-2 text-xs font-semibold text-white rounded whitespace-nowrap leading-none transition-colors w-[110px] ${adding ? 'bg-ts-color-brand-red' : 'bg-ts-brand-blue hover:bg-ts-brand-blue-hover'}`}>
+                        {adding ? <Check className="w-3 h-3 shrink-0"/> : <ShoppingCart className="w-3 h-3 shrink-0"/>}
+                        <span className="w-[68px] inline-block text-center">{adding ? 'Добавлено' : 'В корзину'}</span>
                     </button>
                 </div>
             </td>
@@ -85,129 +139,109 @@ function OfferRow({offer, idx}: { offer: OfferItem; idx: number }) {
     );
 }
 
-function OfferCard({offer}: { offer: OfferItem }) {
+function WarehouseCard({item}: { item: OfferItem }) {
     const [adding, setAdding] = useState(false);
     const {addToCart} = useAddToCart();
 
     const handleAddToCart = () => {
-        addToCart(offer.id, 1, () => {
+        addToCart(item.id, 1, () => {
             setAdding(true);
             setTimeout(() => setAdding(false), 1500);
-        });
+        }, item.warehouse_id);
     };
 
     return (
-        <div className="bg-white border border-ts-border-input rounded-lg p-4">
-            <div className="flex items-start justify-between mb-2">
-                <div className="flex items-center gap-2">
-                    <span className="font-bold text-sm text-ts-brand-blue">{offer.brand}</span>
-                    {offer.is_promo && offer.discount_percent != null && (
-                        <span className="text-[9px] font-bold text-white px-1.5 py-0.5 rounded bg-ts-brand-red-hover">АКЦИЯ &minus;{offer.discount_percent}%</span>
+        <div className="flex items-center justify-between py-3 border-t first:border-t-0 border-ts-border-input">
+            <div className="flex-1 min-w-0">
+                <p className="text-xs text-ts-text-secondary mb-1">
+                    {item.warehouse ?? '\u2014'}
+                </p>
+                <div className="flex flex-col gap-0.5">
+                    <span className="font-bold text-sm text-ts-text-primary">{formatPrice(item.price)}</span>
+                    {item.price_type && (
+                        <span className="text-[10px] text-ts-text-secondary">{item.price_type.name}</span>
                     )}
                 </div>
+                <span
+                    className={`text-sm ${item.stock_quantity > 0 ? 'text-ts-brand-blue font-semibold' : 'text-ts-text-secondary'}`}>
+                    {stockLabel(item.stock_quantity)}
+                </span>
             </div>
-            <p className="font-mono text-xs text-ts-brand-blue font-semibold mb-1">{offer.article}</p>
-            {offer.warehouse && <p className="text-xs text-ts-text-secondary mb-3">{offer.warehouse}</p>}
-            <div className="flex items-center justify-between">
-                <div>
-                    <span className="font-bold text-base text-ts-text-primary">{formatPrice(offer.price)}</span>
-                    <span className="text-xs text-green-700 font-medium ml-2">{stockLabel(offer.stock_quantity)}</span>
-                </div>
-                <button onClick={handleAddToCart}
-                        className={`flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-white rounded transition-colors ${adding ? 'bg-green-600' : 'bg-ts-brand-blue hover:bg-ts-brand-blue-hover'}`}>
-                    <ShoppingCart className="w-3.5 h-3.5"/> {adding ? 'Добавлено' : 'В корзину'}
-                </button>
-            </div>
+            <button onClick={handleAddToCart}
+                    className={`shrink-0 flex items-center justify-center gap-1.5 px-3 py-1.5 text-sm font-semibold text-white rounded transition-colors ml-3 w-[118px] ${adding ? 'bg-ts-color-brand-red' : 'bg-ts-brand-blue hover:bg-ts-brand-blue-hover'}`}>
+                {adding ? <Check className="w-3.5 h-3.5 shrink-0"/> : <ShoppingCart className="w-3.5 h-3.5 shrink-0"/>}
+                <span className="w-[74px] inline-block text-center">{adding ? 'Добавлено' : 'В корзину'}</span>
+            </button>
         </div>
     );
 }
 
-interface SidebarContentProps {
-    onlyInStock: boolean;
-    brands: string[];
-    brandsState: Record<string, boolean>;
-    offerCounts: Record<string, number>;
-    onToggleOnlyInStock: () => void;
-    onToggleBrand: (brand: string) => void;
-    onReset: () => void;
-}
+function ProductGroupCard({group}: { group: ProductGroup }) {
+    const discountPercent = group.items.reduce<number | null>((best, i) => {
+        if (i.is_promo && i.discount_percent != null) {
+            return best === null ? i.discount_percent : Math.max(best, i.discount_percent);
+        }
 
-function SidebarContent({
-                            onlyInStock,
-                            brands,
-                            brandsState,
-                            offerCounts,
-                            onToggleOnlyInStock,
-                            onToggleBrand,
-                            onReset
-                        }: SidebarContentProps) {
-    const activeBrands = Object.entries(brandsState).filter(([, v]) => v).map(([k]) => k);
-    const hasActiveFilters = onlyInStock || activeBrands.length > 0;
+        return best;
+    }, null);
 
     return (
-        <div className="space-y-4">
-            <div>
-                <label className="flex items-center gap-2 cursor-pointer group">
-                    <input type="checkbox" checked={onlyInStock}
-                           onChange={onToggleOnlyInStock}
-                           className="w-4 h-4 accent-ts-brand-blue cursor-pointer"/>
-                    <span className="text-sm text-ts-text-primary group-hover:text-ts-brand-blue transition-colors font-medium">Только в наличии</span>
-                </label>
+        <div className="bg-white border border-ts-border-input rounded-lg p-4">
+            <p className="font-semibold text-sm text-ts-text-primary mb-1 flex items-center gap-2 flex-wrap">
+                {group.name}
+                {discountPercent != null && (
+                    <span
+                        className="text-[9px] font-bold text-white px-1.5 py-0.5 rounded bg-ts-brand-red-hover shrink-0">АКЦИЯ &minus;{discountPercent}%</span>
+                )}
+            </p>
+            <p className="font-mono text-xs text-ts-brand-blue font-semibold mb-1 flex items-center gap-1">
+                {group.article}
+                <CopyButton text={group.article}/>
+            </p>
+            <div className="flex items-center gap-2 mb-3">
+                <span className="font-bold text-xs text-ts-brand-blue">{group.brand}</span>
             </div>
-
-            {brands.length > 0 && (
-                <div className="border-t border-ts-border-input pt-4">
-                    <p className="text-xs font-semibold text-ts-text-secondary uppercase tracking-wider mb-3">Производитель</p>
-                    <div className="space-y-2.5">
-                        {brands.map((brand) => (
-                            <label key={brand} className="flex items-center gap-2 cursor-pointer group">
-                                <input type="checkbox" checked={brandsState[brand]}
-                                       onChange={() => onToggleBrand(brand)}
-                                       className="w-4 h-4 accent-ts-brand-blue cursor-pointer"/>
-                                <span
-                                    className="text-sm text-ts-text-primary group-hover:text-ts-brand-blue transition-colors">{brand}</span>
-                                <span
-                                    className="ml-auto text-xs text-ts-text-secondary">{offerCounts[brand] ?? 0}</span>
-                            </label>
-                        ))}
-                    </div>
-                </div>
-            )}
-
-            {hasActiveFilters && (
-                <button onClick={onReset}
-                        className="w-full py-2 text-sm text-ts-brand-red border border-ts-brand-red rounded-lg hover:bg-ts-brand-red/5 transition-colors font-medium">
-                    Сбросить фильтры
-                </button>
-            )}
+            <div>
+                {group.items.map((item, i) => (
+                    <WarehouseCard key={`${item.id}-${item.warehouse ?? 'now'}-${i}`} item={item}/>
+                ))}
+            </div>
         </div>
     );
 }
 
 export function OffersTable({offers}: Props) {
-    const brands = [...new Set(offers.map((o) => o.brand).filter(Boolean))] as string[];
+    const groups = useProductGroups(offers);
+    const brands = useMemo(() => [...new Set(groups.map((g) => g.brand).filter(Boolean))] as string[], [groups]);
     const [filters, setFilters] = useState({
         onlyInStock: false,
         brands: Object.fromEntries(brands.map((b) => [b, false])) as Record<string, boolean>,
     });
-    const [drawerOpen, setDrawerOpen] = useState(false);
-    const [visibleCount, setVisibleCount] = useState(8);
+    const [visibleCount, setVisibleCount] = useState(10);
 
     const activeBrands = Object.entries(filters.brands).filter(([, v]) => v).map(([k]) => k);
-    const filtered = offers.filter((o) => {
-        if (filters.onlyInStock && o.stock_quantity <= 0) {
-            return false;
+
+    const filtered = useMemo(() => {
+        return groups
+            .filter((g) => !activeBrands.length || activeBrands.includes(g.brand))
+            .map((g) => !filters.onlyInStock ? g : {...g, items: g.items.filter((i) => i.stock_quantity > 0)})
+            .filter((g) => g.items.length > 0);
+    }, [groups, filters, activeBrands]);
+
+    const visibleGroups = useMemo(() => filtered.slice(0, visibleCount), [filtered, visibleCount]);
+
+    const totalItems = useMemo(() => filtered.flatMap((g) => g.items).length, [filtered]);
+    const visibleItemsCount = useMemo(() => visibleGroups.flatMap((g) => g.items).length, [visibleGroups]);
+
+    const offerCounts = useMemo(() => {
+        const counts: Record<string, number> = {};
+
+        for (const g of groups) {
+            counts[g.brand] = (counts[g.brand] ?? 0) + g.items.length;
         }
 
-        if (activeBrands.length > 0 && !activeBrands.includes(o.brand)) {
-            return false;
-        }
-
-        return true;
-    });
-    const visible = filtered.slice(0, visibleCount);
-
-    const offerCounts = Object.fromEntries(brands.map((b) => [b, offers.filter((o) => o.brand === b).length]));
+        return counts;
+    }, [groups]);
 
     const toggleBrand = (b: string) => setFilters((f) => ({...f, brands: {...f.brands, [b]: !f.brands[b]}}));
 
@@ -216,104 +250,110 @@ export function OffersTable({offers}: Props) {
         brands: Object.fromEntries(brands.map((b) => [b, false])),
     });
 
+    const hasActiveFilters = filters.onlyInStock || activeBrands.length > 0;
+    const remainingItems = totalItems - visibleItemsCount;
+
     if (offers.length === 0) {
-        return null;
+        return (
+            <section id="offers" className="mb-10">
+                <h2 className="text-xl font-semibold text-ts-text-primary mb-4">Все предложения и аналоги</h2>
+                <div className="flex flex-col items-center justify-center py-16 text-center">
+                    <Package className="w-16 h-16 text-ts-text-secondary mb-4" />
+                    <p className="text-ts-text-primary font-medium mb-2">Нет предложений</p>
+                    <p className="text-ts-text-secondary text-sm mb-6">Попробуйте изменить параметры поиска</p>
+                    {hasActiveFilters && (
+                        <button
+                            onClick={resetFilters}
+                            className="px-4 py-2 bg-ts-bg-gray text-ts-text-primary rounded-md hover:bg-gray-200 transition-colors text-sm"
+                        >
+                            Сбросить фильтры
+                        </button>
+                    )}
+                </div>
+            </section>
+        );
     }
 
     return (
         <section id="offers" className="mb-10">
             <h2 className="text-xl font-semibold text-ts-text-primary mb-4">
                 Все предложения и аналоги
-                <span className="ml-2 text-base font-normal text-ts-text-secondary">({filtered.length})</span>
+                <span className="ml-2 text-base font-normal text-ts-text-secondary">({totalItems})</span>
             </h2>
 
-            <div className="xl:hidden mb-3">
-                <button onClick={() => setDrawerOpen(true)}
-                        className="flex items-center gap-2 px-4 py-2 text-sm font-medium text-ts-text-primary rounded-lg bg-ts-bg-gray">
-                    <SlidersHorizontal className="w-4 h-4"/>
-                    Фильтры
-                    {activeBrands.length > 0 && (
-                        <span
-                            className="w-5 h-5 flex items-center justify-center text-xs text-white font-bold rounded-full bg-ts-brand-red">{activeBrands.length}</span>
-                    )}
+            <div className="flex flex-wrap items-center gap-2 mb-4 px-4 py-3 bg-ts-bg-gray rounded-lg">
+                <button onClick={() => setFilters((f) => ({...f, onlyInStock: !f.onlyInStock}))}
+                        className={`flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-full border transition-colors whitespace-nowrap ${
+                            filters.onlyInStock
+                                ? 'bg-ts-brand-blue text-white border-ts-brand-blue shadow-sm'
+                                : 'bg-white text-ts-text-primary border-ts-border-input hover:border-ts-brand-blue'
+                        }`}>
+                    {filters.onlyInStock && <Check className="w-3 h-3"/>}
+                    Только в наличии
                 </button>
-            </div>
 
-            <div className="flex gap-6 items-start">
-                <aside
-                    className="hidden xl:block w-56 shrink-0 bg-white rounded-lg border border-ts-border-input p-4 sticky top-4">
-                    <h3 className="text-sm font-semibold text-ts-text-primary mb-4">Фильтры</h3>
-                    <SidebarContent
-                        onlyInStock={filters.onlyInStock}
-                        brands={brands}
-                        brandsState={filters.brands}
-                        offerCounts={offerCounts}
-                        onToggleOnlyInStock={() => setFilters((f) => ({...f, onlyInStock: !f.onlyInStock}))}
-                        onToggleBrand={toggleBrand}
-                        onReset={resetFilters}
-                    />
-                </aside>
-
-                <div className="flex-1 min-w-0">
-                    <div className="overflow-x-auto rounded-lg border border-ts-border-input md:block hidden">
-                        <table className="w-full text-sm border-collapse">
-                            <thead>
-                            <tr className="bg-ts-brand-blue text-white">
-                                {['Производитель', 'Артикул', 'Склад', 'Наименование', 'Цена', 'Наличие', ''].map((col, i) => (
-                                    <th key={i}
-                                        className="py-3 px-3 text-xs font-semibold text-left whitespace-nowrap">{col}</th>
-                                ))}
-                            </tr>
-                            </thead>
-                            <tbody>
-                            {visible.map((offer, idx) => (
-                                <OfferRow key={offer.id} offer={offer} idx={idx}/>
-                            ))}
-                            </tbody>
-                        </table>
-                    </div>
-
-                    <div className="md:hidden space-y-3">
-                        {visible.map((offer) => (
-                            <OfferCard key={offer.id} offer={offer}/>
+                {brands.length > 0 && (
+                    <div className="flex flex-wrap items-center gap-1.5">
+                        {brands.map((brand) => (
+                            <button key={brand}
+                                    onClick={() => toggleBrand(brand)}
+                                    className={`px-3 py-1.5 text-xs font-medium rounded-full border transition-colors whitespace-nowrap ${
+                                        filters.brands[brand]
+                                            ? 'bg-ts-brand-blue text-white border-ts-brand-blue shadow-sm'
+                                            : 'bg-white text-ts-text-primary border-ts-border-input hover:border-ts-brand-blue hover:text-ts-brand-blue'
+                                    }`}>
+                                {brand}
+                                <span className={`ml-1.5 ${filters.brands[brand] ? 'text-white/60' : 'text-ts-text-secondary'}`}>{offerCounts[brand]}</span>
+                            </button>
                         ))}
                     </div>
+                )}
 
-                    {visibleCount < filtered.length && (
-                        <button onClick={() => setVisibleCount((c) => c + 8)}
-                                className="mt-4 w-full py-2.5 text-sm font-medium text-ts-text-primary border border-ts-border-input rounded-lg hover:bg-ts-bg-gray transition-colors">
-                            Загрузить ещё ({filtered.length - visibleCount})
-                        </button>
-                    )}
-                </div>
+                {hasActiveFilters && (
+                    <button onClick={resetFilters}
+                            className="px-3 py-1.5 text-xs font-medium rounded-full border border-ts-brand-red text-ts-brand-red hover:bg-ts-brand-red hover:text-white transition-colors whitespace-nowrap">
+                        Сбросить
+                    </button>
+                )}
             </div>
 
-            {drawerOpen && (
-                <div className="fixed inset-0 z-drawer xl:hidden">
-                    <div className="absolute inset-0 bg-black/50" onClick={() => setDrawerOpen(false)}/>
-                    <div className="absolute right-0 top-0 bottom-0 w-80 bg-white shadow-ts-xl flex flex-col">
-                        <div className="flex items-center justify-between px-5 py-4 border-b border-ts-border-input">
-                            <span className="font-semibold text-ts-text-primary">Фильтры</span>
-                            <button onClick={() => setDrawerOpen(false)}
-                                    className="text-ts-text-secondary hover:text-ts-text-primary">&#10005;</button>
-                        </div>
-                        <div className="flex-1 overflow-y-auto px-5 py-4"><SidebarContent
-                            onlyInStock={filters.onlyInStock}
-                            brands={brands}
-                            brandsState={filters.brands}
-                            offerCounts={offerCounts}
-                            onToggleOnlyInStock={() => setFilters((f) => ({...f, onlyInStock: !f.onlyInStock}))}
-                            onToggleBrand={toggleBrand}
-                            onReset={resetFilters}
-                        /></div>
-                        <div className="px-5 py-4 border-t border-ts-border-input">
-                            <button onClick={() => setDrawerOpen(false)}
-                                    className="w-full py-3 text-sm font-bold text-white rounded-lg bg-ts-brand-red hover:bg-ts-brand-red-hover">
-                                Применить фильтры
-                            </button>
-                        </div>
-                    </div>
-                </div>
+            <div className="overflow-x-auto rounded-lg border border-ts-border-input md:block hidden">
+                <table className="w-full text-sm border-collapse">
+                    <thead>
+                    <tr className="bg-ts-brand-blue text-white">
+                        {['Производитель', 'Артикул', 'Наименование', 'Склад', 'Цена', 'Наличие', ''].map((col, i) => (
+                            <th key={i}
+                                className="py-3 px-3 text-xs font-semibold text-left whitespace-nowrap">{col}</th>
+                        ))}
+                    </tr>
+                    </thead>
+                    <tbody>
+                    {visibleGroups.flatMap((group) =>
+                        group.items.map((item, i) => (
+                            <WarehouseRow
+                                key={`${item.id}-${item.warehouse ?? 'now'}-${i}`}
+                                item={item}
+                                itemIdx={i}
+                                showProduct={i === 0}
+                                rowSpan={i === 0 ? group.items.length : undefined}
+                            />
+                        ))
+                    )}
+                    </tbody>
+                </table>
+            </div>
+
+            <div className="md:hidden space-y-3">
+                {visibleGroups.map((group) => (
+                    <ProductGroupCard key={`${group.brand}::${group.article}`} group={group}/>
+                ))}
+            </div>
+
+            {remainingItems > 0 && (
+                <button onClick={() => setVisibleCount((c) => c + 5)}
+                        className="mt-4 w-full py-2.5 text-sm font-medium text-ts-text-primary border border-ts-border-input rounded-md hover:bg-ts-bg-gray transition-colors">
+                    Загрузить ещё ({remainingItems})
+                </button>
             )}
         </section>
     );

@@ -1,8 +1,9 @@
-import {Head, usePage} from '@inertiajs/react';
+import {Head, Link, usePage} from '@inertiajs/react';
 import {ArrowLeft, Home, RefreshCw} from 'lucide-react';
 import {Footer} from '@/components/Footer';
 import {Header} from '@/components/Header';
 import {Button} from '@/components/ui/button';
+import {appRoutes} from '@/lib/app-routes';
 
 interface Props {
     status: number;
@@ -114,10 +115,10 @@ export default function ErrorPage({status}: Props) {
                                     </Button>
                                     <Button variant="outline" size="lg"
                                             className="w-full sm:w-auto cursor-pointer h-11 px-7" asChild>
-                                        <a href="/">
+                                        <Link href={appRoutes.home.url()}>
                                             <Home className="w-4 h-4"/>
                                             На главную
-                                        </a>
+                                        </Link>
                                     </Button>
                                 </>
                             ) : (
@@ -130,10 +131,10 @@ export default function ErrorPage({status}: Props) {
                                     </Button>
                                     <Button variant="outline" size="lg"
                                             className="w-full sm:w-auto cursor-pointer h-11 px-7" asChild>
-                                        <a href="/">
+                                        <Link href={appRoutes.home.url()}>
                                             <Home className="w-4 h-4"/>
                                             На главную
-                                        </a>
+                                        </Link>
                                     </Button>
                                 </>
                             )}
