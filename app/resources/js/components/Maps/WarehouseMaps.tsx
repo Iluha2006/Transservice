@@ -1,30 +1,32 @@
 import { Map, YMaps } from '@pbe/react-yandex-maps';
 import { memo, useRef, useEffect, useCallback, useMemo, forwardRef, useImperativeHandle } from 'react';
+import WarehouseMarker from '@/components/Maps/WarehouseMarker';
 import { yandexMapsApiKey } from '@/config/yandex';
 import { useMapState } from '@/hooks/useMapState';
 import { useWarehousesCache } from '@/hooks/usePickupPoints';
 import type { PickupPointData } from '@/types/pickupPoint';
-import WarehouseMarker from './WarehouseMarker';
 
 interface WarehouseMapsProps {
-  warehouses: PickupPointData[]
+  warehouses: PickupPointData[];
+  onBalloonClose?: () => void;
 }
 
 export type { WarehouseMapsProps };
 
 export interface WarehouseMapsHandle {
   openBalloon: (name: string) => void;
-  setCenter: (coords: [number, number]) => void;
+  closeBalloon: () => void;
+  flyTo: (coords: [number, number], name?: string) => void;
 }
 
-function WarehouseMapsInner({ warehouses: apiWarehouses }: WarehouseMapsProps, ref: React.Ref<WarehouseMapsHandle>) {
+function WarehouseMapsInner({ warehouses: apiWarehouses, onBalloonClose }: WarehouseMapsProps, ref: React.Ref<WarehouseMapsHandle>) {
   const mapRef = useRef<ymaps.Map | null>(null);
   const placemarkRefs = useRef<Record<string, ymaps.Placemark>>({});
   const { warehouses } = useWarehousesCache(apiWarehouses);
 
   const center = useMemo<[number, number]>(() =>
     warehouses.length > 0
-      ? [warehouses[0].lat, warehouses[0].lan]
+      ? [warehouses[0].latitude, warehouses[0].longitude]
       : [55.75, 37.57],
     [warehouses]
   );
@@ -36,8 +38,7 @@ function WarehouseMapsInner({ warehouses: apiWarehouses }: WarehouseMapsProps, r
   const initialState = useMemo(() => ({
     center: mapState?.center || center,
     zoom: mapState?.zoom || 9,
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }), []);
+  }), [mapState, center]);
 
 
   const openBalloon = useCallback((name: string) => {
@@ -48,13 +49,35 @@ function WarehouseMapsInner({ warehouses: apiWarehouses }: WarehouseMapsProps, r
     }
   }, []);
 
-  const setCenter = useCallback((coords: [number, number]) => {
-    if (mapRef.current) {
-      mapRef.current.setCenter(coords);
-    }
+  const closeBalloon = useCallback(() => {
+    Object.values(placemarkRefs.current).forEach((placemark) => {
+      if (placemark.balloon.isOpen()) {
+        placemark.balloon.close();
+      }
+    });
   }, []);
 
-  useImperativeHandle(ref, () => ({ openBalloon, setCenter }), [openBalloon, setCenter]);
+  const flyTo = useCallback((coords: [number, number], name?: string) => {
+    const map = mapRef.current;
+
+    if (!map) {
+      return;
+    }
+
+    Object.values(placemarkRefs.current).forEach((pm) => {
+      if (pm.balloon.isOpen()) {
+        pm.balloon.close();
+      }
+    });
+
+    map.panTo(coords, { delay: 300, useMapMargin: true }).then(() => {
+      if (name) {
+        placemarkRefs.current[name]?.balloon.open();
+      }
+    });
+  }, []);
+
+  useImperativeHandle(ref, () => ({ openBalloon, closeBalloon, flyTo }), [openBalloon, closeBalloon, flyTo]);
 
   const handleMapLoad = useCallback((ref: ymaps.Map | null) => {
     if (!ref) {
@@ -72,7 +95,7 @@ function WarehouseMapsInner({ warehouses: apiWarehouses }: WarehouseMapsProps, r
 
   useEffect(() => {
     if (mapRef.current && warehouses.length > 1) {
-      const coords: [number, number][] = warehouses.map(w => [w.lat, w.lan]);
+      const coords: [number, number][] = warehouses.map(w => [w.latitude, w.longitude]);
 
       mapRef.current.setBounds(coords, {
         checkZoomRange: true,
@@ -96,12 +119,9 @@ function WarehouseMapsInner({ warehouses: apiWarehouses }: WarehouseMapsProps, r
   }, [openBalloon]);
 
   const handleMapClick = useCallback(() => {
-    Object.values(placemarkRefs.current).forEach((placemark) => {
-      if (placemark.balloon.isOpen()) {
-        placemark.balloon.close();
-      }
-    });
-  }, []);
+    closeBalloon();
+    onBalloonClose?.();
+  }, [closeBalloon, onBalloonClose]);
 
 
   return (
@@ -134,7 +154,7 @@ function WarehouseMapsInner({ warehouses: apiWarehouses }: WarehouseMapsProps, r
   );
 }
 
-const WarehouseMaps = memo(forwardRef( WarehouseMapsInner));
+const WarehouseMaps = memo(forwardRef(WarehouseMapsInner));
 
 export default WarehouseMaps;
 export { WarehouseMaps };

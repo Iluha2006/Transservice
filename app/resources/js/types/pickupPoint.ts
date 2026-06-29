@@ -5,8 +5,8 @@ export interface PickupPointData {
     email: string | null;
     opening_hours: string | null;
     description: string | null;
-    lat: number;
-    lan: number;
+    latitude: number;
+    longitude: number;
     is_active: boolean;
     sort: number;
 }

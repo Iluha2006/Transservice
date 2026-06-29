@@ -11,15 +11,19 @@ interface MapState {
 export function useMapState(defaultCenter: [number, number], defaultZoom: number = 9) {
 
   const loadState = (): MapState => {
-    const saved = localStorage.getItem(MAP_STATE_KEY);
+    try {
+      const saved = localStorage.getItem(MAP_STATE_KEY);
 
-    if (saved) {
-      const parsed = JSON.parse(saved);
+      if (saved) {
+        const parsed = JSON.parse(saved);
 
-      return {
-        center: parsed.center || defaultCenter,
-        zoom: parsed.zoom || defaultZoom,
-      };
+        return {
+          center: parsed.center || defaultCenter,
+          zoom: parsed.zoom || defaultZoom,
+        };
+      }
+    } catch {
+      // ignore corrupted localStorage
     }
 
     return { center: defaultCenter, zoom: defaultZoom };

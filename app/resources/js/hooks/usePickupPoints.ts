@@ -1,8 +1,8 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useMemo } from 'react';
 import type { PickupPointData } from '@/types/pickupPoint';
 
-const picpoints_key = 'pickup_points';
-const CACHE_TTL = 24 * 60 * 60 * 1000; 
+const PICKUP_POINTS_KEY = 'pickup_points';
+const CACHE_TTL = 24 * 60 * 60 * 1000;
 
 interface CachedWarehouses {
   data: PickupPointData[];
@@ -10,48 +10,43 @@ interface CachedWarehouses {
 }
 
 export function useWarehousesCache(apiWarehouses: PickupPointData[]) {
-  const [warehouses, setWarehouses] = useState<PickupPointData[]>(() => {
+  const [cached] = useState<PickupPointData[] | null>(() => {
     try {
-      const saved = localStorage.getItem(picpoints_key);
+      const saved = localStorage.getItem(PICKUP_POINTS_KEY);
 
       if (saved) {
-        const cached: CachedWarehouses = JSON.parse(saved);
-        
-        if (Date.now() - cached.timestamp < CACHE_TTL) {
-          return cached.data;
+        const parsed: CachedWarehouses = JSON.parse(saved);
+
+        if (Date.now() - parsed.timestamp < CACHE_TTL) {
+          return parsed.data;
         }
       }
     } catch {
-      // ignore
+      // ignore corrupted localStorage
     }
-    
-    return apiWarehouses;
+
+    return null;
   });
 
+  const warehouses = useMemo(
+    () => (cached && cached.length > 0 ? cached : apiWarehouses),
+    [cached, apiWarehouses],
+  );
 
   useEffect(() => {
     if (apiWarehouses.length > 0) {
-
-      // eslint-disable-next-line react-hooks/set-state-in-effect
-      setWarehouses(apiWarehouses); 
-
-      const cached: CachedWarehouses = {
+      const data: CachedWarehouses = {
         data: apiWarehouses,
-        timestamp: Date.now()
+        timestamp: Date.now(),
       };
-     
+
       try {
-        localStorage.setItem(picpoints_key, JSON.stringify(cached));
+        localStorage.setItem(PICKUP_POINTS_KEY, JSON.stringify(data));
       } catch {
-        // ignore
+        // ignore quota exceeded
       }
     }
   }, [apiWarehouses]);
 
- 
-
-
- 
-
-  return { warehouses};
+  return { warehouses };
 }

@@ -22,6 +22,11 @@ export interface TransportCompanyData {
     delivery_methods: DeliveryMethod[];
 }
 
+export interface DeliveryOptionsData {
+    pickup_points: PickupPointData[];
+    transport_companies: TransportCompanyData[];
+}
+
 export interface OrderDeliveryInfo {
     delivery_type: 'pickup' | 'transport_company' | null;
     delivery_type_label: string | null;

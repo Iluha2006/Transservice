@@ -4,10 +4,11 @@ import type { PickupPointData } from '@/types/pickupPoint';
 
 interface AddressCardProps {
   address: PickupPointData;
-     onClick: (address: PickupPointData) => void;
+  onClick: (address: PickupPointData) => void;
+  isSelected?: boolean;
 }
 
-const AddressCard = memo(function AddressCard({ address, onClick }: AddressCardProps) {
+const AddressCard = memo(function AddressCard({ address, onClick, isSelected }: AddressCardProps) {
   const handleClick = useCallback(() => {
     onClick(address);
   }, [onClick, address])
@@ -15,7 +16,19 @@ const AddressCard = memo(function AddressCard({ address, onClick }: AddressCardP
   return (
     <div
       onClick={handleClick}
-      className="bg-white p-4 shadow-sm rounded-md text-sm space-y-1.5 border border-[#D0D5DD] cursor-pointer transition-shadow duration-150 hover:shadow-md"
+      onKeyDown={(e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          handleClick();
+        }
+      }}
+      role="button"
+      tabIndex={0}
+      className={`bg-white p-4 shadow-sm rounded-md text-sm space-y-1.5 border cursor-pointer transition-all duration-150 hover:shadow-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ts-brand-blue ${
+        isSelected
+          ? 'border-ts-brand-blue ring-2 ring-ts-brand-blue/20'
+          : 'border-ts-border-input'
+      }`}
     >
       <p className="font-medium text-ts-text-primary">{address.address}</p>
       {address.description && (

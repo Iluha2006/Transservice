@@ -1,12 +1,13 @@
 import { Placemark } from '@pbe/react-yandex-maps';
-import { memo, useMemo, useCallback } from 'react';
+import React, { memo, useMemo, useCallback } from 'react';
+import type { RefCallback } from 'react';
 import type { PickupPointData } from '@/types/pickupPoint';
 
 interface WarehouseMarkerProps {
   warehouse: PickupPointData;
   onClick: (warehouse: PickupPointData) => void;
   iconColor?: string;
-  instanceRef?: (ref: ymaps.Placemark) => void;
+  instanceRef?: RefCallback<ymaps.Placemark>;
 }
 
 function WarehouseMarker({ warehouse, onClick, iconColor = '#E31E24', instanceRef }: WarehouseMarkerProps) {
@@ -68,8 +69,8 @@ function WarehouseMarker({ warehouse, onClick, iconColor = '#E31E24', instanceRe
 
   return (
     <Placemark
-      instanceRef={instanceRef as any}
-      geometry={[warehouse.lat, warehouse.lan]}
+      instanceRef={instanceRef as React.RefCallback<ymaps.Placemark> as any}
+      geometry={[warehouse.latitude, warehouse.longitude]}
       properties={{ balloonContent }}
       options={{ iconColor }}
       onClick={handleClick}
