@@ -50,7 +50,7 @@ export function Footer() {
                     <div className="flex flex-col md:flex-row items-center justify-between gap-6">
                         {/* Left — logo + copyright */}
                         <div className="flex flex-col items-center md:items-start gap-3">
-                            <Link href="/" className="flex items-center">
+                            <Link href={appRoutes.home.url()} className="flex items-center">
                                 <img
                                     src="/logo.svg"
                                     alt="ТРАНССЕРВИС"

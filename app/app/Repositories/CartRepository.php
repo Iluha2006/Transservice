@@ -6,12 +6,15 @@ namespace App\Repositories;
 
 use App\Models\Cart;
 use App\Models\CartItem;
-use GeekCo\CommerceJson\Enums\CurrencyEnum;
 use GeekCo\CommerceJson\Models\Offer;
 use GeekCo\CommerceJson\Repositories\PriceTypeRepository;
 
 class CartRepository
 {
+    public function __construct(
+        private readonly PriceTypeRepository $priceTypeRepository,
+    ) {}
+
     public function findOrCreateForUser(int $userId): Cart
     {
         return Cart::firstOrCreate(
@@ -134,9 +137,7 @@ class CartRepository
             'warehouse_id' => $item->warehouse_id,
             'quantity' => $item->quantity,
             'price_amount' => (float) $item->price_amount,
-            'price_currency' => $item->price_currency instanceof CurrencyEnum
-                ? $item->price_currency->value
-                : $item->price_currency,
+            'price_currency' => $item->price_currency->value,
             'subtotal' => $item->subtotal,
             'product' => $product,
             'stock' => $stock,
@@ -147,7 +148,8 @@ class CartRepository
 
     private function resolveOfferPrice(Offer $offer): mixed
     {
-        $defaultPriceTypeId = $this->getDefaultPriceTypeId();
+        $defaultPriceTypeId = $this->priceTypeRepository->all()
+            ->firstWhere('is_default', true)?->id;
 
         if ($defaultPriceTypeId) {
             $price = $offer->prices()
@@ -159,18 +161,6 @@ class CartRepository
             }
         }
 
-        return $offer->prices()
-            ->join('price_types', 'price_types.id', '=', 'offer_prices.price_type_id')
-            ->where('price_types.is_default', true)
-            ->select('offer_prices.*')
-            ->first() ?? $offer->prices()->orderBy('created_at')->first();
-    }
-
-    private function getDefaultPriceTypeId(): ?string
-    {
-        /** @var PriceTypeRepository $repository */
-        $repository = app(PriceTypeRepository::class);
-
-        return $repository->all()->firstWhere('is_default', true)?->id;
+        return $offer->prices()->orderBy('created_at')->first();
     }
 }

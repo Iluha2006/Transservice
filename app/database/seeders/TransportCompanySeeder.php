@@ -11,7 +11,9 @@ class TransportCompanySeeder extends Seeder
 {
     public function run(): void
     {
-        $this->command->info('Начало загрузки транспортных компаний...');
+        if ($this->command) {
+            $this->command->info('Начало загрузки транспортных компаний...');
+        }
 
         $companies = [
             [
@@ -20,8 +22,8 @@ class TransportCompanySeeder extends Seeder
                 'website' => 'https://www.dellin.ru',
                 'phone' => '8-800-100-10-00',
                 'delivery_methods' => [
-                    ['type' => 'door', 'label' => 'До двери', 'price' => 800, 'delivery_days' => '2-7 дней'],
-                    ['type' => 'terminal', 'label' => 'До терминала', 'price' => 500, 'delivery_days' => '1-5 дней'],
+                    ['type' => 'door', 'label' => 'До двери'],
+                    ['type' => 'terminal', 'label' => 'До терминала'],
                 ],
                 'sort' => 10,
             ],
@@ -31,8 +33,8 @@ class TransportCompanySeeder extends Seeder
                 'website' => 'https://www.pecom.ru',
                 'phone' => '8-800-700-60-60',
                 'delivery_methods' => [
-                    ['type' => 'door', 'label' => 'До двери', 'price' => 750, 'delivery_days' => '2-7 дней'],
-                    ['type' => 'terminal', 'label' => 'До терминала', 'price' => 450, 'delivery_days' => '1-5 дней'],
+                    ['type' => 'door', 'label' => 'До двери'],
+                    ['type' => 'terminal', 'label' => 'До терминала'],
                 ],
                 'sort' => 20,
             ],
@@ -42,9 +44,8 @@ class TransportCompanySeeder extends Seeder
                 'website' => 'https://www.cdek.ru',
                 'phone' => '8-800-250-96-00',
                 'delivery_methods' => [
-                    ['type' => 'door', 'label' => 'До двери', 'price' => 600, 'delivery_days' => '1-4 дня'],
-                    ['type' => 'terminal', 'label' => 'До терминала', 'price' => 350, 'delivery_days' => '1-3 дня'],
-                    ['type' => 'pickup', 'label' => 'Самовывоз из ПВЗ', 'price' => 0, 'delivery_days' => '1-3 дня'],
+                    ['type' => 'door', 'label' => 'До двери'],
+                    ['type' => 'terminal', 'label' => 'До терминала'],
                 ],
                 'sort' => 30,
             ],
@@ -54,8 +55,8 @@ class TransportCompanySeeder extends Seeder
                 'website' => 'https://www.baikalsr.ru',
                 'phone' => '8-800-555-30-00',
                 'delivery_methods' => [
-                    ['type' => 'door', 'label' => 'До двери', 'price' => 700, 'delivery_days' => '2-7 дней'],
-                    ['type' => 'terminal', 'label' => 'До терминала', 'price' => 400, 'delivery_days' => '1-5 дней'],
+                    ['type' => 'door', 'label' => 'До двери'],
+                    ['type' => 'terminal', 'label' => 'До терминала'],
                 ],
                 'sort' => 40,
             ],
@@ -65,8 +66,8 @@ class TransportCompanySeeder extends Seeder
                 'website' => 'https://vozovoz.ru',
                 'phone' => '8-800-500-10-10',
                 'delivery_methods' => [
-                    ['type' => 'door', 'label' => 'До двери', 'price' => 650, 'delivery_days' => '2-6 дней'],
-                    ['type' => 'terminal', 'label' => 'До терминала', 'price' => 380, 'delivery_days' => '1-4 дня'],
+                    ['type' => 'door', 'label' => 'До двери'],
+                    ['type' => 'terminal', 'label' => 'До терминала'],
                 ],
                 'sort' => 50,
             ],
@@ -76,8 +77,8 @@ class TransportCompanySeeder extends Seeder
                 'website' => 'https://www.jde.ru',
                 'phone' => '8-800-700-77-00',
                 'delivery_methods' => [
-                    ['type' => 'door', 'label' => 'До двери', 'price' => 900, 'delivery_days' => '3-10 дней'],
-                    ['type' => 'terminal', 'label' => 'До терминала', 'price' => 550, 'delivery_days' => '2-7 дней'],
+                    ['type' => 'door', 'label' => 'До двери'],
+                    ['type' => 'terminal', 'label' => 'До терминала'],
                 ],
                 'sort' => 60,
             ],
@@ -87,8 +88,8 @@ class TransportCompanySeeder extends Seeder
                 'website' => 'https://gruzovichkof.ru',
                 'phone' => '8-800-555-55-55',
                 'delivery_methods' => [
-                    ['type' => 'door', 'label' => 'До двери', 'price' => 500, 'delivery_days' => '1-3 дня'],
-                    ['type' => 'terminal', 'label' => 'До терминала', 'price' => 300, 'delivery_days' => '1-2 дня'],
+                    ['type' => 'door', 'label' => 'До двери'],
+                    ['type' => 'terminal', 'label' => 'До терминала'],
                 ],
                 'sort' => 70,
             ],
@@ -98,8 +99,8 @@ class TransportCompanySeeder extends Seeder
                 'website' => 'https://www.energiatk.ru',
                 'phone' => '8-800-200-50-50',
                 'delivery_methods' => [
-                    ['type' => 'terminal', 'label' => 'До терминала', 'price' => 350, 'delivery_days' => '2-6 дней'],
-                    ['type' => 'door', 'label' => 'До двери', 'price' => 700, 'delivery_days' => '3-10 дней'],
+                    ['type' => 'terminal', 'label' => 'До терминала'],
+                    ['type' => 'door', 'label' => 'До двери'],
                 ],
                 'sort' => 80,
             ],
@@ -109,8 +110,8 @@ class TransportCompanySeeder extends Seeder
                 'website' => 'https://kittlc.ru',
                 'phone' => '8-800-200-80-80',
                 'delivery_methods' => [
-                    ['type' => 'door', 'label' => 'До двери', 'price' => 650, 'delivery_days' => '2-7 дней'],
-                    ['type' => 'terminal', 'label' => 'До терминала', 'price' => 400, 'delivery_days' => '1-5 дней'],
+                    ['type' => 'door', 'label' => 'До двери'],
+                    ['type' => 'terminal', 'label' => 'До терминала'],
                 ],
                 'sort' => 90,
             ],
@@ -120,8 +121,8 @@ class TransportCompanySeeder extends Seeder
                 'website' => 'https://www.ponyexpress.ru',
                 'phone' => '8-800-775-55-55',
                 'delivery_methods' => [
-                    ['type' => 'door', 'label' => 'До двери (экспресс)', 'price' => 1000, 'delivery_days' => '1-2 дня'],
-                    ['type' => 'terminal', 'label' => 'До терминала', 'price' => 500, 'delivery_days' => '1-2 дня'],
+                    ['type' => 'door', 'label' => 'До двери (экспресс)'],
+                    ['type' => 'terminal', 'label' => 'До терминала'],
                 ],
                 'sort' => 100,
             ],

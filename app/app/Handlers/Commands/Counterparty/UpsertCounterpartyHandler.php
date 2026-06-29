@@ -10,8 +10,12 @@ use App\Repositories\UserRepository;
 use GeekCo\CommerceJson\Commands\CommandInterface;
 use GeekCo\CommerceJson\Commands\UpsertCounterpartyCommand;
 use GeekCo\CommerceJson\Enums\ContactTypeEnum;
+use GeekCo\CommerceJson\Handlers\Commands\CommandHandlerInterface;
 use GeekCo\CommerceJson\Handlers\Commands\UpsertCounterpartyCommandHandler;
+use GeekCo\CommerceJson\Models\BankAccount;
 use GeekCo\CommerceJson\Models\Contact;
+use GeekCo\CommerceJson\Models\CustomAttribute;
+use GeekCo\CommerceJson\Models\Representative;
 use GeekCo\CommerceJson\Repositories\CounterpartyRepository;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Mail;
@@ -25,11 +29,11 @@ use Illuminate\Support\Str;
  *
  * @see UpsertCounterpartyCommandHandler
  */
-readonly class UpsertCounterpartyHandler
+class UpsertCounterpartyHandler implements CommandHandlerInterface
 {
     public function __construct(
-        private CounterpartyRepository $repository,
-        private UserRepository $userRepository,
+        private readonly CounterpartyRepository $repository,
+        private readonly UserRepository $userRepository,
     ) {}
 
     public function handle(CommandInterface $command): mixed
@@ -53,6 +57,9 @@ readonly class UpsertCounterpartyHandler
             );
 
             $this->syncContacts($counterparty, $data->contacts);
+            $this->syncBankAccounts($counterparty, $data->bank_accounts);
+            $this->syncRepresentatives($counterparty, $data->representatives);
+            $this->syncCustomAttributes($counterparty, $data->custom_attributes);
 
             $this->linkUserByEmail($counterparty);
 
@@ -76,6 +83,76 @@ readonly class UpsertCounterpartyHandler
             $contact->value = $contactData->value;
             $contact->comment = $contactData->comment;
             $contact->save();
+        }
+    }
+
+    private function syncBankAccounts(mixed $counterparty, ?array $bankAccounts): void
+    {
+        if ($bankAccounts === null) {
+            return;
+        }
+
+        $counterparty->bankAccounts()->delete();
+
+        foreach ($bankAccounts as $data) {
+            $account = new BankAccount;
+            $account->counterparty_id = $counterparty->id;
+            $account->bank_name = $data->bank_name;
+            $account->bik = $data->bik;
+            $account->account = $data->account;
+            $account->corr_account = $data->corr_account;
+            $account->swift = $data->swift;
+            $account->is_default = $data->is_default ?? false;
+            $account->save();
+        }
+    }
+
+    private function syncRepresentatives(mixed $counterparty, ?array $representatives): void
+    {
+        if ($representatives === null) {
+            return;
+        }
+
+        $counterparty->representatives()->delete();
+
+        foreach ($representatives as $data) {
+            $rep = new Representative;
+            $rep->counterparty_id = $counterparty->id;
+            $rep->name = $data->name;
+            $rep->relation = $data->relation;
+            $rep->phone = $data->phone;
+            $rep->email = $data->email;
+            $rep->position = $data->position;
+            $rep->save();
+        }
+    }
+
+    private function syncCustomAttributes(mixed $counterparty, ?array $customAttributes): void
+    {
+        if ($customAttributes === null) {
+            return;
+        }
+
+        $counterparty->customAttributes()->delete();
+
+        foreach ($customAttributes as $data) {
+            $attr = new CustomAttribute;
+            $attr->attributable_type = $counterparty->getMorphClass();
+            $attr->attributable_id = $counterparty->id;
+            $attr->key = $data->key;
+
+            $value = $data->value;
+            if (is_bool($value)) {
+                $attr->value_boolean = $value;
+            } elseif (is_numeric($value)) {
+                $attr->value_number = (float) $value;
+            } elseif (is_array($value) || is_object($value)) {
+                $attr->value_json = $value;
+            } else {
+                $attr->value_string = (string) $value;
+            }
+
+            $attr->save();
         }
     }
 

@@ -76,7 +76,7 @@ export default function Cart({ cart }: Props) {
                                         }
                                     />
                                     <Link
-                                        href="/products"
+                                        href={appRoutes.products.url()}
                                         className="text-sm text-ts-brand-blue hover:text-ts-brand-blue-hover transition-colors flex items-center gap-1"
                                     >
                                         Продолжить покупки

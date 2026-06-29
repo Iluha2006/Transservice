@@ -3,6 +3,7 @@ import { Check, Copy, Package, Building2, Trash2 } from 'lucide-react';
 import { memo, useState } from 'react';
 import { QuantityControl } from '@/components/Cart/QuantityControl';
 import { ConfirmDialog } from '@/components/ui/notification';
+import { appRoutes } from '@/lib/app-routes';
 import { cartApi } from '@/services/cartApi';
 import type { CartItem as CartItemType } from '@/types/cart';
 import { formatPrice } from '@/utils/format';
@@ -36,7 +37,7 @@ const CartItemComponent = ({ item }: CartItemProps) => {
                         <div className="flex items-start justify-between">
                             <div className="flex-1">
                                 {productId ? (
-                                    <Link href={`/products/${productId}`}
+                                    <Link href={appRoutes.productShow.url(productId)}
                                           className="font-semibold text-ts-text-primary text-base sm:text-lg mb-3 hover:text-ts-brand-blue underline underline-offset-2 decoration-1 transition-colors line-clamp-2 block">
                                         {productName}
                                     </Link>

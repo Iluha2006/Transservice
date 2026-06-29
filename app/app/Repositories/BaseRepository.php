@@ -70,7 +70,7 @@ abstract class BaseRepository implements BaseRepositoryInterface
         return $query;
     }
 
-    public function findById(int $id, array $with = [], array $withCount = []): ?Model
+    public function findById(int|string $id, array $with = [], array $withCount = []): ?Model
     {
         $query = $this->newQuery();
         $query = $this->applyRelations($query, $with, $withCount);
@@ -81,7 +81,7 @@ abstract class BaseRepository implements BaseRepositoryInterface
         return $result;
     }
 
-    public function findByIdOrFail(int $id, array $with = [], array $withCount = []): Model
+    public function findByIdOrFail(int|string $id, array $with = [], array $withCount = []): Model
     {
         $query = $this->newQuery();
         $query = $this->applyRelations($query, $with, $withCount);
@@ -186,7 +186,7 @@ abstract class BaseRepository implements BaseRepositoryInterface
         return $model->restore();
     }
 
-    public function existsById(int $id): bool
+    public function existsById(int|string $id): bool
     {
         return $this->newQuery()->where('id', $id)->exists();
     }

@@ -1,4 +1,4 @@
-import {Head, usePage} from '@inertiajs/react';
+import {Head, Link, usePage} from '@inertiajs/react';
 import {Phone, Mail, MapPin, Clock, ChevronRight} from 'lucide-react';
 import {Footer} from '@/components/Footer';
 import {Header} from '@/components/Header';
@@ -43,7 +43,7 @@ export default function Contacts() {
                     <div className="mx-auto max-w-300">
                         {/* Breadcrumbs */}
                         <nav className="flex items-center gap-1.5 py-4 text-sm text-ts-text-secondary">
-                            <a href="/" className="hover:text-ts-brand-blue transition-colors">Главная</a>
+                            <Link href={appRoutes.home.url()} className="hover:text-ts-brand-blue transition-colors">Главная</Link>
                             <ChevronRight className="w-3.5 h-3.5"/>
                             <span className="text-ts-text-primary font-medium">Контакты</span>
                         </nav>

@@ -84,7 +84,6 @@ class TransportCompanyForm
                                     ->options([
                                         'door' => 'До двери',
                                         'terminal' => 'До терминала',
-                                        'pickup' => 'Самовывоз',
                                     ])
                                     ->required()
                                     ->native(false),
@@ -93,19 +92,6 @@ class TransportCompanyForm
                                     ->label('Название')
                                     ->required()
                                     ->maxLength(255),
-
-                                TextInput::make('price')
-                                    ->label('Стоимость')
-                                    ->numeric()
-                                    ->nullable()
-                                    ->step(0.01)
-                                    ->minValue(0)
-                                    ->placeholder('0 = бесплатно'),
-
-                                TextInput::make('delivery_days')
-                                    ->label('Срок доставки')
-                                    ->placeholder('1-3 дня')
-                                    ->maxLength(50),
                             ])
                             ->columns(2)
                             ->addActionLabel('Добавить способ доставки')

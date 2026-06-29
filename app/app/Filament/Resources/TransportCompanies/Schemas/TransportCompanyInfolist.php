@@ -77,18 +77,8 @@ class TransportCompanyInfolist
                                 $lines = array_map(function (mixed $method): string {
                                     $data = is_array($method) ? $method : [];
                                     $label = e((string) ($data['label'] ?? ''));
-                                    $price = isset($data['price']) ? (float) $data['price'] : null;
-                                    $days = $data['delivery_days'] ?? null;
 
-                                    $parts = [$label];
-                                    if ($price !== null) {
-                                        $parts[] = $price > 0 ? number_format($price, 0, ',', ' ').' ₽' : 'Бесплатно';
-                                    }
-                                    if ($days) {
-                                        $parts[] = e((string) $days);
-                                    }
-
-                                    return '<li class="mb-1">'.implode(' — ', $parts).'</li>';
+                                    return '<li class="mb-1">'.$label.'</li>';
                                 }, $methods);
 
                                 return '<ul class="list-disc list-inside">'.implode('', $lines).'</ul>';

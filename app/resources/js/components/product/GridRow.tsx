@@ -3,6 +3,7 @@ import { ShoppingCart, Check } from 'lucide-react';
 import { useState, memo, useCallback } from 'react';
 import type { GridItemData } from '@/components/product/types';
 import { useAddToCart } from '@/hooks/useAddToCart';
+import { appRoutes } from '@/lib/app-routes';
 import { formatPrice } from '@/utils/format';
 
 interface GridRowProps {
@@ -35,7 +36,7 @@ const GridRow = memo(({ item, isEven, disableCart }: GridRowProps) => {
             </td>
             <td className="px-4 py-3">
                 {item.article ? (
-                    <Link href={`/search?q=${encodeURIComponent(item.article)}`} className="font-mono text-xs font-medium text-ts-text-primary hover:text-ts-brand-blue underline underline-offset-2 decoration-1 transition-colors">
+                    <Link href={appRoutes.search.url({ query: { q: item.article } })} className="font-mono text-xs font-medium text-ts-text-primary hover:text-ts-brand-blue underline underline-offset-2 decoration-1 transition-colors">
                         {item.article}
                     </Link>
                 ) : (
@@ -43,7 +44,7 @@ const GridRow = memo(({ item, isEven, disableCart }: GridRowProps) => {
                 )}
             </td>
             <td className="px-4 py-3">
-                <Link href={`/products/${item.id}`} className="font-semibold text-ts-text-primary line-clamp-1 hover:text-ts-brand-blue underline underline-offset-2 decoration-1 transition-colors" title={item.name}>
+                <Link href={appRoutes.productShow.url(item.id)} className="font-semibold text-ts-text-primary line-clamp-1 hover:text-ts-brand-blue underline underline-offset-2 decoration-1 transition-colors" title={item.name}>
                     {item.name}
                 </Link>
             </td>

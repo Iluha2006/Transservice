@@ -5,9 +5,11 @@ declare(strict_types=1);
 namespace App\Http\Controllers;
 
 use App\Commands\Order\CancelOrderCommand;
+use App\Models\Order;
 use App\Queries\User\GetOrderDetailQuery;
 use App\Queries\User\GetUserOrdersQuery;
 use GeekCo\CommerceJson\Bus\QueryBusInterface;
+use GeekCo\CommerceJson\Enums\DeliveryMethodEnum;
 use GeekCo\CommerceJson\Enums\DocumentTypeEnum;
 use GeekCo\CommerceJson\Enums\OrderStatusEnum;
 use Illuminate\Bus\Dispatcher;
@@ -95,6 +97,43 @@ class ProfileController extends Controller
         ]);
     }
 
+    private function buildDeliveryInfo(Order $order): array
+    {
+        if ($order->delivery_type === DeliveryMethodEnum::Pickup->value) {
+            $pickupPoint = $order->relationLoaded('pickupPoint') ? $order->pickupPoint : null;
+
+            return [
+                'delivery_type' => DeliveryMethodEnum::Pickup->value,
+                'delivery_type_label' => 'Самовывоз',
+                'delivery_address' => $order->delivery_address_full,
+                'pickup_point_name' => $pickupPoint?->name,
+                'pickup_point_address' => $pickupPoint?->address,
+            ];
+        }
+
+        if ($order->delivery_type === DeliveryMethodEnum::TransportCompany->value) {
+            $deliveryDetails = is_array($order->delivery_details) ? $order->delivery_details : [];
+            $deliveryMethod = $deliveryDetails['transport_delivery_method'] ?? '';
+            $methodLabel = $deliveryMethod === 'door' ? 'До двери' : 'До терминала';
+            $transportCompany = $order->relationLoaded('transportCompany') ? $order->transportCompany : null;
+
+            return [
+                'delivery_type' => DeliveryMethodEnum::TransportCompany->value,
+                'delivery_type_label' => 'Транспортная компания',
+                'delivery_address' => $order->delivery_address_full,
+                'transport_delivery_method' => $deliveryMethod,
+                'transport_delivery_method_label' => $methodLabel,
+                'transport_company_name' => $transportCompany?->name,
+            ];
+        }
+
+        return [
+            'delivery_type' => null,
+            'delivery_type_label' => null,
+            'delivery_address' => $order->delivery_address_full,
+        ];
+    }
+
     public function cancel(Request $request, string $order): RedirectResponse
     {
         $user = $request->user();
@@ -133,6 +172,7 @@ class ProfileController extends Controller
             'customer_phone' => $order->customer_phone,
             'customer_email' => $order->customer_email,
             'delivery_address' => $order->delivery_address_full,
+            'delivery' => $this->buildDeliveryInfo($order),
             'comment' => $order->comment,
             'items' => $items,
             'items_count' => $items->count(),
@@ -177,6 +217,7 @@ class ProfileController extends Controller
             'delivery_method_name' => $order->delivery_method_name,
             'delivery_tracking_number' => $order->delivery_tracking_number,
             'delivery_cost' => (float) ($order->delivery_cost_amount ?? 0),
+            'delivery' => $this->buildDeliveryInfo($order),
             'payment_type' => $order->payment_type,
             'payment_status' => $order->payment_status,
             'comment' => $order->comment,
