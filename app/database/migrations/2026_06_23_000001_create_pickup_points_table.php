@@ -11,7 +11,7 @@ return new class extends Migration
     public function up(): void
     {
         Schema::create('pickup_points', function (Blueprint $table) {
-            $table->id()->comment('Первичный ключ');
+            $table->uuid('id')->primary()->comment('Первичный ключ');
             $table->boolean('is_active')->default(true)->comment('Активность пункта');
             $table->unsignedSmallInteger('sort')->default(0)->comment('Порядок сортировки');
             $table->string('name')->comment('Название пункта');

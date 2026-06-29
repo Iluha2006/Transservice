@@ -541,6 +541,13 @@ When working on Octane-specific features (concurrency, shared tables, memory, dr
 Use Wayfinder to generate TypeScript functions for Laravel routes. Import from `@/actions/` (controllers) or
 `@/routes/` (named routes).
 
+### Frontend routing
+
+- Never use hardcoded URL strings (`href="/products"`, `router.visit('/cart')`) — always import and use `appRoutes`
+  from `@/lib/app-routes` (e.g., `appRoutes.products.url()`, `appRoutes.cart.index.url()`).
+- If a named route isn't yet in `appRoutes` (see `resources/js/lib/app-routes.ts`), add it first by importing the
+  Wayfinder export from `@/routes/` or `@/actions/`.
+
 === livewire/core rules ===
 
 # Livewire

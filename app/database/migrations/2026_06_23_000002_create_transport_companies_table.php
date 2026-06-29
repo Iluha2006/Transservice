@@ -11,7 +11,7 @@ return new class extends Migration
     public function up(): void
     {
         Schema::create('transport_companies', function (Blueprint $table) {
-            $table->id()->comment('Первичный ключ');
+            $table->uuid('id')->primary()->comment('Первичный ключ');
             $table->boolean('is_active')->default(true)->comment('Активность компании');
             $table->unsignedSmallInteger('sort')->default(0)->comment('Порядок сортировки');
             $table->string('name')->comment('Название транспортной компании');
@@ -19,7 +19,7 @@ return new class extends Migration
             $table->string('website')->nullable()->comment('Сайт компании');
             $table->string('phone', 50)->nullable()->comment('Телефон');
             $table->string('logo', 255)->nullable()->comment('Путь к файлу логотипа');
-            $table->json('delivery_methods')->nullable()->comment('Способы доставки: массив объектов {type, label, price, delivery_days}');
+            $table->json('delivery_methods')->nullable()->comment('Способы доставки: массив объектов {type, label}');
             $table->timestamps();
             $table->softDeletes();
 

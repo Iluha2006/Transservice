@@ -1,12 +1,13 @@
 import type {PageProps} from '@inertiajs/core';
 import {Head, Link, usePage} from '@inertiajs/react';
-import {User, Package, ShoppingBag, MapPin, Phone, ChevronRight} from 'lucide-react';
+import {User, Package, ShoppingBag, MapPin, Phone, Truck, ChevronRight} from 'lucide-react';
 import {Footer} from '@/components/Footer';
 import {Header} from '@/components/Header';
 import {appRoutes} from '@/lib/app-routes';
 import {cn} from '@/lib/utils';
 import type {Auth} from '@/types/auth';
 import type {OrderData} from '@/types/order';
+import {formatPrice} from '@/utils/format';
 
 interface OrdersPageProps extends PageProps {
     orders: {
@@ -72,7 +73,7 @@ export default function ProfileOrders() {
                             <nav className="bg-white rounded-lg shadow-sm overflow-hidden">
                                 {tabs.map((tab) => {
                                     const Icon = tab.icon;
-                                    const isActive = tab.href.startsWith('/profile/orders');
+                                    const isActive = tab.href.startsWith(appRoutes.profileOrders.url());
 
                                     return (
                                         <Link
@@ -156,11 +157,7 @@ export default function ProfileOrders() {
                                                     {order.created_at}
                                                 </span>
                                                 <span className="font-semibold text-ts-text-primary text-base">
-                                                    {new Intl.NumberFormat('ru-RU', {
-                                                        style: 'currency',
-                                                        currency: 'RUB',
-                                                        minimumFractionDigits: 2
-                                                    }).format(order.total)}
+                                                    {formatPrice(order.total)}
                                                 </span>
                                             </div>
 
@@ -176,7 +173,24 @@ export default function ProfileOrders() {
                                                         {order.customer_phone}
                                                     </span>
                                                 )}
-                                                {order.delivery_address && (
+                                                {order.delivery?.delivery_type === 'pickup' ? (
+                                                    <span
+                                                        className="inline-flex items-center gap-1 truncate max-w-[200px] sm:max-w-[300px]">
+                                                        <MapPin className="w-3.5 h-3.5 shrink-0"/>
+                                                        <span className="truncate">{order.delivery.pickup_point_name ?? order.delivery_address}</span>
+                                                    </span>
+                                                ) : order.delivery?.delivery_type === 'transport_company' ? (
+                                                    <span
+                                                        className="inline-flex items-center gap-1 truncate max-w-[250px] sm:max-w-[350px]">
+                                                        <Truck className="w-3.5 h-3.5 shrink-0"/>
+                                                        <span className="truncate">
+                                                            {order.delivery.transport_company_name}
+                                                            {order.delivery.transport_delivery_method_label && (
+                                                                <span className="text-ts-text-secondary/60"> · {order.delivery.transport_delivery_method_label}</span>
+                                                            )}
+                                                        </span>
+                                                    </span>
+                                                ) : order.delivery_address && (
                                                     <span
                                                         className="inline-flex items-center gap-1 truncate max-w-[200px] sm:max-w-[300px]">
                                                         <MapPin className="w-3.5 h-3.5 shrink-0"/>

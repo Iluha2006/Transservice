@@ -27,7 +27,7 @@ class OrderRepository extends BaseRepository
         return $this->model
             ->where('counterparty_id', $counterpartyId)
             ->whereIn('status', $statuses)
-            ->with('items')
+            ->with(['items', 'pickupPoint', 'transportCompany'])
             ->orderBy('created_at', 'desc')
             ->paginate($perPage);
     }
@@ -37,7 +37,7 @@ class OrderRepository extends BaseRepository
         return $this->model
             ->where('id', $id)
             ->where('counterparty_id', $counterpartyId)
-            ->with(['items', 'statusHistory', 'linkedDocuments'])
+            ->with(['items', 'statusHistory', 'linkedDocuments', 'pickupPoint', 'transportCompany'])
             ->first();
     }
 }

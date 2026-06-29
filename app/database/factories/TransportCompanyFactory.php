@@ -26,14 +26,10 @@ class TransportCompanyFactory extends Factory
                 [
                     'type' => 'door',
                     'label' => 'До двери',
-                    'price' => fake()->optional()->randomFloat(2, 300, 2000),
-                    'delivery_days' => fake()->randomElement(['1-3 дня', '2-5 дней', '3-7 дней']),
                 ],
                 [
                     'type' => 'terminal',
                     'label' => 'До терминала',
-                    'price' => fake()->optional()->randomFloat(2, 0, 1000),
-                    'delivery_days' => fake()->randomElement(['1-2 дня', '2-4 дня']),
                 ],
             ],
             'is_active' => true,

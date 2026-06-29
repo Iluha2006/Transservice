@@ -2,9 +2,9 @@ import { index as checkoutIndex, store as checkoutStore, success as checkoutSucc
     from '@/actions/App/Http/Controllers/CheckoutController';
 import { create as passwordSetupCreate, store as passwordSetupStore }
     from '@/actions/App/Http/Controllers/PasswordSetupController';
-import {about, callbackRequest, contacts, forBuyers, forFleets, forSuppliers, home, login, logout, paymentDelivery, politics, profile, register, search, warrantyReturns} from '@/routes';
-import { add as cartAdd, update as cartUpdate, remove as cartRemove, clear as cartClear } from '@/routes/cart';
-import { index as productsIndex, show as productShow } from '@/routes/products';
+import {about, callbackRequest, contacts, forBuyers, forFleets, forSuppliers, home, login, logout, maintenance, paymentDelivery, politics, profile, register, search, warrantyReturns} from '@/routes';
+import { index as cartIndex, add as cartAdd, update as cartUpdate, remove as cartRemove, clear as cartClear } from '@/routes/cart';
+import { filter as productsFilter, index as productsIndex, show as productShow } from '@/routes/products';
 import profileRoutes from '@/routes/profile';
 
 export const appRoutes = {
@@ -16,6 +16,7 @@ export const appRoutes = {
     home,
     login,
     logout,
+    maintenance,
     paymentDelivery,
     profile,
     profileOrders: profileRoutes.orders,
@@ -26,8 +27,10 @@ export const appRoutes = {
     warrantyReturns,
     callbackRequest,
     products: productsIndex,
+    productsFilter,
     productShow,
     cart: {
+        index: cartIndex,
         add: cartAdd,
         update: cartUpdate,
         remove: cartRemove,

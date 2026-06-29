@@ -1,6 +1,6 @@
 import type {PageProps} from '@inertiajs/core';
 import {Head, Link, usePage, router} from '@inertiajs/react';
-import {User, Package, ArrowLeft, Package as PackageIcon, Mail, Truck, CreditCard, Clock, AlertCircle, CheckCircle, XCircle, FileText} from 'lucide-react';
+import {User, ArrowLeft, Package as PackageIcon, Mail, Truck, CreditCard, Clock, AlertCircle, CheckCircle, XCircle, FileText} from 'lucide-react';
 import {useState} from 'react';
 import {toast} from 'sonner';
 import {Footer} from '@/components/Footer';
@@ -10,6 +10,7 @@ import {appRoutes} from '@/lib/app-routes';
 import {cn} from '@/lib/utils';
 import type {Auth} from '@/types/auth';
 import type {OrderDetailData} from '@/types/order';
+import {formatPrice} from '@/utils/format';
 
 interface OrderDetailPageProps extends PageProps {
     order: OrderDetailData;
@@ -18,7 +19,7 @@ interface OrderDetailPageProps extends PageProps {
 
 const tabs = [
     {label: 'Профиль', href: appRoutes.profile.url(), icon: User},
-    {label: 'Заказы', href: appRoutes.profileOrders.url('active'), icon: Package},
+    {label: 'Заказы', href: appRoutes.profileOrders.url('active'), icon: PackageIcon},
 ];
 
 const statusColors: Record<string, string> = {
@@ -49,7 +50,8 @@ export default function ProfileOrderDetail() {
         router.post(appRoutes.profileOrderCancel.url(order.id), {}, {
             preserveScroll: true,
             onError: (errors) => {
-                toast.error(errors.cancel || 'Ошибка при отмене заказа');
+                const msg = Array.isArray(errors.cancel) ? errors.cancel[0] : errors.cancel;
+                toast.error(msg || 'Ошибка при отмене заказа');
             },
             onFinish: () => {
                 setCancelDialogOpen(false);
@@ -71,7 +73,7 @@ export default function ProfileOrderDetail() {
                             <nav className="bg-white rounded-lg shadow-sm overflow-hidden">
                                 {tabs.map((tab) => {
                                     const Icon = tab.icon;
-                                    const isActive = tab.href.startsWith('/profile/orders');
+                                    const isActive = tab.href.startsWith(appRoutes.profileOrders.url());
 
                                     return (
                                         <Link
@@ -156,24 +158,48 @@ export default function ProfileOrderDetail() {
                                     </div>
                                 </div>
 
-                                {(order.delivery_address || order.delivery_method_name) && (
+                                {(order.delivery || order.delivery_address) && (
                                     <div className="p-5 sm:p-6 border-t border-ts-bg-gray">
                                         <h3 className="text-sm font-semibold text-ts-text-primary mb-3 flex items-center gap-2">
                                             <Truck className="w-4 h-4 text-ts-brand-blue shrink-0" />
                                             Доставка
                                         </h3>
                                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">
-                                            {order.delivery_method_name && (
+                                            {order.delivery?.delivery_type_label && (
                                                 <div>
-                                                    <span className="text-ts-text-secondary">Способ:</span>
-                                                    <p className="font-medium text-ts-text-primary">{order.delivery_method_name}</p>
+                                                    <span className="text-ts-text-secondary">Способ получения:</span>
+                                                    <p className="font-medium text-ts-text-primary">{order.delivery.delivery_type_label}</p>
+                                                </div>
+                                            )}
+                                            {order.delivery?.delivery_type === 'pickup' && order.delivery.pickup_point_name && (
+                                                <div>
+                                                    <span className="text-ts-text-secondary">Пункт выдачи:</span>
+                                                    <p className="font-medium text-ts-text-primary">{order.delivery.pickup_point_name}</p>
+                                                </div>
+                                            )}
+                                            {order.delivery?.delivery_type === 'pickup' && order.delivery.pickup_point_address && (
+                                                <div>
+                                                    <span className="text-ts-text-secondary">Адрес ПВЗ:</span>
+                                                    <p className="font-medium text-ts-text-primary">{order.delivery.pickup_point_address}</p>
+                                                </div>
+                                            )}
+                                            {order.delivery?.delivery_type === 'transport_company' && order.delivery.transport_company_name && (
+                                                <div>
+                                                    <span className="text-ts-text-secondary">Компания:</span>
+                                                    <p className="font-medium text-ts-text-primary">{order.delivery.transport_company_name}</p>
+                                                </div>
+                                            )}
+                                            {order.delivery?.delivery_type === 'transport_company' && order.delivery.transport_delivery_method_label && (
+                                                <div>
+                                                    <span className="text-ts-text-secondary">Тип доставки:</span>
+                                                    <p className="font-medium text-ts-text-primary">{order.delivery.transport_delivery_method_label}</p>
                                                 </div>
                                             )}
                                             {order.delivery_cost > 0 && (
                                                 <div>
                                                     <span className="text-ts-text-secondary">Стоимость:</span>
                                                     <p className="font-medium text-ts-text-primary">
-                                                        {new Intl.NumberFormat('ru-RU', {style: 'currency', currency: 'RUB', minimumFractionDigits: 2}).format(order.delivery_cost)}
+                                                        {formatPrice(order.delivery_cost)}
                                                     </p>
                                                 </div>
                                             )}
@@ -185,7 +211,7 @@ export default function ProfileOrderDetail() {
                                             )}
                                             {order.delivery_address && (
                                                 <div className="sm:col-span-2">
-                                                    <span className="text-ts-text-secondary">Адрес:</span>
+                                                    <span className="text-ts-text-secondary">Адрес доставки:</span>
                                                     <p className="font-medium text-ts-text-primary">{order.delivery_address}</p>
                                                 </div>
                                             )}
@@ -254,10 +280,10 @@ export default function ProfileOrderDetail() {
                                                             {item.quantity} шт
                                                         </td>
                                                         <td className="text-right py-3 px-2 text-ts-text-secondary whitespace-nowrap">
-                                                            {new Intl.NumberFormat('ru-RU', {style: 'currency', currency: 'RUB', minimumFractionDigits: 2}).format(item.price_amount)}
+                                                            {formatPrice(item.price_amount)}
                                                         </td>
                                                         <td className="text-right py-3 pl-2 text-ts-text-primary font-medium whitespace-nowrap">
-                                                            {new Intl.NumberFormat('ru-RU', {style: 'currency', currency: 'RUB', minimumFractionDigits: 2}).format(item.total_amount)}
+                                                            {formatPrice(item.total_amount)}
                                                         </td>
                                                     </tr>
                                                 ))}
@@ -273,8 +299,8 @@ export default function ProfileOrderDetail() {
                                                     <p className="text-xs text-ts-text-secondary font-mono">Арт. {item.product_code}</p>
                                                 )}
                                                 <div className="flex justify-between items-center mt-1 text-sm">
-                                                    <span className="text-ts-text-secondary">{item.quantity} шт × {new Intl.NumberFormat('ru-RU', {style: 'currency', currency: 'RUB', minimumFractionDigits: 2}).format(item.price_amount)}</span>
-                                                    <span className="font-medium text-ts-text-primary">{new Intl.NumberFormat('ru-RU', {style: 'currency', currency: 'RUB', minimumFractionDigits: 2}).format(item.total_amount)}</span>
+                                                    <span className="text-ts-text-secondary">{item.quantity} шт × {formatPrice(item.price_amount)}</span>
+                                                    <span className="font-medium text-ts-text-primary">{formatPrice(item.total_amount)}</span>
                                                 </div>
                                             </div>
                                         ))}
@@ -285,7 +311,7 @@ export default function ProfileOrderDetail() {
                                             <div className="flex justify-between w-full sm:w-64 text-sm">
                                                 <span className="text-ts-text-secondary">Скидка</span>
                                                 <span className="text-ts-brand-red font-medium">
-                                                    -{new Intl.NumberFormat('ru-RU', {style: 'currency', currency: 'RUB', minimumFractionDigits: 2}).format(order.discount_amount)}
+                                                    -{formatPrice(order.discount_amount)}
                                                 </span>
                                             </div>
                                         )}
@@ -293,14 +319,14 @@ export default function ProfileOrderDetail() {
                                             <div className="flex justify-between w-full sm:w-64 text-sm">
                                                 <span className="text-ts-text-secondary">Доставка</span>
                                                 <span className="font-medium text-ts-text-primary">
-                                                    {new Intl.NumberFormat('ru-RU', {style: 'currency', currency: 'RUB', minimumFractionDigits: 2}).format(order.delivery_cost)}
+                                                    {formatPrice(order.delivery_cost)}
                                                 </span>
                                             </div>
                                         )}
                                         <div className="flex justify-between w-full sm:w-64 text-base pt-1 border-t border-ts-bg-gray">
                                             <span className="font-semibold text-ts-text-primary">Итого</span>
                                             <span className="font-bold text-ts-brand-blue text-lg">
-                                                {new Intl.NumberFormat('ru-RU', {style: 'currency', currency: 'RUB', minimumFractionDigits: 2}).format(order.total)}
+                                                {formatPrice(order.total)}
                                             </span>
                                         </div>
                                     </div>

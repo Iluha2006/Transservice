@@ -75,7 +75,7 @@ export default function ForFleets() {
                 <main className="container mx-auto px-2 sm:px-3 lg:px-4">
                     <div className="mx-auto max-w-300">
                         <nav className="flex items-center gap-1.5 py-4 text-sm text-ts-text-secondary">
-                            <Link href="/" className="hover:text-ts-brand-blue transition-colors">Главная</Link>
+                            <Link href={appRoutes.home.url()} className="hover:text-ts-brand-blue transition-colors">Главная</Link>
                             <ChevronRight className="w-3.5 h-3.5"/>
                             <span className="text-ts-text-primary font-medium">Для автопарков</span>
                         </nav>

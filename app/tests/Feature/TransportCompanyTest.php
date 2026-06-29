@@ -44,7 +44,7 @@ it('creates a transport company via factory', function () {
         'phone' => '8-800-250-96-00',
         'website' => 'https://www.cdek.ru',
         'delivery_methods' => [
-            ['type' => 'door', 'label' => 'До двери', 'price' => 500, 'delivery_days' => '1-3 дня'],
+            ['type' => 'door', 'label' => 'До двери'],
         ],
         'sort' => 10,
     ]);
@@ -77,8 +77,8 @@ it('supports soft deletes', function () {
 it('casts delivery_methods to array', function () {
     $company = TransportCompany::factory()->create([
         'delivery_methods' => [
-            ['type' => 'door', 'label' => 'До двери', 'price' => 500, 'delivery_days' => '1-3'],
-            ['type' => 'terminal', 'label' => 'До терминала', 'price' => 300, 'delivery_days' => '1-2'],
+            ['type' => 'door', 'label' => 'До двери'],
+            ['type' => 'terminal', 'label' => 'До терминала'],
         ],
     ]);
 
@@ -221,7 +221,7 @@ it('creates transport company via command', function () {
         website: 'https://example.com',
         phone: '8-800-123-45-67',
         delivery_methods: [
-            ['type' => 'door', 'label' => 'До двери', 'price' => 500, 'delivery_days' => '1-3'],
+            ['type' => 'door', 'label' => 'До двери'],
         ],
         is_active: true,
         sort: 10,
