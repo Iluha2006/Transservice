@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Data\Search;
 
+use App\Data\Product\OfferItemData;
 use Spatie\LaravelData\Data;
 
 class SearchProductData extends Data
@@ -20,5 +21,9 @@ class SearchProductData extends Data
         public bool $in_stock = false,
         public int $stock_quantity = 0,
         public ?string $offer_id = null,
+        /** @var OfferItemData[] */
+        public array $offers = [],
+        /** @var self[] */
+        public array $analogues = [],
     ) {}
 }

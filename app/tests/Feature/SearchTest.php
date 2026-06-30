@@ -55,7 +55,7 @@ it('searches products by name using ilike', function () {
 
     Product::factory()->create(['name' => 'Тормозные колодки DAF XF']);
 
-    $response = get(route('search', ['q' => 'тормозные']));
+    $response = get(route('search', ['q' => 'тормозные', 'search_type' => 'by_name']));
 
     $response->assertOk();
     $response->assertInertia(fn ($page) => $page
@@ -95,9 +95,9 @@ it('searches products by barcode', function () {
 it('searches products by manufacturer brand', function () {
     withoutMiddleware(ThrottleRequests::class);
 
-    Product::factory()->create(['manufacturer_brand' => 'KNORR-BREMSE']);
+    Product::factory()->create(['manufacturer_brand' => 'KNORR-BREMSE', 'name' => 'Тормозные колодки KNORR']);
 
-    $response = get(route('search', ['q' => 'KNORR']));
+    $response = get(route('search', ['q' => 'KNORR', 'search_type' => 'by_name']));
 
     $response->assertOk();
     $response->assertInertia(fn ($page) => $page
@@ -111,7 +111,7 @@ it('does not return inactive products in search', function () {
 
     Product::factory()->inactive()->create(['name' => 'Скрытый товар']);
 
-    $response = get(route('search', ['q' => 'Скрытый']));
+    $response = get(route('search', ['q' => 'Скрытый', 'search_type' => 'by_name']));
 
     $response->assertOk();
     $response->assertInertia(fn ($page) => $page
@@ -148,7 +148,7 @@ it('returns products sorted by exact code match first', function () {
     Product::factory()->create(['code' => 'XYZ-001']);
     Product::factory()->create(['code' => 'OTHER-002']);
 
-    $response = get(route('search', ['q' => 'XYZ']));
+    $response = get(route('search', ['q' => 'XYZ', 'search_type' => 'starts_with_number']));
 
     $response->assertOk();
     $response->assertInertia(fn ($page) => $page
@@ -175,13 +175,88 @@ it('returns products with offers that have price and stock', function () {
         'quantity' => 10,
     ]);
 
-    $response = get(route('search', ['q' => 'Тестовый товар с ценой']));
+    $response = get(route('search', ['q' => 'Тестовый товар с ценой', 'search_type' => 'by_name']));
 
     $response->assertOk();
     $response->assertInertia(fn ($page) => $page
         ->component('search')
         ->where('query', 'Тестовый товар с ценой')
     );
+});
+
+it('searches by exact number mode using code', function () {
+    withoutMiddleware(ThrottleRequests::class);
+
+    Product::factory()->create(['code' => 'BRK-001122', 'name' => 'Тормозные колодки']);
+
+    $response = get(route('search', ['q' => 'BRK-001122', 'search_type' => 'exact_number']));
+
+    $response->assertOk();
+    $response->assertInertia(fn ($page) => $page
+        ->component('search')
+        ->where('query', 'BRK-001122')
+        ->where('search_type', 'exact_number')
+    );
+});
+
+it('does not find partial match in exact number mode', function () {
+    withoutMiddleware(ThrottleRequests::class);
+
+    Product::factory()->create(['code' => 'BRK-001122', 'name' => 'Тормозные колодки']);
+
+    $response = get(route('search', ['q' => 'BRK', 'search_type' => 'exact_number']));
+
+    $response->assertOk();
+});
+
+it('searches by starts with number mode using code prefix', function () {
+    withoutMiddleware(ThrottleRequests::class);
+
+    Product::factory()->create(['code' => 'BRK-001122', 'name' => 'Тормозные колодки']);
+
+    $response = get(route('search', ['q' => 'BRK', 'search_type' => 'starts_with_number']));
+
+    $response->assertOk();
+    $response->assertInertia(fn ($page) => $page
+        ->component('search')
+        ->where('query', 'BRK')
+        ->where('search_type', 'starts_with_number')
+    );
+});
+
+it('does not search by name in starts with number mode', function () {
+    withoutMiddleware(ThrottleRequests::class);
+
+    Product::factory()->create(['code' => 'OTHER', 'name' => 'Тормозные колодки DAF']);
+
+    $response = get(route('search', ['q' => 'Тормозные', 'search_type' => 'starts_with_number']));
+
+    $response->assertOk();
+});
+
+it('searches by name mode', function () {
+    withoutMiddleware(ThrottleRequests::class);
+
+    Product::factory()->create(['name' => 'Тормозные колодки DAF XF', 'code' => 'BRK-001']);
+
+    $response = get(route('search', ['q' => 'колодки', 'search_type' => 'by_name']));
+
+    $response->assertOk();
+    $response->assertInertia(fn ($page) => $page
+        ->component('search')
+        ->where('query', 'колодки')
+        ->where('search_type', 'by_name')
+    );
+});
+
+it('does not search by code in by name mode', function () {
+    withoutMiddleware(ThrottleRequests::class);
+
+    Product::factory()->create(['name' => 'Тормозные колодки', 'code' => 'BRK-001122']);
+
+    $response = get(route('search', ['q' => 'BRK-001122', 'search_type' => 'by_name']));
+
+    $response->assertOk();
 });
 
 it('rate limits excessive requests', function () {

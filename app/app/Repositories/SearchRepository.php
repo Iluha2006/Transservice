@@ -17,21 +17,22 @@ class SearchRepository
         protected Product $model
     ) {}
 
-    public function search(string $query, int $perPage = 20, ?string $sortBy = null, ?string $sortDir = null): LengthAwarePaginator
+    public function search(string $query, int $perPage = 20, ?string $sortBy = null, ?string $sortDir = null, ?string $searchType = null): LengthAwarePaginator
     {
         $searchTerm = '%'.$query.'%';
         $exactCodeTerm = $query.'%';
         $table = $this->model->getTable();
 
         $baseQuery = $this->model
-            ->with('category')
-            ->where('is_active', true)
-            ->where(function (Builder $q) use ($searchTerm) {
-                $q->where('name', 'ilike', $searchTerm)
-                    ->orWhere('code', 'ilike', $searchTerm)
-                    ->orWhere('barcode', 'ilike', $searchTerm)
-                    ->orWhere('manufacturer_brand', 'ilike', $searchTerm);
-            });
+            ->with([
+                'category',
+                'offers.product',
+                'offers.prices.priceType',
+                'offers.stocks.warehouse',
+            ])
+            ->where('is_active', true);
+
+        $baseQuery = $this->applySearchType($baseQuery, $query, $searchTerm, $searchType);
 
         $baseQuery = $this->applySorting($baseQuery, $sortBy, $sortDir, $table, $exactCodeTerm);
 
@@ -59,6 +60,40 @@ class SearchRepository
         ]);
 
         return $baseQuery->paginate($perPage);
+    }
+
+    public function findWithAnalogue(string $id): ?Product
+    {
+        return $this->model
+            ->with([
+                'offers.product',
+                'offers.prices.priceType',
+                'offers.stocks.warehouse',
+                'analogues' => fn ($q) => $q->where('is_active', true),
+                'analogues.offers.product',
+                'analogues.offers.prices.priceType',
+                'analogues.offers.stocks.warehouse',
+            ])
+            ->find($id);
+    }
+
+    private function applySearchType(Builder $query, string $rawQuery, string $searchTerm, ?string $searchType): Builder
+    {
+        return match ($searchType) {
+            'exact_number' => $query->where(function (Builder $q) use ($rawQuery) {
+                $q->where('code', 'ilike', $rawQuery)
+                    ->orWhere('barcode', 'ilike', $rawQuery);
+            }),
+            'starts_with_number' => $query->where(function (Builder $q) use ($rawQuery) {
+                $q->where('code', 'ilike', $rawQuery.'%')
+                    ->orWhere('barcode', 'ilike', $rawQuery.'%');
+            }),
+            'by_name' => $query->where('name', 'ilike', $searchTerm),
+            default => $query->where(function (Builder $q) use ($rawQuery) {
+                $q->where('code', 'ilike', $rawQuery)
+                    ->orWhere('barcode', 'ilike', $rawQuery);
+            }),
+        };
     }
 
     private function applySorting(Builder $query, ?string $sortBy, ?string $sortDir, string $table, string $exactCodeTerm): Builder
