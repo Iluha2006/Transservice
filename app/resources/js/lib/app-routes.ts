@@ -21,6 +21,8 @@ export const appRoutes = {
     profileOrders: profileRoutes.orders,
     profileOrderShow: profileRoutes.orders.show,
     profileOrderCancel: profileRoutes.orders.cancel,
+    profileReconciliation: profileRoutes.reconciliation,
+    profileReconciliationSend: profileRoutes.reconciliation.send,
     register,
     search,
     warrantyReturns,

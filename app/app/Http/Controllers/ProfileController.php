@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers;
 
+use App\Commands\CreateReconciliationRequestCommand;
 use App\Commands\Order\CancelOrderCommand;
+use App\Data\ReconciliationRequestData;
 use App\Queries\User\GetOrderDetailQuery;
 use App\Queries\User\GetUserOrdersQuery;
 use GeekCo\CommerceJson\Bus\QueryBusInterface;
@@ -111,6 +113,32 @@ class ProfileController extends Controller
 
         return redirect()->route('profile.orders.show', ['order' => $order])
             ->with('success', 'Заказ отменён');
+    }
+
+    public function reconciliation(Request $request): Response
+    {
+        $user = $request->user()->load('counterparty');
+
+        return Inertia::render('profile/Reconciliation', [
+            'profile' => [
+                'name' => $user->name,
+                'lastname' => $user->lastname,
+                'patronymic' => $user->patronymic,
+                'email' => $user->email,
+                'phone' => $user->phone,
+                'counterparty_name' => $user->counterparty?->name,
+                'counterparty_inn' => $user->counterparty?->inn,
+            ],
+        ]);
+    }
+
+    public function sendReconciliation(Request $request): RedirectResponse
+    {
+        $data = ReconciliationRequestData::validateAndCreate($request->all());
+
+        $this->commandBus->dispatch(new CreateReconciliationRequestCommand($data));
+
+        return redirect()->back()->with('success', 'Запрос на акт сверки отправлен в бухгалтерию');
     }
 
     private function formatOrderListItem(mixed $order): array

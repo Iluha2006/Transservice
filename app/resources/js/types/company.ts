@@ -18,5 +18,6 @@ export type CompanyData = {
     email: string;
     sales_email: string;
     support_email: string;
+    accounting_email: string;
     socials: CompanySocials;
 };

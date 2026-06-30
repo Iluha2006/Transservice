@@ -1,10 +1,11 @@
 import type {PageProps} from '@inertiajs/core';
 import {Head, Link, usePage, router} from '@inertiajs/react';
-import {User, Package, ArrowLeft, Package as PackageIcon, Mail, Truck, CreditCard, Clock, AlertCircle, CheckCircle, XCircle, FileText} from 'lucide-react';
+import {ArrowLeft, Package as PackageIcon, Mail, Truck, CreditCard, Clock, AlertCircle, CheckCircle, XCircle, FileText} from 'lucide-react';
 import {useState} from 'react';
 import {toast} from 'sonner';
 import {Footer} from '@/components/Footer';
 import {Header} from '@/components/Header';
+import {ProfileSidebar} from '@/components/profile/ProfileSidebar';
 import {AlertDialog, AlertDialogTrigger, AlertDialogContent, AlertDialogHeader, AlertDialogTitle, AlertDialogDescription, AlertDialogFooter, AlertDialogAction, AlertDialogCancel} from '@/components/ui/alert-dialog';
 import {appRoutes} from '@/lib/app-routes';
 import {cn} from '@/lib/utils';
@@ -15,11 +16,6 @@ interface OrderDetailPageProps extends PageProps {
     order: OrderDetailData;
     auth: Auth;
 }
-
-const tabs = [
-    {label: 'Профиль', href: appRoutes.profile.url(), icon: User},
-    {label: 'Заказы', href: appRoutes.profileOrders.url('active'), icon: Package},
-];
 
 const statusColors: Record<string, string> = {
     new: 'bg-blue-50 text-ts-brand-blue',
@@ -67,30 +63,7 @@ export default function ProfileOrderDetail() {
                     <h1 className="text-2xl font-semibold text-ts-text-primary mb-6">Личный кабинет</h1>
 
                     <div className="flex flex-col lg:flex-row gap-6">
-                        <aside className="lg:w-64 shrink-0">
-                            <nav className="bg-white rounded-lg shadow-sm overflow-hidden">
-                                {tabs.map((tab) => {
-                                    const Icon = tab.icon;
-                                    const isActive = tab.href.startsWith('/profile/orders');
-
-                                    return (
-                                        <Link
-                                            key={tab.label}
-                                            href={tab.href}
-                                            className={cn(
-                                                'flex items-center gap-3 px-4 py-3 text-sm font-medium transition-colors border-l-2',
-                                                isActive
-                                                    ? 'bg-ts-brand-blue/5 text-ts-brand-blue border-l-ts-brand-blue'
-                                                    : 'text-ts-text-primary border-l-transparent hover:bg-ts-bg-gray hover:border-l-ts-border-input',
-                                            )}
-                                        >
-                                            <Icon className="w-4 h-4 shrink-0" />
-                                            {tab.label}
-                                        </Link>
-                                    );
-                                })}
-                            </nav>
-                        </aside>
+                        <ProfileSidebar activePath="/profile/orders"/>
 
                         <div className="flex-1 min-w-0">
                             <Link

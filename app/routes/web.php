@@ -11,6 +11,7 @@ use App\Http\Controllers\RegisterController;
 use App\Http\Controllers\SearchController;
 use Illuminate\Support\Facades\Route;
 
+Route::mailPreview();
 Route::get('/', HomeController::class)->name('home');
 
 Route::get('/maintenance', function () {
@@ -58,6 +59,12 @@ Route::prefix('/profile')->middleware('auth')->group(function () {
         ->whereUuid('order')
         ->middleware('throttle:10,1')
         ->name('profile.orders.cancel');
+
+    Route::get('/reconciliation', [ProfileController::class, 'reconciliation'])
+        ->name('profile.reconciliation');
+    Route::post('/reconciliation', [ProfileController::class, 'sendReconciliation'])
+        ->middleware('throttle:5,1')
+        ->name('profile.reconciliation.send');
 });
 
 Route::middleware('throttle:120,1')->group(function () {
