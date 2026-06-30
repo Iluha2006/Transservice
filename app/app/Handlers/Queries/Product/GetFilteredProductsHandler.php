@@ -5,9 +5,13 @@ declare(strict_types=1);
 namespace App\Handlers\Queries\Product;
 
 use App\Data\Product\GetFilteredProductsQueryData;
+use App\Data\Product\ProductData;
 use App\Queries\Product\GetFilteredProductsQuery;
 use App\Repositories\ProductRepository;
+use App\Services\OfferDataBuilder;
+use GeekCo\CommerceJson\Enums\CurrencyEnum;
 use GeekCo\CommerceJson\Handlers\Queries\QueryHandlerInterface;
+use GeekCo\CommerceJson\Models\Product;
 use GeekCo\CommerceJson\Queries\QueryInterface;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use InvalidArgumentException;
@@ -16,6 +20,7 @@ final readonly class GetFilteredProductsHandler implements QueryHandlerInterface
 {
     public function __construct(
         private ProductRepository $repository,
+        private OfferDataBuilder $offerDataBuilder,
     ) {}
 
     public function handle(QueryInterface $query): LengthAwarePaginator
@@ -39,6 +44,21 @@ final readonly class GetFilteredProductsHandler implements QueryHandlerInterface
             perPage: $query->perPage,
         );
 
-        return $this->repository->getFilteredProducts($data);
+        $paginator = $this->repository->getFilteredProducts($data);
+
+        $paginator->getCollection()->transform(fn (Product $product) => new ProductData(
+            id: $product->id,
+            offer_id: $product->first_offer_id,
+            name: $product->name,
+            article: $product->code,
+            supplier: $product->manufacturer_brand,
+            price: $product->min_price !== null ? (float) $product->min_price : 0,
+            stock: $product->total_stock !== null ? (int) $product->total_stock : 0,
+            delivery_days: (int) config('shop.default_delivery_days', 3),
+            currency: CurrencyEnum::RUB->value,
+            offers: $this->offerDataBuilder->buildProductOffersOnly($product),
+        ));
+
+        return $paginator;
     }
 }
