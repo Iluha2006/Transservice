@@ -8,20 +8,7 @@ export interface Product {
     stock: number;
     delivery_days: number;
     currency: string;
-}
-
-export interface PaginationMeta {
-    current_page: number;
-    last_page: number;
-    total: number;
-    per_page: number;
-    from: number | null;
-    to: number | null;
-}
-
-export interface PaginationLinks {
-    prev: string | null;
-    next: string | null;
+    offers: OfferItem[];
 }
 
 export interface ProductSpec {
@@ -114,10 +101,19 @@ export interface ProductDetail {
 }
 
 export interface PaginatedResponse<T> {
-    path: string;
+    current_page: number;
     data: T[];
-    meta: PaginationMeta;
-    links: PaginationLinks;
+    first_page_url: string | null;
+    from: number | null;
+    last_page: number;
+    last_page_url: string | null;
+    links: Array<{ url: string | null; label: string; active: boolean }>;
+    next_page_url: string | null;
+    path: string;
+    per_page: number;
+    prev_page_url: string | null;
+    to: number | null;
+    total: number;
 }
 
 

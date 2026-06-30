@@ -3,9 +3,8 @@ import {appRoutes} from '@/lib/app-routes';
 import type {ProductFilters} from '@/types/filters';
 
 export const productApi = {
-
-
     applyFilters: (filters: ProductFilters) => {
+        router.cancelAll();
         router.get(
             appRoutes.productsFilter.url(),
             {...filters, page: 1},
@@ -17,8 +16,8 @@ export const productApi = {
         );
     },
 
-
     goToPage: (page: number, currentFilters: ProductFilters) => {
+        router.cancelAll();
         router.get(
             appRoutes.productsFilter.url(),
             {...currentFilters, page},
@@ -30,8 +29,8 @@ export const productApi = {
         );
     },
 
-
     resetFilters: () => {
+        router.cancelAll();
         router.get(
             appRoutes.products.url(),
             {},

@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers;
 
-use App\Data\Product\ProductData;
 use App\Http\Requests\ProductFilterRequest;
 use App\Queries\Product\GetFilteredProductsQuery;
 use App\Queries\Product\GetProductDetailQuery;
@@ -13,7 +12,6 @@ use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Support\Str;
 use Inertia\Inertia;
 use Inertia\Response;
-use Spatie\LaravelData\PaginatedDataCollection;
 
 class ProductController extends Controller
 {
@@ -29,7 +27,7 @@ class ProductController extends Controller
         $products = $this->queryBus->ask($query);
 
         return Inertia::render('Products/Index', [
-            'products' => Inertia::defer(fn () => ProductData::collect($products, PaginatedDataCollection::class)),
+            'products' => Inertia::defer(fn () => $products),
         ]);
     }
 
@@ -38,10 +36,8 @@ class ProductController extends Controller
     ): Response {
         $query = $this->buildQuery($request);
 
-        $products = $this->queryBus->ask($query);
-
         return Inertia::render('Products/Index', [
-            'products' => ProductData::collect($products, PaginatedDataCollection::class),
+            'products' => $this->queryBus->ask($query),
         ]);
     }
 
