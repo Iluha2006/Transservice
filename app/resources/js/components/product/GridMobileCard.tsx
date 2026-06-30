@@ -48,7 +48,7 @@ const GridMobileCard = memo(({ item, disableCart }: GridMobileCardProps) => {
                 </span>
             </div>
             <div className="flex items-center justify-between gap-2">
-                <span className={`text-xs font-medium ${(item.stock ?? 0) > 0 ? 'text-green-600' : 'text-ts-color-brand-red'}`}>
+                <span className={`text-xs font-medium ${(item.stock ?? 0) > 0 ? 'text-green-600' : 'text-ts-brand-red'}`}>
                     {item.stock > 0 ? `${item.stock} шт.` : 'Нет'}
                 </span>
                 <button

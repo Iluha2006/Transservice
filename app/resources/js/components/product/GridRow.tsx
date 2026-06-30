@@ -54,7 +54,7 @@ const GridRow = memo(({ item, isEven, disableCart }: GridRowProps) => {
                 </span>
             </td>
             <td className="px-4 py-3 text-center w-[70px]">
-                <span className={`text-sm font-medium ${(item.stock ?? 0) > 0 ? 'text-green-600' : 'text-ts-color-brand-red'}`}>
+                <span className={`text-sm font-medium ${(item.stock ?? 0) > 0 ? 'text-green-600' : 'text-ts-brand-red'}`}>
                     {item.stock > 0 ? `${item.stock} шт.` : 'Нет'}
                 </span>
             </td>
