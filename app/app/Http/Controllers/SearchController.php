@@ -37,8 +37,13 @@ class SearchController extends Controller
         $allowedPerPage = [15, 25, 50];
         $perPage = in_array($perPage, $allowedPerPage, true) ? $perPage : 15;
 
+        $searchType = $request->input('search_type');
+        $allowedSearchTypes = ['exact_number', 'starts_with_number', 'by_name'];
+        $searchType = in_array($searchType, $allowedSearchTypes, true) ? $searchType : null;
+
         return Inertia::render('search', [
             'query' => $validated['q'],
+            'search_type' => $searchType,
             'sort_by' => $sortBy,
             'sort_dir' => $sortDir,
             'per_page' => $perPage,
@@ -48,17 +53,19 @@ class SearchController extends Controller
                 (int) $request->input('page', 1),
                 $sortBy,
                 $sortDir,
+                $searchType,
             )),
         ]);
     }
 
-    private function fetchResults(string $query, int $perPage, int $page, ?string $sortBy, ?string $sortDir): SearchResultData
+    private function fetchResults(string $query, int $perPage, int $page, ?string $sortBy, ?string $sortDir, ?string $searchType = null): SearchResultData
     {
         $queryObj = new SearchProductsQuery(
             query: $query,
             perPage: $perPage,
             sort_by: $sortBy,
             sort_dir: $sortDir,
+            searchType: $searchType,
         );
 
         /** @var LengthAwarePaginator $paginator */
