@@ -9,19 +9,7 @@ import type {SearchType} from '@/components/SearchBar';
 import { SearchGrid } from '@/components/SearchGrid';
 import { appRoutes } from '@/lib/app-routes';
 
-interface SearchProduct {
-    id: string;
-    name: string;
-    code: string | null;
-    barcode: string | null;
-    brand: string | null;
-    category: string | null;
-    image: string | null;
-    min_price: number | null;
-    in_stock: boolean;
-    stock_quantity: number;
-    offer_id: string | null;
-}
+import type { SearchProduct } from '@/types/search';
 
 interface SearchResult {
     query: string;
@@ -32,6 +20,7 @@ interface SearchResult {
         has_next: boolean;
     };
     items: SearchProduct[];
+    analogues: SearchProduct[];
 }
 
 interface Props {
@@ -159,10 +148,8 @@ export default function SearchResults({ query, search_type, products, sort_by, s
 
                                 <SearchGrid
                                     items={products.items}
-                                    sortFields={sortFields}
-                                    sortBy={sort_by}
-                                    sortDir={sort_dir}
-                                    onSort={handleSort}
+                                    analogues={products.analogues}
+                                    searchType={currentSearchType}
                                 />
 
                                 <div className="mt-6">

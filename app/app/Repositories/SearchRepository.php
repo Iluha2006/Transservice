@@ -24,7 +24,12 @@ class SearchRepository
         $table = $this->model->getTable();
 
         $baseQuery = $this->model
-            ->with('category')
+            ->with([
+                'category',
+                'offers.product',
+                'offers.prices.priceType',
+                'offers.stocks.warehouse',
+            ])
             ->where('is_active', true);
 
         $baseQuery = $this->applySearchType($baseQuery, $query, $searchTerm, $searchType);
@@ -55,6 +60,21 @@ class SearchRepository
         ]);
 
         return $baseQuery->paginate($perPage);
+    }
+
+    public function findWithAnalogue(string $id): ?Product
+    {
+        return $this->model
+            ->with([
+                'offers.product',
+                'offers.prices.priceType',
+                'offers.stocks.warehouse',
+                'analogues' => fn ($q) => $q->where('is_active', true),
+                'analogues.offers.product',
+                'analogues.offers.prices.priceType',
+                'analogues.offers.stocks.warehouse',
+            ])
+            ->find($id);
     }
 
     private function applySearchType(Builder $query, string $rawQuery, string $searchTerm, ?string $searchType): Builder

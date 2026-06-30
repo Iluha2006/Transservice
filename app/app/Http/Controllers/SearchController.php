@@ -6,9 +6,12 @@ namespace App\Http\Controllers;
 
 use App\Data\Search\SearchProductData;
 use App\Data\Search\SearchResultData;
+use App\Queries\Product\GetProductAnalogueQuery;
 use App\Queries\SearchProductsQuery;
+use App\Services\OfferDataBuilder;
 use GeekCo\CommerceJson\Bus\QueryBusInterface;
 use GeekCo\CommerceJson\Data\PaginationData;
+use GeekCo\CommerceJson\Models\Product;
 use Illuminate\Http\Request;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Inertia\Inertia;
@@ -18,6 +21,7 @@ class SearchController extends Controller
 {
     public function __construct(
         private readonly QueryBusInterface $queryBus,
+        private readonly OfferDataBuilder $offerDataBuilder,
     ) {}
 
     public function __invoke(Request $request): Response
@@ -50,7 +54,6 @@ class SearchController extends Controller
             'products' => Inertia::defer(fn () => $this->fetchResults(
                 $validated['q'],
                 $perPage,
-                (int) $request->input('page', 1),
                 $sortBy,
                 $sortDir,
                 $searchType,
@@ -58,7 +61,7 @@ class SearchController extends Controller
         ]);
     }
 
-    private function fetchResults(string $query, int $perPage, int $page, ?string $sortBy, ?string $sortDir, ?string $searchType = null): SearchResultData
+    private function fetchResults(string $query, int $perPage, ?string $sortBy, ?string $sortDir, ?string $searchType = null): SearchResultData
     {
         $queryObj = new SearchProductsQuery(
             query: $query,
@@ -71,20 +74,12 @@ class SearchController extends Controller
         /** @var LengthAwarePaginator $paginator */
         $paginator = $this->queryBus->ask($queryObj);
 
-        $items = $paginator->getCollection()->map(function ($product) {
-            return new SearchProductData(
-                id: $product->id,
-                name: $product->name,
-                code: $product->code,
-                barcode: $product->barcode,
-                brand: $product->manufacturer_brand,
-                category: $product->category?->name,
-                min_price: $product->min_price !== null ? (float) $product->min_price : null,
-                in_stock: (int) ($product->total_stock ?? 0) > 0,
-                stock_quantity: max(0, (int) ($product->total_stock ?? 0)),
-                offer_id: $product->first_offer_id,
-            );
-        })->values()->all();
+        $analogues = $this->loadAnalogues($paginator, $searchType);
+
+        $items = $paginator->getCollection()
+            ->map(fn (Product $product) => $this->mapToSearchProductData($product))
+            ->values()
+            ->all();
 
         return new SearchResultData(
             query: $query,
@@ -95,6 +90,49 @@ class SearchController extends Controller
                 has_next: $paginator->hasMorePages(),
             ),
             items: $items,
+            analogues: $analogues,
+        );
+    }
+
+    /** @return SearchProductData[] */
+    private function loadAnalogues(LengthAwarePaginator $paginator, ?string $searchType): array
+    {
+        if ($searchType !== 'exact_number') {
+            return [];
+        }
+
+        $firstProduct = $paginator->getCollection()->first();
+
+        if ($firstProduct === null) {
+            return [];
+        }
+
+        $analogueProduct = $this->queryBus->ask(new GetProductAnalogueQuery($firstProduct->id));
+
+        if ($analogueProduct === null) {
+            return [];
+        }
+
+        return $analogueProduct->analogues
+            ->map(fn (Product $a) => $this->mapToSearchProductData($a))
+            ->values()
+            ->all();
+    }
+
+    private function mapToSearchProductData(Product $product): SearchProductData
+    {
+        return new SearchProductData(
+            id: $product->id,
+            name: $product->name,
+            code: $product->code,
+            barcode: $product->barcode,
+            brand: $product->manufacturer_brand,
+            category: $product->category?->name,
+            min_price: $product->min_price !== null ? (float) $product->min_price : null,
+            in_stock: (int) ($product->total_stock ?? 0) > 0,
+            stock_quantity: max(0, (int) ($product->total_stock ?? 0)),
+            offer_id: $product->first_offer_id,
+            offers: $this->offerDataBuilder->buildProductOffersOnly($product),
         );
     }
 }
