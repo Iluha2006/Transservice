@@ -5,7 +5,7 @@ return [
      * By default, the overlay will only be shown and mail will only be stored
      * when the application is in debug mode.
      */
-    'enabled' => env('MAIL_PREVIEW_ENABLED', env('APP_DEBUG', false)),
+    'enabled' => env('APP_DEBUG', false),
 
     /*
      * All mails will be stored in the given directory.
@@ -14,9 +14,8 @@ return [
 
     /*
      * This option determines how long generated preview files will be kept.
-     * Set to a high value (e.g. 30 days) to keep previews available for review.
      */
-    'maximum_lifetime_in_seconds' => 60 * 60 * 24 * 30, // 30 days
+    'maximum_lifetime_in_seconds' => 60,
 
     /*
      * When enabled, a link to mail will be added to the response

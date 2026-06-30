@@ -21,12 +21,15 @@ interface ProfileSidebarProps {
 }
 
 export function ProfileSidebar({activePath}: ProfileSidebarProps) {
+    const ordersBase = appRoutes.profileOrders.url();
+
     return (
         <aside className="lg:w-64 shrink-0">
             <nav className="bg-white rounded-lg shadow-sm overflow-hidden">
                 {tabs.map((tab) => {
                     const Icon = tab.icon;
-                    const isActive = tab.href === activePath;
+                    const isActive = tab.href === activePath
+                        || (tab.href.startsWith(ordersBase) && activePath.startsWith(ordersBase));
 
                     return (
                         <Link

@@ -23,8 +23,7 @@ export default function ProfileReconciliation() {
                         <ProfileSidebar activePath={appRoutes.profileReconciliation.url()}/>
 
                         <div className="flex-1 min-w-0">
-                          
-<div className="bg-white rounded-lg shadow-sm p-6 sm:p-8">
+                            <div className="bg-white rounded-lg shadow-sm p-6 sm:p-8">
                                 <h2 className="text-xl font-semibold text-ts-text-primary mb-6 flex items-center gap-2">
                                     <FileText className="w-5 h-5 text-ts-brand-blue shrink-0"/>
                                     Акт сверки 

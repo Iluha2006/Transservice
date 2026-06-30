@@ -1,16 +1,8 @@
-import {Calendar, Phone, Mail, Send, CheckCircle2} from 'lucide-react';
-import {useState} from 'react';
+import {Calendar, Phone, Mail, Send, X} from 'lucide-react';
+import type {LucideIcon} from 'lucide-react';
+import {useState, useRef, useEffect} from 'react';
 import InputError from '@/components/input-error';
 import PhoneInput from '@/components/phone-input';
-import {
-    AlertDialog,
-    AlertDialogContent,
-    AlertDialogHeader,
-    AlertDialogTitle,
-    AlertDialogDescription,
-    AlertDialogFooter,
-    AlertDialogAction,
-} from '@/components/ui/alert-dialog';
 import {useReconciliationForm} from '@/hooks/useReconciliationForm';
 import type {ReconciliationProfileData} from '@/types/reconciliation';
 
@@ -19,7 +11,7 @@ interface ReconciliationFormProps {
 }
 
 function InputField({icon: Icon, label, error, ...props}: {
-    icon: typeof Calendar;
+    icon: LucideIcon;
     label: string;
     error?: string;
 } & React.InputHTMLAttributes<HTMLInputElement>) {
@@ -45,6 +37,66 @@ function CounterpartyInfo({name, inn}: {name: string; inn: string | null}) {
         <div className="bg-gray-50 rounded-lg p-4 text-sm text-ts-text-secondary space-y-1">
             <p><span className="font-medium text-ts-text-primary">Контрагент:</span> {name}</p>
             {inn && <p><span className="font-medium text-ts-text-primary">ИНН:</span> {inn}</p>}
+        </div>
+    );
+}
+
+function SuccessModal({onClose}: {onClose: () => void}) {
+    const modalRef = useRef<HTMLDivElement>(null);
+
+    useEffect(() => {
+        const handleClickOutside = (event: MouseEvent) => {
+            if (modalRef.current && !modalRef.current.contains(event.target as Node)) {
+                onClose();
+            }
+        };
+        const handleEscape = (event: KeyboardEvent) => {
+            if (event.key === 'Escape') {
+                onClose();
+            }
+        };
+
+        document.addEventListener('mousedown', handleClickOutside);
+        document.addEventListener('keydown', handleEscape);
+        document.body.style.overflow = 'hidden';
+
+        return () => {
+            document.removeEventListener('mousedown', handleClickOutside);
+            document.removeEventListener('keydown', handleEscape);
+            document.body.style.overflow = 'unset';
+        };
+    }, [onClose]);
+
+    return (
+        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-[300] p-4">
+            <div
+                ref={modalRef}
+                className="bg-white rounded-xl shadow-ts-lg w-full max-w-md relative animate-in fade-in zoom-in duration-200"
+            >
+                <button
+                    onClick={onClose}
+                    className="absolute top-4 right-4 z-10 text-ts-text-secondary hover:text-ts-text-primary transition-colors"
+                    aria-label="Закрыть"
+                >
+                    <X className="w-5 h-5"/>
+                </button>
+
+                <div className="p-6">
+                    <h2 className="text-lg font-semibold text-ts-text-primary mb-2">Запрос отправлен</h2>
+                    <p className="text-sm text-ts-text-secondary">
+                        Запрос на формирование акта сверки взаиморасчётов отправлен в бухгалтерию.
+                        Акт будет сформирован и отправлен на указанный email.
+                    </p>
+                </div>
+                <div className="px-6 pb-6">
+                    <button
+                        onClick={onClose}
+                        className="w-full bg-ts-brand-blue text-white font-medium py-2.5 rounded-lg hover:bg-ts-brand-blue-hover transition-colors"
+                    >
+                        Хорошо
+                    </button>
+                </div>
+            </div>
         </div>
     );
 }
@@ -124,28 +176,9 @@ export function ReconciliationForm({profile}: ReconciliationFormProps) {
                 </button>
             </form>
 
-            <AlertDialog open={showSuccess} onOpenChange={setShowSuccess}>
-                <AlertDialogContent>
-                    <AlertDialogHeader>
-                        <div className="flex items-center gap-3">
-                            <CheckCircle2 className="w-6 h-6 text-green-500 shrink-0"/>
-                            <AlertDialogTitle>Запрос отправлен</AlertDialogTitle>
-                        </div>
-                        <AlertDialogDescription className="mt-2">
-                            Запрос на формирование акта сверки взаиморасчётов отправлен в бухгалтерию.
-                            Акт будет сформирован и отправлен на указанный email.
-                        </AlertDialogDescription>
-                    </AlertDialogHeader>
-                    <AlertDialogFooter>
-                        <AlertDialogAction
-                            onClick={() => setShowSuccess(false)}
-                            className="bg-ts-brand-blue text-white hover:bg-ts-brand-blue-hover border-0"
-                        >
-                            Хорошо
-                        </AlertDialogAction>
-                    </AlertDialogFooter>
-                </AlertDialogContent>
-            </AlertDialog>
+            {showSuccess && (
+                <SuccessModal onClose={() => setShowSuccess(false)}/>
+            )}
         </>
     );
 }

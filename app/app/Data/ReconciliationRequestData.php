@@ -13,44 +13,40 @@ use Spatie\LaravelData\Attributes\Validation\Max;
 use Spatie\LaravelData\Attributes\Validation\Nullable;
 use Spatie\LaravelData\Attributes\Validation\Required;
 use Spatie\LaravelData\Attributes\Validation\StringType;
-use Spatie\LaravelData\Attributes\Validation\Unique;
 use Spatie\LaravelData\Data;
-use Spatie\LaravelData\Support\Validation\References\AuthenticatedUserReference;
 
 final class ReconciliationRequestData extends Data
 {
     public function __construct(
         #[Required, StringType, Date, DateFormat('Y-m-d'), BeforeOrEqual('today')]
-        public string $date_from,
+        public readonly string $date_from,
 
         #[Required, StringType, Date, DateFormat('Y-m-d'), AfterOrEqual('date_from'), BeforeOrEqual('today')]
-        public string $date_to,
+        public readonly string $date_to,
 
         #[Required, StringType, Email]
-        public string $email,
+        public readonly string $email,
 
         #[Nullable, StringType, Max(20)]
-        public ?string $phone = null,
+        public readonly ?string $phone = null,
 
-        public ?string $user_id = null,
-        public ?string $counterparty_id = null,
+        public readonly ?string $user_id = null,
+        public readonly ?string $counterparty_id = null,
 
-        public ?string $user_name = null,
-        public ?string $user_lastname = null,
-        public ?string $user_patronymic = null,
+        public readonly ?string $user_name = null,
+        public readonly ?string $user_lastname = null,
+        public readonly ?string $user_patronymic = null,
 
-        
+        public readonly ?string $counterparty_name = null,
+        public readonly ?string $counterparty_legal_address_full = null,
 
-        public ?string $counterparty_name = null,
-        public ?string $counterparty_short_name = null,
-        public ?string $counterparty_legal_address_full = null,
+        public readonly ?string $counterparty_inn = null,
 
-        public ?string $counterparty_inn =null, 
+        public readonly ?string $counterparty_kpp = null,
 
-          public ?string $counterparty_kpp =null, 
+        public readonly ?string $counterparty_ogrn = null,
 
-
-    ) {      }
+    ) {}
 
     public function getUserFullName(): string
     {

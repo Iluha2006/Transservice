@@ -9,12 +9,9 @@ interface UseReconciliationFormOptions {
 }
 
 function getDefaults(defaultEmail: string, defaultPhone: string | null) {
-    const today = new Date().toISOString().split('T')[0];
-    const firstDayOfYear = new Date(new Date().getFullYear(), 0, 1).toISOString().split('T')[0];
-
     return {
-        date_from: firstDayOfYear,
-        date_to: today,
+        date_from: '',
+        date_to: '',
         email: defaultEmail,
         phone: defaultPhone ?? null,
     };

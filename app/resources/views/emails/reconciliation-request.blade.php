@@ -8,7 +8,6 @@
 
 <x-mail::panel>
 **Наименование:** {{ $data->counterparty_name }}<br>
-**Краткое наименование:** {{ $data->counterparty_short_name }}<br>
 @if($data->counterparty_legal_address_full)
 **Юридический адрес:** {{ $data->counterparty_legal_address_full }}<br>
 @endif
@@ -16,8 +15,12 @@
 **ИНН:** {{ $data->counterparty_inn }}<br>
 @endif
 @if($data->counterparty_kpp)
-**КПП:** {{ $data->counterparty_kpp }}
+**КПП:** {{ $data->counterparty_kpp }}<br>
 @endif
+@if($data->counterparty_ogrn)
+**ОГРН:** {{ $data->counterparty_ogrn }}<br>
+@endif
+
 </x-mail::panel>
 
 <x-mail::panel>

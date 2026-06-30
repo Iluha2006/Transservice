@@ -134,9 +134,26 @@ class ProfileController extends Controller
 
     public function sendReconciliation(Request $request): RedirectResponse
     {
-        $data = ReconciliationRequestData::validateAndCreate($request->all());
+        $user = $request->user()->load('counterparty');
 
-        $this->commandBus->dispatch(new CreateReconciliationRequestCommand($data));
+        $data = ReconciliationRequestData::validateAndCreate([
+            ...$request->all(),
+            'user_id' => (string) $user->id,
+            'counterparty_id' => (string) ($user->counterparty?->id ?? ''),
+            'user_name' => $user->name,
+            'user_lastname' => $user->lastname,
+            'user_patronymic' => $user->patronymic,
+            'counterparty_name' => $user->counterparty?->name,
+            'counterparty_legal_address_full' => $user->counterparty?->legal_address_full,
+            'counterparty_inn' => $user->counterparty?->inn,
+            'counterparty_kpp' => $user->counterparty?->kpp,
+            'counterparty_ogrn' => $user->counterparty?->ogrn,
+        ]);
+
+        $this->commandBus->dispatch(new CreateReconciliationRequestCommand(
+            user: $user,
+            data: $data,
+        ));
 
         return redirect()->back()->with('success', 'Запрос на акт сверки отправлен в бухгалтерию');
     }
