@@ -48,15 +48,16 @@ export default function SearchResults({ query, search_type, products, sort_by, s
     const currentPerPage = per_page ?? 15;
 
     const currentSearchType = search_type ?? 'exact_number';
+    const showSort = currentSearchType !== 'exact_number';
 
     function buildSearchParams(overrides: Record<string, string | number | undefined | null>): Record<string, string | number> {
         const params: Record<string, string | number> = {q: query, search_type: currentSearchType};
 
-        if (sort_by) {
+        if (sort_by && showSort) {
             params.sort_by = sort_by;
         }
 
-        if (sort_dir) {
+        if (sort_dir && showSort) {
             params.sort_dir = sort_dir;
         }
 
@@ -137,10 +138,10 @@ export default function SearchResults({ query, search_type, products, sort_by, s
                                 </p>
 
                                 <GridToolbar
-                                    sortFields={sortFields}
-                                    sortBy={sort_by}
-                                    sortDir={sort_dir}
-                                    onSort={handleSort}
+                                    sortFields={showSort ? sortFields : undefined}
+                                    sortBy={showSort ? sort_by : null}
+                                    sortDir={showSort ? sort_dir : null}
+                                    onSort={showSort ? handleSort : undefined}
                                     perPage={currentPerPage}
                                     perPageOptions={perPageOptions}
                                     onPerPageChange={handlePerPageChange}
@@ -150,6 +151,9 @@ export default function SearchResults({ query, search_type, products, sort_by, s
                                     items={products.items}
                                     analogues={products.analogues}
                                     searchType={currentSearchType}
+                                    sortBy={showSort ? sort_by : null}
+                                    sortDir={showSort ? sort_dir : null}
+                                    onSort={showSort ? handleSort : undefined}
                                 />
 
                                 <div className="mt-6">
@@ -157,21 +161,14 @@ export default function SearchResults({ query, search_type, products, sort_by, s
                                         currentPage={products.pagination.page}
                                         lastPage={Math.max(1, Math.ceil(products.pagination.total / products.pagination.limit))}
                                         getPageHref={(page) => {
-                                            const params = new URLSearchParams({q: products.query, search_type: currentSearchType, page: String(page)});
+                                            const params = buildSearchParams({page});
+                                            const qs = new URLSearchParams();
 
-                                            if (sort_by) {
-params.set('sort_by', sort_by);
-}
+                                            for (const [k, v] of Object.entries(params)) {
+                                                qs.set(k, String(v));
+                                            }
 
-                                            if (sort_dir) {
-params.set('sort_dir', sort_dir);
-}
-
-                                            if (currentPerPage !== 15) {
-params.set('per_page', String(currentPerPage));
-}
-
-                                            return `${appRoutes.search.url()}?${params.toString()}`;
+                                            return `${appRoutes.search.url()}?${qs.toString()}`;
                                         }}
                                     />
                                 </div>
