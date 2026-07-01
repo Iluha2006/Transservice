@@ -3,12 +3,14 @@
 namespace App\Providers;
 
 use App\Handlers\Queries\Product\GetFilteredProductsHandler;
+use App\Handlers\Queries\Product\GetProductAnalogueHandler;
 use App\Handlers\Queries\Product\GetProductDetailHandler;
 use App\Handlers\Queries\SearchProductsHandler;
 use App\Handlers\Queries\User\GetOrderDetailHandler;
 use App\Handlers\Queries\User\GetUserOrdersHandler;
 use App\Listeners\ProductCacheInvalidator;
 use App\Queries\Product\GetFilteredProductsQuery;
+use App\Queries\Product\GetProductAnalogueQuery;
 use App\Queries\Product\GetProductDetailQuery;
 use App\Queries\SearchProductsQuery;
 use App\Queries\User\GetOrderDetailQuery;
@@ -60,6 +62,11 @@ class AppServiceProvider extends ServiceProvider
         $bus->register(
             GetProductDetailQuery::class,
             fn ($query) => $this->app->make(GetProductDetailHandler::class)->handle($query),
+        );
+
+        $bus->register(
+            GetProductAnalogueQuery::class,
+            fn ($query) => $this->app->make(GetProductAnalogueHandler::class)->handle($query),
         );
 
         $bus->register(

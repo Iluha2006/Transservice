@@ -22,6 +22,7 @@ WORKDIR /builder
 
 COPY /app/package.json ./
 COPY /app/package-lock.json ./
+COPY /app/.npmrc ./
 
 RUN npm ci --prefer-offline
 

@@ -14,5 +14,7 @@ class SearchResultData extends Data
         public PaginationData $pagination,
         /** @var SearchProductData[] */
         public array $items = [],
+        /** @var SearchProductData[] */
+        public array $analogues = [],
     ) {}
 }

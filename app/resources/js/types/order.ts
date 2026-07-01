@@ -1,3 +1,5 @@
+import type {OrderDeliveryInfo} from '@/types/delivery';
+
 export interface OrderItemData {
     product_name: string;
     product_code: string | null;
@@ -29,6 +31,7 @@ export interface OrderData {
     items_count: number;
     total: number;
     can_cancel: boolean;
+    delivery: OrderDeliveryInfo | null;
 }
 
 export interface LinkedDocumentData {
@@ -41,8 +44,6 @@ export interface LinkedDocumentData {
 
 export interface OrderDetailData extends OrderData {
     updated_at: string;
-    delivery_type: string | null;
-    delivery_method_name: string | null;
     delivery_tracking_number: string | null;
     delivery_cost: number;
     payment_type: string | null;

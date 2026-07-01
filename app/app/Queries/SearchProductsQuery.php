@@ -13,5 +13,6 @@ class SearchProductsQuery extends Query
         public int $perPage = 20,
         public ?string $sort_by = null,
         public ?string $sort_dir = null,
+        public ?string $searchType = null,
     ) {}
 }

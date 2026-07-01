@@ -7,23 +7,22 @@ namespace App\Handlers\Queries\Product;
 use App\Data\Product\CustomAttributeData;
 use App\Data\Product\ManufacturerData;
 use App\Data\Product\OfferItemData;
-use App\Data\Product\PriceTypeData;
 use App\Data\Product\ProductComponentData;
 use App\Data\Product\ProductDetailData;
 use App\Data\Product\ProductSpecData;
 use App\Data\Product\ProductVariantData;
 use App\Queries\Product\GetProductDetailQuery;
 use App\Repositories\ProductDetailRepository;
+use App\Services\OfferDataBuilder;
 use GeekCo\CommerceJson\Handlers\Queries\QueryHandlerInterface;
-use GeekCo\CommerceJson\Models\Offer;
 use GeekCo\CommerceJson\Models\Product;
-use GeekCo\CommerceJson\Models\Stock;
 use GeekCo\CommerceJson\Queries\QueryInterface;
 
 final readonly class GetProductDetailHandler implements QueryHandlerInterface
 {
     public function __construct(
         private ProductDetailRepository $repository,
+        private OfferDataBuilder $offerDataBuilder,
     ) {}
 
     public function handle(QueryInterface $query): mixed
@@ -32,7 +31,7 @@ final readonly class GetProductDetailHandler implements QueryHandlerInterface
 
         $product = $this->repository->findWithDetail($query->id);
 
-        $offers = $this->buildOffers($product);
+        $offers = $this->offerDataBuilder->buildOffers($product);
         $priceData = $this->getBestPrice($offers);
         $stockTotal = $this->getTotalStock($product);
 
@@ -87,88 +86,6 @@ final readonly class GetProductDetailHandler implements QueryHandlerInterface
         }
 
         return $name['ru'] ?? $name['en'] ?? (string) json_encode($name);
-    }
-
-    /** @return OfferItemData[] */
-    private function buildOffers(Product $product): array
-    {
-        $offers = [];
-
-        foreach ($product->offers as $offer) {
-            if ($offer->prices->isNotEmpty()) {
-                array_push($offers, ...$this->flattenOffer($offer));
-            }
-        }
-
-        foreach ($product->analogues as $analogue) {
-            foreach ($analogue->offers as $offer) {
-                if ($offer->prices->isNotEmpty()) {
-                    array_push($offers, ...$this->flattenOffer($offer));
-                }
-            }
-        }
-
-        return $offers;
-    }
-
-    /** @return OfferItemData[] */
-    private function flattenOffer(Offer $offer): array
-    {
-        if ($offer->stocks->isEmpty()) {
-            return [$this->mapOffer($offer, null)];
-        }
-
-        return $offer->stocks
-            ->map(fn (Stock $stock) => $this->mapOffer($offer, $stock))
-            ->values()
-            ->all();
-    }
-
-    private function mapOffer(Offer $offer, ?Stock $stock): OfferItemData
-    {
-        $price = $offer->prices->first();
-
-        $amount = (float) ($price?->price_with_discount_amount ?? $price?->price_amount ?? 0);
-        $discountPercent = $price !== null && $price->discount_percent !== null
-            ? (int) round((float) $price->discount_percent)
-            : null;
-
-        $stockQty = 0;
-        if ($stock !== null) {
-            $stockQty = (int) ((float) ($stock->quantity ?? 0) - (float) ($stock->quantity_reserved ?? 0));
-        }
-
-        $priceType = null;
-        if ($price !== null && $price->priceType !== null) {
-            $priceType = new PriceTypeData(
-                id: $price->priceType->id,
-                name: $price->priceType->name,
-                currency: $price->priceType->currency?->value,
-                description: $price->priceType->description,
-                is_default: $price->priceType->is_default ?? false,
-            );
-        }
-
-        return new OfferItemData(
-            id: $offer->id,
-            brand: $offer->product->manufacturer_brand ?? '',
-            article: $offer->product->code ?? '',
-            name: $offer->product->name,
-            price: $amount,
-            stock_quantity: max(0, $stockQty),
-            warehouse: $stock?->warehouse?->name,
-            warehouse_id: $stock?->warehouse_id,
-            warehouse_city: $stock?->warehouse?->address_city,
-            is_promo: $discountPercent !== null && $discountPercent > 0,
-            discount_percent: $discountPercent,
-            original_price: $discountPercent !== null && $discountPercent > 0
-                ? (float) ($price?->price_amount ?? 0)
-                : null,
-            price_type: $priceType,
-            min_quantity: $price !== null && $price->min_quantity !== null
-                ? (float) $price->min_quantity
-                : null,
-        );
     }
 
     /** @return array{price: ?float, original_price: ?float, discount_percent: ?int} */

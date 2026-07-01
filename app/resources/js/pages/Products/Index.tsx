@@ -1,6 +1,5 @@
 import type { PageProps } from '@inertiajs/core';
 import { Head, usePage } from '@inertiajs/react';
-import { ArrowUpDown, ArrowUp, ArrowDown } from 'lucide-react';
 import { useState } from 'react';
 import { Footer } from '@/components/Footer';
 import { GridSkeleton } from '@/components/GridSkeleton';
@@ -34,10 +33,10 @@ const Index = () => {
 
     const isLoading = !products;
 
-    const currentPage = products?.meta?.current_page ?? 1;
-    const totalPages = products?.meta?.last_page ?? 1;
-    const totalItems = products?.meta?.total ?? 0;
-    const perPage = products?.meta?.per_page ?? 15;
+    const currentPage = products?.current_page ?? 1;
+    const totalPages = products?.last_page ?? 1;
+    const totalItems = products?.total ?? 0;
+    const perPage = products?.per_page ?? 15;
     const sortBy = currentFilters.sort_by;
     const sortDir = currentFilters.sort_dir;
 
@@ -94,9 +93,11 @@ const Index = () => {
                 <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
                     <div className="mb-6">
                         <h1 className="text-3xl font-bold text-ts-text-primary">Ассортимент</h1>
-                        <p className="mt-2 text-ts-text-secondary">
-                            Найдено товаров: <span className="font-semibold">{totalItems}</span>
-                        </p>
+                        {!isLoading && (
+                            <p className="mt-2 text-ts-text-secondary">
+                                Найдено товаров: <span className="font-semibold">{totalItems}</span>
+                            </p>
+                        )}
                     </div>
 
                     <div>
@@ -115,25 +116,7 @@ const Index = () => {
                         {isLoading ? (
                             <GridSkeleton />
                         ) : (
-                            <ProductGrid
-                                products={products.data}
-                                sortFields={sortFields}
-                                onSort={handleSort}
-                                renderSortIcon={(field: string) => {
-                                    if (sortBy === field) {
-                                        return sortDir === 'desc' ? <ArrowDown className="w-4 h-4" /> : <ArrowUp className="w-4 h-4" />;
-                                    }
-
-                                    return <ArrowUpDown className="w-4 h-4 text-ts-text-secondary" />;
-                                }}
-                                renderSortClass={(field: string) => {
-                                    if (sortBy === field) {
-                                        return 'text-ts-brand-blue font-semibold';
-                                    }
-
-                                    return 'text-ts-text-secondary hover:text-ts-text-primary';
-                                }}
-                            />
+                            <ProductGrid products={products.data} sortBy={sortBy} sortDir={sortDir} onSort={handleSort} />
                         )}
 
                         {!isLoading && totalPages > 1 && (

@@ -5,22 +5,11 @@ import { GridSkeleton } from '@/components/GridSkeleton';
 import { GridToolbar } from '@/components/GridToolbar';
 import { Header } from '@/components/Header';
 import { Pagination } from '@/components/Pagination';
+import type {SearchType} from '@/components/SearchBar';
 import { SearchGrid } from '@/components/SearchGrid';
 import { appRoutes } from '@/lib/app-routes';
 
-interface SearchProduct {
-    id: string;
-    name: string;
-    code: string | null;
-    barcode: string | null;
-    brand: string | null;
-    category: string | null;
-    image: string | null;
-    min_price: number | null;
-    in_stock: boolean;
-    stock_quantity: number;
-    offer_id: string | null;
-}
+import type { SearchProduct } from '@/types/search';
 
 interface SearchResult {
     query: string;
@@ -31,10 +20,12 @@ interface SearchResult {
         has_next: boolean;
     };
     items: SearchProduct[];
+    analogues: SearchProduct[];
 }
 
 interface Props {
     query: string;
+    search_type?: SearchType | null;
     products?: SearchResult | null;
     sort_by?: string | null;
     sort_dir?: string | null;
@@ -51,10 +42,39 @@ const sortFields = [
 
 const perPageOptions = [15, 25, 50] as const;
 
-export default function SearchResults({ query, products, sort_by, sort_dir, per_page }: Props) {
+export default function SearchResults({ query, search_type, products, sort_by, sort_dir, per_page }: Props) {
     const { name } = usePage<{ name: string }>().props;
     const isLoading = !products;
     const currentPerPage = per_page ?? 15;
+
+    const currentSearchType = search_type ?? 'exact_number';
+    const showSort = currentSearchType !== 'exact_number';
+
+    function buildSearchParams(overrides: Record<string, string | number | undefined | null>): Record<string, string | number> {
+        const params: Record<string, string | number> = {q: query, search_type: currentSearchType};
+
+        if (sort_by && showSort) {
+            params.sort_by = sort_by;
+        }
+
+        if (sort_dir && showSort) {
+            params.sort_dir = sort_dir;
+        }
+
+        if (currentPerPage !== 15) {
+            params.per_page = currentPerPage;
+        }
+
+        const cleanOverrides: Record<string, string | number> = {};
+
+        for (const [key, value] of Object.entries(overrides)) {
+            if (value != null) {
+                cleanOverrides[key] = value;
+            }
+        }
+
+        return {...params, ...cleanOverrides};
+    }
 
     const handleSort = (field: string) => {
         const newSortDir = sort_by === field && sort_dir === 'asc' ? 'desc' : 'asc';
@@ -62,16 +82,16 @@ export default function SearchResults({ query, products, sort_by, sort_dir, per_
 
         router.get(
             appRoutes.search.url(),
-            { q: query, sort_by: newSortBy, sort_dir: newSortBy ? newSortDir : undefined, per_page: currentPerPage, page: 1 },
-            { preserveState: true, replace: true },
+            buildSearchParams({sort_by: newSortBy, sort_dir: newSortBy ? newSortDir : undefined, page: 1}),
+            {preserveState: true, replace: true},
         );
     };
 
     const handlePerPageChange = (newPerPage: number) => {
         router.get(
             appRoutes.search.url(),
-            { q: query, sort_by, sort_dir, per_page: newPerPage, page: 1 },
-            { preserveState: true, replace: true },
+            buildSearchParams({per_page: newPerPage, page: 1}),
+            {preserveState: true, replace: true},
         );
     };
 
@@ -82,10 +102,10 @@ export default function SearchResults({ query, products, sort_by, sort_dir, per_
                 <meta property="og:title" content={`Поиск: ${query} — ${name}`} />
                 <meta property="og:description" content={`Результаты поиска автозапчастей по запросу «${query}». Каталог оригинальных деталей для коммерческого транспорта.`} />
                 <meta property="og:type" content="website" />
-                <link rel="canonical" href={appRoutes.search.url() + '?q=' + encodeURIComponent(query)} />
+                <link rel="canonical" href={`${appRoutes.search.url()}?q=${encodeURIComponent(query)}&search_type=${currentSearchType}`} />
             </Head>
             <div className="min-h-screen bg-ts-bg-gray">
-                <Header query={query} />
+                <Header query={query} searchType={currentSearchType} />
 
                 <main className="min-h-screen bg-ts-bg-gray py-8">
                     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -118,10 +138,10 @@ export default function SearchResults({ query, products, sort_by, sort_dir, per_
                                 </p>
 
                                 <GridToolbar
-                                    sortFields={sortFields}
-                                    sortBy={sort_by}
-                                    sortDir={sort_dir}
-                                    onSort={handleSort}
+                                    sortFields={showSort ? sortFields : undefined}
+                                    sortBy={showSort ? sort_by : null}
+                                    sortDir={showSort ? sort_dir : null}
+                                    onSort={showSort ? handleSort : undefined}
                                     perPage={currentPerPage}
                                     perPageOptions={perPageOptions}
                                     onPerPageChange={handlePerPageChange}
@@ -129,10 +149,11 @@ export default function SearchResults({ query, products, sort_by, sort_dir, per_
 
                                 <SearchGrid
                                     items={products.items}
-                                    sortFields={sortFields}
-                                    sortBy={sort_by}
-                                    sortDir={sort_dir}
-                                    onSort={handleSort}
+                                    analogues={products.analogues}
+                                    searchType={currentSearchType}
+                                    sortBy={showSort ? sort_by : null}
+                                    sortDir={showSort ? sort_dir : null}
+                                    onSort={showSort ? handleSort : undefined}
                                 />
 
                                 <div className="mt-6">
@@ -140,21 +161,14 @@ export default function SearchResults({ query, products, sort_by, sort_dir, per_
                                         currentPage={products.pagination.page}
                                         lastPage={Math.max(1, Math.ceil(products.pagination.total / products.pagination.limit))}
                                         getPageHref={(page) => {
-                                            const params = new URLSearchParams({ q: products.query, page: String(page) });
+                                            const params = buildSearchParams({page});
+                                            const qs = new URLSearchParams();
 
-                                            if (sort_by) {
-params.set('sort_by', sort_by);
-}
+                                            for (const [k, v] of Object.entries(params)) {
+                                                qs.set(k, String(v));
+                                            }
 
-                                            if (sort_dir) {
-params.set('sort_dir', sort_dir);
-}
-
-                                            if (currentPerPage !== 15) {
-params.set('per_page', String(currentPerPage));
-}
-
-                                            return `${appRoutes.search.url()}?${params.toString()}`;
+                                            return `${appRoutes.search.url()}?${qs.toString()}`;
                                         }}
                                     />
                                 </div>

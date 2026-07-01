@@ -20,7 +20,7 @@ class ProductDetailRepository
                 'category',
                 'offers.prices.priceType',
                 'offers.stocks.warehouse',
-                'analogues',
+                'analogues' => fn ($q) => $q->where('is_active', true),
                 'analogues.offers.product',
                 'analogues.offers.prices.priceType',
                 'analogues.offers.stocks.warehouse',

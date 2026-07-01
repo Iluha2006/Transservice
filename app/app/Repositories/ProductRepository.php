@@ -27,7 +27,12 @@ class ProductRepository extends BaseRepository
     {
         $table = $this->model->getTable();
 
-        $query = $this->newQuery()->where('is_active', true);
+        $query = $this->newQuery()->where('is_active', true)
+            ->with([
+                'offers.product',
+                'offers.prices.priceType',
+                'offers.stocks.warehouse',
+            ]);
 
         $query = $this->applyFilters($query, $data);
         $query = $this->applySorting($query, $data->sort_by, $data->sort_dir, $table);

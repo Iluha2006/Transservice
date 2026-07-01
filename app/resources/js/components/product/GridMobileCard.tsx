@@ -3,6 +3,7 @@ import { ShoppingCart, Check } from 'lucide-react';
 import { useState, memo, useCallback } from 'react';
 import type { GridItemData } from '@/components/product/types';
 import { useAddToCart } from '@/hooks/useAddToCart';
+import { appRoutes } from '@/lib/app-routes';
 import { formatPrice } from '@/utils/format';
 
 interface GridMobileCardProps {
@@ -27,13 +28,13 @@ const GridMobileCard = memo(({ item, disableCart }: GridMobileCardProps) => {
 
     return (
         <div className="bg-white rounded-lg border border-ts-border-input p-4">
-            <Link href={`/products/${item.id}`} className="text-sm text-ts-text-primary line-clamp-2 mb-2 font-semibold hover:text-ts-brand-blue underline underline-offset-2 decoration-1 transition-colors block">
+            <Link href={appRoutes.productShow.url(item.id)} className="text-sm text-ts-text-primary line-clamp-2 mb-2 font-semibold hover:text-ts-brand-blue underline underline-offset-2 decoration-1 transition-colors block">
                 {item.name}
             </Link>
             <div className="flex items-center gap-2 mb-1">
                 <span className="text-xs text-ts-text-secondary">Арт.</span>
                 {item.article ? (
-                    <Link href={`/search?q=${encodeURIComponent(item.article)}`} className="font-mono text-xs font-medium text-ts-text-primary hover:text-ts-brand-blue underline underline-offset-2 decoration-1 transition-colors">
+                    <Link href={appRoutes.search.url({ query: { q: item.article } })} className="font-mono text-xs font-medium text-ts-text-primary hover:text-ts-brand-blue underline underline-offset-2 decoration-1 transition-colors">
                         {item.article}
                     </Link>
                 ) : (
@@ -47,7 +48,7 @@ const GridMobileCard = memo(({ item, disableCart }: GridMobileCardProps) => {
                 </span>
             </div>
             <div className="flex items-center justify-between gap-2">
-                <span className={`text-xs font-medium ${(item.stock ?? 0) > 0 ? 'text-green-600' : 'text-ts-color-brand-red'}`}>
+                <span className={`text-xs font-medium ${(item.stock ?? 0) > 0 ? 'text-green-600' : 'text-ts-brand-red'}`}>
                     {item.stock > 0 ? `${item.stock} шт.` : 'Нет'}
                 </span>
                 <button

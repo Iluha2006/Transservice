@@ -9,6 +9,6 @@ use GeekCo\CommerceJson\Queries\Query;
 final class GetTransportCompanyQuery extends Query
 {
     public function __construct(
-        public int $id,
+        public string $id,
     ) {}
 }

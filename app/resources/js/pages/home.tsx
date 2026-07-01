@@ -4,11 +4,11 @@ import { Header } from '@/components/Header';
 import { BrandLogos } from '@/components/home/BrandLogos';
 import { CategoryCards } from '@/components/home/CategoryCards';
 import { News } from '@/components/home/News';
-import type { PickupPointData } from '@/components/home/PickupPoints';
 import { PickupPoints } from '@/components/home/PickupPoints';
 import { Promotions } from '@/components/home/Promotions';
 import { WhyChooseUs } from '@/components/home/WhyChooseUs';
 import { appRoutes } from '@/lib/app-routes';
+import type { PickupPointData } from '@/types/pickupPoint';
 
 export default function Home() {
     const props = usePage<{name: string; pickupPoints: PickupPointData[]}>().props;

@@ -1,5 +1,6 @@
-import {Check, Copy, ShoppingCart} from 'lucide-react';
+import {Check, Package, ShoppingCart} from 'lucide-react';
 import {useMemo, useState} from 'react';
+import {CopyButton} from '@/components/product/OfferTableShared';
 import {useAddToCart} from '@/hooks/useAddToCart';
 import type {OfferItem} from '@/types/product';
 import {formatPrice, stockLabel} from '@/utils/format';
@@ -36,24 +37,6 @@ function useProductGroups(offers: OfferItem[]): ProductGroup[] {
 
         return [...groups.values()];
     }, [offers]);
-}
-
-function CopyButton({text}: { text: string }) {
-    const [copied, setCopied] = useState(false);
-
-    const copy = () => {
-        navigator.clipboard.writeText(text).then(() => {
-            setCopied(true);
-            setTimeout(() => setCopied(false), 1500);
-        }).catch(() => {});
-    };
-
-    return (
-        <button type="button" onClick={copy}
-                className="shrink-0 opacity-40 hover:opacity-100 transition-opacity" title="Копировать артикул">
-            {copied ? <Check className="w-3 h-3 text-green-600"/> : <Copy className="w-3 h-3 text-ts-text-secondary"/>}
-        </button>
-    );
 }
 
 function WarehouseRow({item, itemIdx, showProduct, rowSpan}: {
@@ -116,7 +99,7 @@ function WarehouseRow({item, itemIdx, showProduct, rowSpan}: {
             </td>
             <td className="py-2.5 px-3 text-xs whitespace-nowrap transition-colors hover:bg-[rgba(26,79,126,0.08)]">
                 <span
-                    className={item.stock_quantity > 0 ? 'text-green-700 font-medium' : 'text-ts-text-secondary'}>{stockLabel(item.stock_quantity)}</span>
+                    className={item.stock_quantity > 0 ? 'text-ts-brand-blue font-medium' : 'text-ts-text-secondary'}>{stockLabel(item.stock_quantity)}</span>
             </td>
             <td className="py-2.5 px-3 transition-colors hover:bg-[rgba(26,79,126,0.08)]">
                 <div className="flex items-center gap-1">
@@ -129,7 +112,7 @@ function WarehouseRow({item, itemIdx, showProduct, rowSpan}: {
                         </button>
                     </div>
                     <button onClick={handleAddToCart}
-                        className={`flex items-center justify-center gap-1.5 px-3 py-2 text-xs font-semibold text-white rounded whitespace-nowrap leading-none transition-colors w-[110px] ${adding ? 'bg-green-600' : 'bg-ts-brand-blue hover:bg-ts-brand-blue-hover'}`}>
+                        className={`flex items-center justify-center gap-1.5 px-3 py-2 text-xs font-semibold text-white rounded whitespace-nowrap leading-none transition-colors w-[110px] ${adding ? 'bg-ts-brand-red' : 'bg-ts-brand-blue hover:bg-ts-brand-blue-hover'}`}>
                         {adding ? <Check className="w-3 h-3 shrink-0"/> : <ShoppingCart className="w-3 h-3 shrink-0"/>}
                         <span className="w-[68px] inline-block text-center">{adding ? 'Добавлено' : 'В корзину'}</span>
                     </button>
@@ -163,12 +146,12 @@ function WarehouseCard({item}: { item: OfferItem }) {
                     )}
                 </div>
                 <span
-                    className={`text-sm ${item.stock_quantity > 0 ? 'text-green-700 font-semibold' : 'text-ts-text-secondary'}`}>
+                    className={`text-sm ${item.stock_quantity > 0 ? 'text-ts-brand-blue font-semibold' : 'text-ts-text-secondary'}`}>
                     {stockLabel(item.stock_quantity)}
                 </span>
             </div>
             <button onClick={handleAddToCart}
-                    className={`shrink-0 flex items-center justify-center gap-1.5 px-3 py-1.5 text-sm font-semibold text-white rounded transition-colors ml-3 w-[118px] ${adding ? 'bg-green-600' : 'bg-ts-brand-blue hover:bg-ts-brand-blue-hover'}`}>
+                    className={`shrink-0 flex items-center justify-center gap-1.5 px-3 py-1.5 text-sm font-semibold text-white rounded transition-colors ml-3 w-[118px] ${adding ? 'bg-ts-brand-red' : 'bg-ts-brand-blue hover:bg-ts-brand-blue-hover'}`}>
                 {adding ? <Check className="w-3.5 h-3.5 shrink-0"/> : <ShoppingCart className="w-3.5 h-3.5 shrink-0"/>}
                 <span className="w-[74px] inline-block text-center">{adding ? 'Добавлено' : 'В корзину'}</span>
             </button>
@@ -254,7 +237,24 @@ export function OffersTable({offers}: Props) {
     const remainingItems = totalItems - visibleItemsCount;
 
     if (offers.length === 0) {
-        return null;
+        return (
+            <section id="offers" className="mb-10">
+                <h2 className="text-xl font-semibold text-ts-text-primary mb-4">Все предложения и аналоги</h2>
+                <div className="flex flex-col items-center justify-center py-16 text-center">
+                    <Package className="w-16 h-16 text-ts-text-secondary mb-4" />
+                    <p className="text-ts-text-primary font-medium mb-2">Нет предложений</p>
+                    <p className="text-ts-text-secondary text-sm mb-6">Попробуйте изменить параметры поиска</p>
+                    {hasActiveFilters && (
+                        <button
+                            onClick={resetFilters}
+                            className="px-4 py-2 bg-ts-bg-gray text-ts-text-primary rounded-md hover:bg-gray-200 transition-colors text-sm"
+                        >
+                            Сбросить фильтры
+                        </button>
+                    )}
+                </div>
+            </section>
+        );
     }
 
     return (
@@ -305,7 +305,7 @@ export function OffersTable({offers}: Props) {
                     <thead>
                     <tr className="bg-ts-brand-blue text-white">
                         {['Производитель', 'Артикул', 'Наименование', 'Склад', 'Цена', 'Наличие', ''].map((col, i) => (
-                            <th key={i}
+                            <th key={i} scope="col"
                                 className="py-3 px-3 text-xs font-semibold text-left whitespace-nowrap">{col}</th>
                         ))}
                     </tr>
@@ -334,7 +334,7 @@ export function OffersTable({offers}: Props) {
 
             {remainingItems > 0 && (
                 <button onClick={() => setVisibleCount((c) => c + 5)}
-                        className="mt-4 w-full py-2.5 text-sm font-medium text-ts-text-primary border border-ts-border-input rounded-lg hover:bg-ts-bg-gray transition-colors">
+                        className="mt-4 w-full py-2.5 text-sm font-medium text-ts-text-primary border border-ts-border-input rounded-md hover:bg-ts-bg-gray transition-colors">
                     Загрузить ещё ({remainingItems})
                 </button>
             )}

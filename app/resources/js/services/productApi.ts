@@ -1,12 +1,12 @@
 import {router} from '@inertiajs/react';
+import {appRoutes} from '@/lib/app-routes';
 import type {ProductFilters} from '@/types/filters';
 
 export const productApi = {
-
-
     applyFilters: (filters: ProductFilters) => {
+        router.cancelAll();
         router.get(
-            '/products/filter',
+            appRoutes.productsFilter.url(),
             {...filters, page: 1},
             {
                 preserveState: true,
@@ -16,10 +16,10 @@ export const productApi = {
         );
     },
 
-
     goToPage: (page: number, currentFilters: ProductFilters) => {
+        router.cancelAll();
         router.get(
-            '/products/filter',
+            appRoutes.productsFilter.url(),
             {...currentFilters, page},
             {
                 preserveState: true,
@@ -29,10 +29,10 @@ export const productApi = {
         );
     },
 
-
     resetFilters: () => {
+        router.cancelAll();
         router.get(
-            '/products',
+            appRoutes.products.url(),
             {},
             {
                 preserveState: false,

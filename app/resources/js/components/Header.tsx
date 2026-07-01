@@ -3,6 +3,7 @@ import {User, Menu, X, Phone, LogOut, ShoppingCart} from "lucide-react";
 import {useState, useEffect, useRef} from "react";
 import type {SyntheticEvent} from "react";
 import {SearchBar} from '@/components/SearchBar';
+import type {SearchType} from '@/components/SearchBar';
 import {SocialIcons} from '@/components/SocialIcons';
 import {useCallbackModal, useAuthModal} from '@/contexts/modal-context';
 import {appRoutes} from '@/lib/app-routes';
@@ -11,9 +12,10 @@ import type {Auth} from '@/types/auth';
 
 interface HeaderProps {
     query?: string;
+    searchType?: SearchType;
 }
 
-export function Header({query = ''}: HeaderProps) {
+export function Header({query = '', searchType: initialSearchType}: HeaderProps) {
 
     const {company, auth, cartCount} = usePage<{company?: Record<string, string>; auth?: Auth; cartCount?: number}>().props;
 
@@ -29,6 +31,7 @@ export function Header({query = ''}: HeaderProps) {
 
     const [mobileOpen, setMobileOpen] = useState(false);
     const [searchQuery, setSearchQuery] = useState(query);
+    const [searchType, setSearchType] = useState<SearchType>(initialSearchType ?? 'exact_number');
     const [userMenuOpen, setUserMenuOpen] = useState(false);
     const userMenuRef = useRef<HTMLDivElement>(null);
     const callbackModal = useCallbackModal();
@@ -75,9 +78,26 @@ export function Header({query = ''}: HeaderProps) {
             return;
         }
 
-        router.visit('/search', {
+        router.visit(appRoutes.search.url(), {
             method: 'get',
-            data: {q: trimmed},
+            data: {q: trimmed, search_type: searchType},
+        });
+    }
+
+    function handleSearchTypeChange(type: SearchType) {
+        setSearchType(type);
+
+        const trimmed = searchQuery.trim();
+
+        if (trimmed.length === 0) {
+            return;
+        }
+
+        router.visit(appRoutes.search.url(), {
+            method: 'get',
+            data: {q: trimmed, search_type: type},
+            preserveState: true,
+            replace: true,
         });
     }
 
@@ -89,7 +109,7 @@ export function Header({query = ''}: HeaderProps) {
                     <div className="flex items-center justify-between gap-2 sm:gap-4 py-1.5 md:py-3">
                         {/* Logo */}
                         <Link
-                            href="/"
+                            href={appRoutes.home.url()}
                             className="flex items-center shrink-0"
                         >
                             <img
@@ -141,7 +161,7 @@ export function Header({query = ''}: HeaderProps) {
 
                             {isAuthenticated && (
                                 <Link
-                                    href="/cart"
+                                    href={appRoutes.cart.index.url()}
                                     className="relative flex items-center m-3 justify-center w-10 h-10 rounded-full hover:bg-ts-bg-gray transition-colors"
                                     title="Корзина"
                                 >
@@ -238,6 +258,8 @@ export function Header({query = ''}: HeaderProps) {
                         value={searchQuery}
                         onChange={setSearchQuery}
                         onSubmit={handleSearchSubmit}
+                        searchType={searchType}
+                        onSearchTypeChange={handleSearchTypeChange}
                     />
                 </div>
             </div>
