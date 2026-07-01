@@ -40,6 +40,7 @@ export interface OfferItem {
     original_price: number | null;
     price_type: PriceType | null;
     min_quantity: number | null;
+    unit_short_name?: string | null;
 }
 
 export interface Manufacturer {

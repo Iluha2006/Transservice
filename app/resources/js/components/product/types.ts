@@ -6,4 +6,5 @@ export interface GridItemData {
     price: number | null;
     stock: number;
     offer_id?: string | null;
+    unit_short_name?: string | null;
 }

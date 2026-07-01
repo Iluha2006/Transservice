@@ -19,6 +19,7 @@ class ProductData extends Data
         public int $stock,
         public int $delivery_days,
         public string $currency,
+        public ?string $unit_short_name = null,
         public array $offers = [],
     ) {}
 }

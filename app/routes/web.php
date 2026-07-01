@@ -6,6 +6,7 @@ use App\Http\Controllers\CheckoutController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\PasswordSetupController;
 use App\Http\Controllers\ProductController;
+use App\Http\Controllers\ProductRequestController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\RegisterController;
 use App\Http\Controllers\SearchController;
@@ -39,6 +40,10 @@ Route::post('/register', RegisterController::class)
 Route::post('/callback-request', CallbackRequestController::class)
     ->middleware('throttle:10,1')
     ->name('callback-request');
+
+Route::post('/product-request', ProductRequestController::class)
+    ->middleware(['auth', 'throttle:10,1'])
+    ->name('product-request');
 
 Route::get('/password/setup', [PasswordSetupController::class, 'create'])
     ->name('password.setup');

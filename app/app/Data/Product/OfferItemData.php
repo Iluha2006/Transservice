@@ -23,5 +23,6 @@ class OfferItemData extends Data
         public ?float $original_price = null,
         public ?PriceTypeData $price_type = null,
         public ?float $min_quantity = null,
+        public ?string $unit_short_name = null,
     ) {}
 }

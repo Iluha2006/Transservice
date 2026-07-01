@@ -56,6 +56,7 @@ final readonly class GetFilteredProductsHandler implements QueryHandlerInterface
             stock: $product->total_stock !== null ? (int) $product->total_stock : 0,
             delivery_days: (int) config('shop.default_delivery_days', 3),
             currency: CurrencyEnum::RUB->value,
+            unit_short_name: $product->unit_short_name,
             offers: $this->offerDataBuilder->buildProductOffersOnly($product),
         ));
 

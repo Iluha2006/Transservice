@@ -1,3 +1,5 @@
+export const DEFAULT_UNIT = 'шт';
+
 export function formatPrice(price: number | null | undefined, currency?: string): string {
     if (price == null) {
         return '—';
@@ -10,12 +12,12 @@ export function formatPrice(price: number | null | undefined, currency?: string)
     }).format(price);
 }
 
-export function stockLabel(qty: number): string {
+export function stockLabel(qty: number, unit?: string | null): string {
     if (qty <= 0) {
         return 'Нет';
     }
 
-    return `${qty} шт.`;
+    return `${qty} ${unit ?? DEFAULT_UNIT}.`;
 }
 
 export function warehousePlural(n: number): string {

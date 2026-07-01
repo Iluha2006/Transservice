@@ -132,6 +132,7 @@ class SearchController extends Controller
             in_stock: (int) ($product->total_stock ?? 0) > 0,
             stock_quantity: max(0, (int) ($product->total_stock ?? 0)),
             offer_id: $product->first_offer_id,
+            unit_short_name: $product->unit_short_name,
             offers: $this->offerDataBuilder->buildProductOffersOnly($product),
         );
     }

@@ -43,6 +43,7 @@ class UserData extends BaseUserData
             'phone' => $this->phone,
             'is_phone_verified' => $this->isPhoneVerified(),
             'phone_verified_at' => $this->phone_verified_at?->format('Y-m-d H:i:s'),
+            'counterparty_id' => $this->counterparty_id,
         ];
     }
 }

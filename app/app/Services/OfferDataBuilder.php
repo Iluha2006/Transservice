@@ -105,6 +105,7 @@ class OfferDataBuilder
             min_quantity: $price !== null && $price->min_quantity !== null
                 ? (float) $price->min_quantity
                 : null,
+            unit_short_name: $price?->unit_short_name,
         );
     }
 }
