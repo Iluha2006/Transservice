@@ -1,6 +1,6 @@
 import type {PageProps} from '@inertiajs/core';
 import {Head, Link, usePage} from '@inertiajs/react';
-import {Package, ShoppingBag, MapPin, Phone, ChevronRight} from 'lucide-react';
+import {Package, ShoppingBag, MapPin, Phone, ChevronRight, Truck} from 'lucide-react';
 import {Footer} from '@/components/Footer';
 import {Header} from '@/components/Header';
 import {ProfileSidebar} from '@/components/profile/ProfileSidebar';
