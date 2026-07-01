@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers;
 
+use App\Commands\CreateReconciliationRequestCommand;
 use App\Commands\Order\CancelOrderCommand;
+use App\Data\ReconciliationRequestData;
 use App\Models\Order;
 use App\Queries\User\GetOrderDetailQuery;
 use App\Queries\User\GetUserOrdersQuery;
@@ -150,6 +152,51 @@ class ProfileController extends Controller
 
         return redirect()->route('profile.orders.show', ['order' => $order])
             ->with('success', 'Заказ отменён');
+    }
+
+    public function reconciliation(Request $request): Response
+    {
+        $user = $request->user()->load('counterparty');
+
+        return Inertia::render('profile/Reconciliation', [
+            'profile' => [
+                'name' => $user->name,
+                'lastname' => $user->lastname,
+                'patronymic' => $user->patronymic,
+                'email' => $user->email,
+                'phone' => $user->phone,
+                'counterparty_name' => $user->counterparty?->name,
+                'counterparty_inn' => $user->counterparty?->inn,
+                'counterparty_kpp' => $user->counterparty?->kpp,
+                'counterparty_ogrn' => $user->counterparty?->ogrn,
+            ],
+        ]);
+    }
+
+    public function sendReconciliation(Request $request): RedirectResponse
+    {
+        $user = $request->user()->load('counterparty');
+
+        $data = ReconciliationRequestData::validateAndCreate([
+            ...$request->all(),
+            'user_id' => (string) $user->id,
+            'counterparty_id' => (string) ($user->counterparty?->id ?? ''),
+            'user_name' => $user->name,
+            'user_lastname' => $user->lastname,
+            'user_patronymic' => $user->patronymic,
+            'counterparty_name' => $user->counterparty?->name,
+            'counterparty_legal_address_full' => $user->counterparty?->legal_address_full,
+            'counterparty_inn' => $user->counterparty?->inn,
+            'counterparty_kpp' => $user->counterparty?->kpp,
+            'counterparty_ogrn' => $user->counterparty?->ogrn,
+        ]);
+
+        $this->commandBus->dispatch(new CreateReconciliationRequestCommand(
+            user: $user,
+            data: $data,
+        ));
+
+        return redirect()->back()->with('success', 'Запрос на акт сверки отправлен в бухгалтерию');
     }
 
     private function formatOrderListItem(mixed $order): array

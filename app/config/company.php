@@ -15,6 +15,7 @@ return [
     'email' => env('COMPANY_EMAIL'),
     'sales_email' => env('COMPANY_SALES_EMAIL'),
     'support_email' => env('COMPANY_SUPPORT_EMAIL'),
+    'accounting_email' => env('COMPANY_ACCOUNTING_EMAIL'),
     'socials' => [
         'telegram' => env('COMPANY_TELEGRAM'),
         'max' => env('COMPANY_MAX'),

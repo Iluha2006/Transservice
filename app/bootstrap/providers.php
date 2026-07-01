@@ -11,6 +11,7 @@ use App\Providers\FortifyServiceProvider;
 use App\Providers\HorizonServiceProvider;
 use App\Providers\OrderServiceProvider;
 use App\Providers\PickupPointServiceProvider;
+use App\Providers\ReconciliationServiceProvider;
 use App\Providers\TransportCompanyServiceProvider;
 use App\Providers\UserServiceProvider;
 use GeekCo\CommerceJson\CommerceJsonServiceProvider;
@@ -27,5 +28,6 @@ return [
     CounterpartyServiceProvider::class,
     OrderServiceProvider::class,
     PickupPointServiceProvider::class,
+    ReconciliationServiceProvider::class,
     TransportCompanyServiceProvider::class,
 ];
