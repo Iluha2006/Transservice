@@ -12,6 +12,7 @@ export interface SearchProduct {
     in_stock: boolean;
     stock_quantity: number;
     offer_id: string | null;
+    unit_short_name?: string | null;
     offers: OfferItem[];
     analogues: SearchProduct[];
 }

@@ -8,22 +8,34 @@ function xsrfToken(): string {
 }
 
 export const cartApi = {
-    add(offerId: string, quantity: number, warehouseId?: string | null) {
-        fetch(appRoutes.cart.add.url(), {
-            method: 'POST',
-            headers: {
-                'Content-Type': 'application/json',
-                'X-XSRF-TOKEN': xsrfToken(),
-                'Accept': 'application/json',
-            },
-            body: JSON.stringify({
-                offer_id: offerId,
-                quantity,
-                warehouse_id: warehouseId ?? null,
-            }),
-        }).then(() => {
+    async add(offerId: string, quantity: number, warehouseId?: string | null): Promise<{ ok: boolean; error?: string }> {
+        try {
+            const response = await fetch(appRoutes.cart.add.url(), {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-XSRF-TOKEN': xsrfToken(),
+                    'Accept': 'application/json',
+                },
+                body: JSON.stringify({
+                    offer_id: offerId,
+                    quantity,
+                    warehouse_id: warehouseId ?? null,
+                }),
+            });
+
+            if (!response.ok) {
+                const body = await response.json().catch(() => ({}));
+
+                return { ok: false, error: body?.error?.message || 'Ошибка при добавлении в корзину' };
+            }
+
             router.reload({ only: ['cartCount'] });
-        }).catch(() => {});
+
+            return { ok: true };
+        } catch {
+            return { ok: false, error: 'Ошибка сети при добавлении в корзину' };
+        }
     },
 
     update(cartItemId: number, quantity: number): Promise<void> {

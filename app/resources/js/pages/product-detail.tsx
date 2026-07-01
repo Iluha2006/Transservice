@@ -1,7 +1,7 @@
 import {Head} from '@inertiajs/react';
 import {
     ChevronRight, ShoppingCart, Package,
-    Copy, Check, PackageOpen,
+    Copy, Check, PackageOpen, PhoneCall,
 } from 'lucide-react';
 import {useState} from 'react';
 import {Footer} from '@/components/Footer';
@@ -9,6 +9,7 @@ import {Header} from '@/components/Header';
 import {OffersTable} from '@/components/product/OffersTable';
 import {TechSpecs} from '@/components/product/TechSpecs';
 import {useAddToCart} from '@/hooks/useAddToCart';
+import {useProductRequest} from '@/hooks/useProductRequest';
 import {appRoutes} from '@/lib/app-routes';
 import type {
     ProductDetail,
@@ -47,6 +48,7 @@ function ProductCard({product}: { product: ProductDetail }) {
     const [qty, setQty] = useState(1);
     const [addedToCart, setAddedToCart] = useState(false);
     const {addToCart} = useAddToCart();
+    const productRequest = useProductRequest();
 
     const handleCopy = () => {
         if (!product.article) {
@@ -184,30 +186,43 @@ function ProductCard({product}: { product: ProductDetail }) {
                                         <div className="flex items-center gap-2 text-sm">
                                             <Package className="w-4 h-4 text-ts-brand-blue shrink-0"/>
                                             <span className="text-green-700 font-medium">
-                                                {product.in_stock ? `В наличии: ${stockLabel(product.stock_quantity)}` : 'Нет в наличии'}
+                                                {product.in_stock ? `В наличии: ${stockLabel(product.stock_quantity, product.unit_short_name)}` : 'Нет в наличии'}
                                             </span>
                                         </div>
                                     </div>
 
-                                    <div className="flex items-center gap-2 mb-3">
-                                        <div className="flex items-center border border-ts-border-input rounded-lg overflow-hidden">
-                                            <button
-                                                className="px-3 py-2 text-ts-text-secondary hover:bg-ts-bg-gray transition-colors font-semibold text-lg leading-none"
-                                                onClick={() => setQty(Math.max(1, qty - 1))}>&minus;</button>
-                                            <span className="px-4 py-2 text-sm font-semibold text-ts-text-primary min-w-[2.5rem] text-center">{qty}</span>
-                                            <button
-                                                className="px-3 py-2 text-ts-text-secondary hover:bg-ts-bg-gray transition-colors font-semibold text-lg leading-none"
-                                                onClick={() => setQty(qty + 1)}>+
+                                    {product.in_stock ? (
+                                        <div className="flex items-center gap-2 mb-3">
+                                            <div className="flex items-center border border-ts-border-input rounded-lg overflow-hidden">
+                                                <button
+                                                    className="px-3 py-2 text-ts-text-secondary hover:bg-ts-bg-gray transition-colors font-semibold text-lg leading-none"
+                                                    onClick={() => setQty(Math.max(1, qty - 1))}>&minus;</button>
+                                                <span className="px-4 py-2 text-sm font-semibold text-ts-text-primary min-w-[2.5rem] text-center">{qty}</span>
+                                                <button
+                                                    className="px-3 py-2 text-ts-text-secondary hover:bg-ts-bg-gray transition-colors font-semibold text-lg leading-none"
+                                                    onClick={() => setQty(qty + 1)}>+
+                                                </button>
+                                            </div>
+                                            <button onClick={handleAddToCart}
+                                                    className={`flex-1 flex items-center justify-center gap-2 py-2.5 text-sm font-semibold text-white rounded-lg transition-colors ${addedToCart ? 'bg-green-600' : 'bg-ts-brand-red'}`}>
+                                                {addedToCart
+                                                    ? <><Check className="w-4 h-4"/> <span className="w-24 inline-block text-left">Добавлено</span></>
+                                                    : <><ShoppingCart className="w-4 h-4"/> <span className="w-24 inline-block text-left">В корзину</span></>
+                                                }
                                             </button>
                                         </div>
-                                        <button onClick={handleAddToCart}
-                                                className={`flex-1 flex items-center justify-center gap-2 py-2.5 text-sm font-semibold text-white rounded-lg transition-colors ${addedToCart ? 'bg-green-600' : 'bg-ts-brand-red'}`}>
-                                            {addedToCart
-                                                ? <><Check className="w-4 h-4"/> Добавлено</>
-                                                : <><ShoppingCart className="w-4 h-4"/> В корзину</>
-                                            }
-                                        </button>
-                                    </div>
+                                    ) : (
+                                        <div className="flex items-center gap-2 mb-3">
+                                            <button onClick={() => productRequest.open({
+                                                productName: product.name,
+                                                productArticle: product.article ?? undefined,
+                                                unitShortName: product.unit_short_name,
+                                            })}
+                                                    className="flex-1 flex items-center justify-center gap-2 py-2.5 text-sm font-semibold text-white rounded-lg transition-colors bg-ts-brand-blue hover:bg-ts-brand-blue-hover">
+                                                <PhoneCall className="w-4 h-4"/> Отправить запрос
+                                            </button>
+                                        </div>
+                                    )}
 
                                     <a href="#offers"
                                        className="block text-center text-sm text-ts-brand-blue hover:underline font-medium">

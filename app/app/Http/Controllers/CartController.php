@@ -13,11 +13,14 @@ use App\Queries\Cart\GetCartQuery;
 use App\Repositories\CartRepository;
 use GeekCo\CommerceJson\Bus\QueryBusInterface;
 use Illuminate\Bus\Dispatcher;
+use Illuminate\Database\Eloquent\ModelNotFoundException;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Gate;
 use Inertia\Inertia;
-use Inertia\Response;
+use Inertia\Response as InertiaResponse;
 
 class CartController extends Controller
 {
@@ -27,7 +30,7 @@ class CartController extends Controller
         private readonly CartRepository $cartRepository,
     ) {}
 
-    public function index(Request $request): Response
+    public function index(Request $request): InertiaResponse
     {
         $userId = $request->user()->id;
 
@@ -43,7 +46,7 @@ class CartController extends Controller
         ]);
     }
 
-    public function add(Request $request): RedirectResponse
+    public function add(Request $request): RedirectResponse|Response|JsonResponse
     {
         $validated = $request->validate([
             'offer_id' => ['required', 'string', 'uuid'],
@@ -51,18 +54,28 @@ class CartController extends Controller
             'quantity' => ['required', 'integer', 'min:1', 'max:999999'],
         ]);
 
-        $this->commandBus->dispatch(new AddOfferCommand(
-            userId: $request->user()->id,
-            offerId: $validated['offer_id'],
-            warehouseId: $validated['warehouse_id'] ?? null,
-            quantity: (int) $validated['quantity'],
-        ));
+        try {
+            $this->commandBus->dispatch(new AddOfferCommand(
+                user: $request->user(),
+                offerId: $validated['offer_id'],
+                warehouseId: $validated['warehouse_id'] ?? null,
+                quantity: (int) $validated['quantity'],
+            ));
 
-        if ($request->wantsJson()) {
-            return response()->noContent();
+            if ($request->wantsJson()) {
+                return response()->noContent();
+            }
+
+            return redirect()->back();
+        } catch (ModelNotFoundException $e) {
+            throw $e;
+        } catch (\RuntimeException $e) {
+            if ($request->wantsJson()) {
+                return response()->json(['error' => ['message' => $e->getMessage()]], 403);
+            }
+
+            return redirect()->back()->withErrors(['cart' => $e->getMessage()]);
         }
-
-        return redirect()->back();
     }
 
     public function update(Request $request, CartItem $cartItem): RedirectResponse
