@@ -1,4 +1,4 @@
-import {Calendar, Phone, Mail, Send, X} from 'lucide-react';
+import {Calendar, Phone, Mail, X} from 'lucide-react';
 import type {LucideIcon} from 'lucide-react';
 import {useState, useRef, useEffect} from 'react';
 import InputError from '@/components/input-error';
@@ -18,7 +18,7 @@ function InputField({icon: Icon, label, error, ...props}: {
     return (
         <div>
             <label className="block text-sm font-medium text-ts-text-primary mb-1.5">
-                {label}
+                {label}{props.required && <span className="text-ts-brand-red ml-0.5">*</span>}
             </label>
             <div className="relative">
                 <Icon className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-ts-text-secondary pointer-events-none"/>
@@ -32,11 +32,18 @@ function InputField({icon: Icon, label, error, ...props}: {
     );
 }
 
-function CounterpartyInfo({name, inn}: {name: string; inn: string | null}) {
+function CounterpartyInfo({name, inn, kpp, ogrn}: {
+    name: string;
+    inn: string | null;
+    kpp: string | null;
+    ogrn: string | null;
+}) {
     return (
         <div className="bg-gray-50 rounded-lg p-4 text-sm text-ts-text-secondary space-y-1">
             <p><span className="font-medium text-ts-text-primary">Контрагент:</span> {name}</p>
             {inn && <p><span className="font-medium text-ts-text-primary">ИНН:</span> {inn}</p>}
+            {kpp && <p><span className="font-medium text-ts-text-primary">КПП:</span> {kpp}</p>}
+            {ogrn && <p><span className="font-medium text-ts-text-primary">ОГРН:</span> {ogrn}</p>}
         </div>
     );
 }
@@ -120,11 +127,19 @@ export function ReconciliationForm({profile}: ReconciliationFormProps) {
     return (
         <>
             <form onSubmit={(e) => handleSubmit(e, () => setShowSuccess(true))} className="space-y-6">
+                <CounterpartyInfo
+                    name={profile.counterparty_name}
+                    inn={profile.counterparty_inn}
+                    kpp={profile.counterparty_kpp}
+                    ogrn={profile.counterparty_ogrn}
+                />
+
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <InputField
                         icon={Calendar}
                         label="Период с"
                         type="date"
+                        required
                         value={form.data.date_from}
                         onChange={(e) => form.setData('date_from', e.target.value)}
                         error={form.errors.date_from}
@@ -133,46 +148,47 @@ export function ReconciliationForm({profile}: ReconciliationFormProps) {
                         icon={Calendar}
                         label="Период по"
                         type="date"
+                        required
                         value={form.data.date_to}
                         onChange={(e) => form.setData('date_to', e.target.value)}
                         error={form.errors.date_to}
                     />
                 </div>
 
-                <InputField
-                    icon={Mail}
-                    label="Email для отправки акта сверки"
-                    type="email"
-                    value={form.data.email}
-                    onChange={(e) => form.setData('email', e.target.value)}
-                    error={form.errors.email}
-                    placeholder="example@mail.ru"
-                />
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <InputField
+                        icon={Mail}
+                        label="Email для отправки акта сверки"
+                        type="email"
+                        required
+                        value={form.data.email}
+                        onChange={(e) => form.setData('email', e.target.value)}
+                        error={form.errors.email}
+                        placeholder="example@mail.ru"
+                    />
 
-                <div>
-                    <label className="block text-sm font-medium text-ts-text-primary mb-1.5">
-                        Телефон (необязательно)
-                    </label>
-                    <div className="relative">
-                        <Phone className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-ts-text-secondary pointer-events-none"/>
-                        <PhoneInput
-                            value={form.data.phone ?? ''}
-                            onChange={(value) => form.setData('phone', value || null)}
-                            className="w-full pl-10 pr-4 py-2.5 text-sm border border-ts-border-input rounded-md bg-white text-ts-text-primary focus:outline-2 focus:outline-ts-brand-blue focus:outline-offset-1 disabled:opacity-50 disabled:cursor-not-allowed"
-                        />
+                    <div>
+                        <label className="block text-sm font-medium text-ts-text-primary mb-1.5">
+                            Телефон
+                        </label>
+                        <div className="relative">
+                            <Phone className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-ts-text-secondary pointer-events-none"/>
+                            <PhoneInput
+                                value={form.data.phone ?? ''}
+                                onChange={(value) => form.setData('phone', value || null)}
+                                className="w-full pl-10 pr-4 py-2.5 text-sm border border-ts-border-input rounded-md bg-white text-ts-text-primary focus:outline-2 focus:outline-ts-brand-blue focus:outline-offset-1 disabled:opacity-50 disabled:cursor-not-allowed"
+                            />
+                        </div>
+                        <InputError message={form.errors.phone} className="mt-1.5"/>
                     </div>
-                    <InputError message={form.errors.phone} className="mt-1.5"/>
                 </div>
-
-                <CounterpartyInfo name={profile.counterparty_name} inn={profile.counterparty_inn}/>
 
                 <button
                     type="submit"
                     disabled={form.processing}
-                    className="inline-flex items-center gap-2 px-6 py-2.5 text-sm font-medium text-white bg-ts-brand-blue rounded-md hover:bg-ts-brand-blue-hover transition-colors focus:outline-2 focus:outline-ts-brand-blue focus:outline-offset-2 disabled:opacity-50 disabled:cursor-not-allowed"
+                    className="w-full sm:w-auto px-6 py-2.5 text-sm font-medium text-white bg-ts-brand-blue rounded-md hover:bg-ts-brand-blue-hover transition-colors focus:outline-2 focus:outline-ts-brand-blue focus:outline-offset-2 disabled:opacity-50 disabled:cursor-not-allowed"
                 >
-                    <Send className="w-4 h-4"/>
-                    {form.processing ? 'Отправка...' : 'Отправить запрос'}
+                    {form.processing ? 'Отправка...' : 'Запросить акт сверки'}
                 </button>
             </form>
 

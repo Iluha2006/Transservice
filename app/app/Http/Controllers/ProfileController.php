@@ -128,6 +128,8 @@ class ProfileController extends Controller
                 'phone' => $user->phone,
                 'counterparty_name' => $user->counterparty?->name,
                 'counterparty_inn' => $user->counterparty?->inn,
+                'counterparty_kpp' => $user->counterparty?->kpp,
+                'counterparty_ogrn' => $user->counterparty?->ogrn,
             ],
         ]);
     }
