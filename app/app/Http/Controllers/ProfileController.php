@@ -42,6 +42,11 @@ class ProfileController extends Controller
         ]);
     }
 
+    public function documents(): Response
+    {
+        return Inertia::render('profile/Documents');
+    }
+
     public function orders(Request $request, string $statusGroup = 'active'): Response
     {
         $user = $request->user()->load('counterparty');

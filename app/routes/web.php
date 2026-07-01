@@ -48,6 +48,7 @@ Route::post('/password/setup', [PasswordSetupController::class, 'store'])
 
 Route::prefix('/profile')->middleware('auth')->group(function () {
     Route::get('/', [ProfileController::class, 'index'])->name('profile');
+    Route::get('/documents', [ProfileController::class, 'documents'])->name('profile.documents');
     Route::get('/orders/{statusGroup?}', [ProfileController::class, 'orders'])
         ->whereIn('statusGroup', ['active', 'completed', 'cancelled'])
         ->name('profile.orders');

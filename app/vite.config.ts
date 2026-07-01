@@ -20,6 +20,7 @@ export default defineConfig(({command}) => ({
                 'resources/js/pages/profile/Index.tsx',
                 'resources/js/pages/profile/Orders.tsx',
                 'resources/js/pages/profile/OrderDetail.tsx',
+                'resources/js/pages/profile/Documents.tsx',
                 'resources/js/pages/product-detail.tsx',
                 'resources/js/pages/Products/Index.tsx',
                 'resources/js/pages/Cart/ProductCart.tsx',

@@ -1,5 +1,5 @@
 import {Head, Link, usePage} from '@inertiajs/react';
-import {User, Mail, Phone, Building2, Package} from 'lucide-react';
+import {User, Mail, Phone, Building2, Package, FileText} from 'lucide-react';
 import {Footer} from '@/components/Footer';
 import {Header} from '@/components/Header';
 import {appRoutes} from '@/lib/app-routes';
@@ -18,6 +18,7 @@ interface ProfileData {
 const tabs = [
     {label: 'Профиль', href: appRoutes.profile.url(), icon: User},
     {label: 'Заказы', href: appRoutes.profileOrders.url('active'), icon: Package},
+    {label: 'Документы', href: appRoutes.profileDocuments.url(), icon: FileText},
 ];
 
 function ProfileField({icon, label, value}: { icon: React.ReactNode; label: string; value: string | null }) {

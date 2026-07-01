@@ -19,6 +19,7 @@ export const appRoutes = {
     maintenance,
     paymentDelivery,
     profile,
+    profileDocuments: profileRoutes.documents,
     profileOrders: profileRoutes.orders,
     profileOrderShow: profileRoutes.orders.show,
     profileOrderCancel: profileRoutes.orders.cancel,

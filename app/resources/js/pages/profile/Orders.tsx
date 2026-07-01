@@ -1,6 +1,6 @@
 import type {PageProps} from '@inertiajs/core';
 import {Head, Link, usePage} from '@inertiajs/react';
-import {User, Package, ShoppingBag, MapPin, Phone, Truck, ChevronRight} from 'lucide-react';
+import {User, Package, ShoppingBag, MapPin, Phone, Truck, ChevronRight, FileText} from 'lucide-react';
 import {Footer} from '@/components/Footer';
 import {Header} from '@/components/Header';
 import {appRoutes} from '@/lib/app-routes';
@@ -26,6 +26,7 @@ interface OrdersPageProps extends PageProps {
 const tabs = [
     {label: 'Профиль', href: appRoutes.profile.url(), icon: User},
     {label: 'Заказы', href: appRoutes.profileOrders.url('active'), icon: Package},
+    {label: 'Документы', href: appRoutes.profileDocuments.url(), icon: FileText},
 ];
 
 const statusSubTabs = [

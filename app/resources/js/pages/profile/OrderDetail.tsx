@@ -20,6 +20,7 @@ interface OrderDetailPageProps extends PageProps {
 const tabs = [
     {label: 'Профиль', href: appRoutes.profile.url(), icon: User},
     {label: 'Заказы', href: appRoutes.profileOrders.url('active'), icon: PackageIcon},
+    {label: 'Документы', href: appRoutes.profileDocuments.url(), icon: FileText},
 ];
 
 const statusColors: Record<string, string> = {
