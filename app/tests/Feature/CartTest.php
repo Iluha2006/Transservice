@@ -2,8 +2,10 @@
 
 declare(strict_types=1);
 
+use App\Enums\UserStatusEnum;
 use App\Models\CartItem;
 use App\Models\User;
+use GeekCo\CommerceJson\Database\Factories\CounterpartyFactory;
 use GeekCo\CommerceJson\Database\Factories\OfferFactory;
 use GeekCo\CommerceJson\Database\Factories\OfferPriceFactory;
 use GeekCo\CommerceJson\Database\Factories\PriceTypeFactory;
@@ -32,7 +34,11 @@ beforeEach(function () {
         'price_currency' => CurrencyEnum::RUB->value,
     ]);
 
-    $this->user = User::factory()->create();
+    $this->counterparty = CounterpartyFactory::new()->create();
+    $this->user = User::factory()->create([
+        'status' => UserStatusEnum::Active,
+        'counterparty_id' => $this->counterparty->id,
+    ]);
 });
 
 it('returns empty cart for authenticated user', function () {
@@ -217,6 +223,49 @@ it('does nothing when clearing empty cart', function () {
 
     post(route('cart.clear'))
         ->assertRedirect();
+
+    assertDatabaseCount('cart_items', 0);
+});
+
+it('prevents adding to cart for inactive user', function () {
+    $inactiveUser = User::factory()->inactive()->create([
+        'counterparty_id' => $this->counterparty->id,
+    ]);
+
+    actingAs($inactiveUser)
+        ->post(route('cart.add'), [
+            'offer_id' => $this->offer->id,
+            'quantity' => 1,
+        ])->assertInvalid('cart');
+
+    assertDatabaseCount('cart_items', 0);
+});
+
+it('prevents adding to cart for user without counterparty', function () {
+    $userWithoutCounterparty = User::factory()->active()->create([
+        'counterparty_id' => null,
+    ]);
+
+    actingAs($userWithoutCounterparty)
+        ->post(route('cart.add'), [
+            'offer_id' => $this->offer->id,
+            'quantity' => 1,
+        ])->assertInvalid('cart');
+
+    assertDatabaseCount('cart_items', 0);
+});
+
+it('prevents adding to cart for user with deactivated counterparty', function () {
+    $inactiveCounterparty = CounterpartyFactory::new()->create(['is_active' => false]);
+    $userWithInactiveCounterparty = User::factory()->active()->create([
+        'counterparty_id' => $inactiveCounterparty->id,
+    ]);
+
+    actingAs($userWithInactiveCounterparty)
+        ->post(route('cart.add'), [
+            'offer_id' => $this->offer->id,
+            'quantity' => 1,
+        ])->assertInvalid('cart');
 
     assertDatabaseCount('cart_items', 0);
 });

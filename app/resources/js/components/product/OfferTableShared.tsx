@@ -1,9 +1,10 @@
-import { Check, Copy, ShoppingCart } from 'lucide-react';
+import { Check, Copy, PhoneCall, ShoppingCart } from 'lucide-react';
 import { useState } from 'react';
 import { useAddToCart } from '@/hooks/useAddToCart';
+import { useProductRequest } from '@/hooks/useProductRequest';
 import { appRoutes } from '@/lib/app-routes';
 import type { OfferItem } from '@/types/product';
-import { formatPrice, stockLabel } from '@/utils/format';
+import { DEFAULT_UNIT, formatPrice, stockLabel } from '@/utils/format';
 
 export const INITIAL_OFFERS = 3;
 
@@ -58,6 +59,7 @@ export function WarehouseRow({ item, itemIdx, showProduct, rowSpan, productId }:
     const [qty, setQty] = useState(1);
     const [adding, setAdding] = useState(false);
     const { addToCart } = useAddToCart();
+    const productRequest = useProductRequest();
 
     const handleAddToCart = () => {
         addToCart(item.id, qty, () => {
@@ -66,6 +68,7 @@ export function WarehouseRow({ item, itemIdx, showProduct, rowSpan, productId }:
         }, item.warehouse_id);
     };
 
+    const hasStock = item.stock_quantity > 0;
     const bgClass = itemIdx % 2 === 0 ? 'bg-white' : 'bg-ts-bg-gray';
     const productUrl = appRoutes.productShow.url(productId);
 
@@ -106,30 +109,45 @@ export function WarehouseRow({ item, itemIdx, showProduct, rowSpan, productId }:
                         <span className="text-[10px] text-ts-text-secondary">{item.price_type.name}</span>
                     )}
                     {item.min_quantity != null && item.min_quantity > 1 && (
-                        <span className="text-[10px] text-ts-text-secondary">мин. {item.min_quantity} шт</span>
+                        <span className="text-[10px] text-ts-text-secondary">мин. {item.min_quantity} {item.unit_short_name ?? DEFAULT_UNIT}</span>
                     )}
                 </div>
             </td>
             <td className="py-2.5 px-3 text-xs whitespace-nowrap transition-colors hover:bg-[rgba(26,79,126,0.08)]">
                 <span className={item.stock_quantity > 0 ? 'text-ts-brand-blue font-medium' : 'text-ts-text-secondary'}>
-                    {stockLabel(item.stock_quantity)}
+                    {stockLabel(item.stock_quantity, item.unit_short_name)}
                 </span>
             </td>
             <td className="py-2.5 px-3 transition-colors hover:bg-[rgba(26,79,126,0.08)]">
-                <div className="flex items-center gap-1">
-                    <div className="flex items-center border border-ts-border-input rounded overflow-hidden text-xs">
-                        <button className="px-2 py-1.5 hover:bg-ts-bg-gray leading-none"
-                            onClick={() => setQty(Math.max(1, qty - 1))}>&minus;</button>
-                        <span className="px-3 py-1.5 min-w-[2.5rem] text-center leading-none">{qty}</span>
-                        <button className="px-2 py-1.5 hover:bg-ts-bg-gray leading-none"
-                            onClick={() => setQty(qty + 1)}>+
+                <div className="flex items-center gap-1 justify-end">
+                    {hasStock ? (
+                        <>
+                            <div className="flex items-center border border-ts-border-input rounded overflow-hidden text-xs">
+                                <button className="px-2 py-1.5 hover:bg-ts-bg-gray leading-none"
+                                    onClick={() => setQty(Math.max(1, qty - 1))}>&minus;</button>
+                                <span className="px-3 py-1.5 min-w-[2.5rem] text-center leading-none">{qty}</span>
+                                <button className="px-2 py-1.5 hover:bg-ts-bg-gray leading-none"
+                                    onClick={() => setQty(qty + 1)}>+
+                                </button>
+                            </div>
+                            <button onClick={handleAddToCart}
+                                className={`flex items-center justify-center gap-1.5 px-3 py-2 text-xs font-semibold text-white rounded whitespace-nowrap leading-none transition-colors ${adding ? 'bg-ts-brand-red' : 'bg-ts-brand-blue hover:bg-ts-brand-blue-hover'}`}>
+                                {adding ? <Check className="w-3 h-3 shrink-0" /> : <ShoppingCart className="w-3 h-3 shrink-0" />}
+                                <span className="w-[74px] inline-block text-center">{adding ? 'Добавлено' : 'В корзину'}</span>
+                            </button>
+                        </>
+                    ) : (
+                        <button onClick={() => productRequest.open({
+                            productName: item.name,
+                            productArticle: item.article,
+                            warehouse: item.warehouse,
+                            unitShortName: item.unit_short_name,
+                        })}
+                            className="flex items-center justify-center gap-1.5 px-3 py-2 text-xs font-semibold text-white rounded whitespace-nowrap leading-none transition-colors bg-ts-brand-blue hover:bg-ts-brand-blue-hover">
+                            <PhoneCall className="w-3 h-3 shrink-0"/>
+                            <span>Отправить запрос</span>
                         </button>
-                    </div>
-                    <button onClick={handleAddToCart}
-                        className={`flex items-center justify-center gap-1.5 px-3 py-2 text-xs font-semibold text-white rounded whitespace-nowrap leading-none transition-colors w-[110px] ${adding ? 'bg-ts-brand-red' : 'bg-ts-brand-blue hover:bg-ts-brand-blue-hover'}`}>
-                        {adding ? <Check className="w-3 h-3 shrink-0" /> : <ShoppingCart className="w-3 h-3 shrink-0" />}
-                        <span className="w-[68px] inline-block text-center">{adding ? 'Добавлено' : 'В корзину'}</span>
-                    </button>
+                    )}
                 </div>
             </td>
         </tr>
@@ -139,6 +157,7 @@ export function WarehouseRow({ item, itemIdx, showProduct, rowSpan, productId }:
 export function WarehouseCard({ item }: { item: OfferItem }) {
     const [adding, setAdding] = useState(false);
     const { addToCart } = useAddToCart();
+    const productRequest = useProductRequest();
 
     const handleAddToCart = () => {
         addToCart(item.id, 1, () => {
@@ -146,6 +165,8 @@ export function WarehouseCard({ item }: { item: OfferItem }) {
             setTimeout(() => setAdding(false), 1500);
         }, item.warehouse_id);
     };
+
+    const hasStock = item.stock_quantity > 0;
 
     return (
         <div className="flex items-center justify-between py-3 border-t first:border-t-0 border-ts-border-input">
@@ -159,15 +180,28 @@ export function WarehouseCard({ item }: { item: OfferItem }) {
                         <span className="text-[10px] text-ts-text-secondary">{item.price_type.name}</span>
                     )}
                 </div>
-                <span className={`text-sm ${item.stock_quantity > 0 ? 'text-ts-brand-blue font-semibold' : 'text-ts-text-secondary'}`}>
-                    {stockLabel(item.stock_quantity)}
+                <span className={`text-sm ${hasStock ? 'text-ts-brand-blue font-semibold' : 'text-ts-text-secondary'}`}>
+                    {stockLabel(item.stock_quantity, item.unit_short_name)}
                 </span>
             </div>
-            <button onClick={handleAddToCart}
-                className={`shrink-0 flex items-center justify-center gap-1.5 px-3 py-1.5 text-sm font-semibold text-white rounded transition-colors ml-3 w-[118px] ${adding ? 'bg-ts-brand-red' : 'bg-ts-brand-blue hover:bg-ts-brand-blue-hover'}`}>
-                {adding ? <Check className="w-3.5 h-3.5 shrink-0" /> : <ShoppingCart className="w-3.5 h-3.5 shrink-0" />}
-                <span className="w-[74px] inline-block text-center">{adding ? 'Добавлено' : 'В корзину'}</span>
-            </button>
+            {hasStock ? (
+                <button onClick={handleAddToCart}
+                    className={`shrink-0 flex items-center justify-center gap-1.5 px-3 py-1.5 text-sm font-semibold text-white rounded transition-colors ml-3 w-[118px] ${adding ? 'bg-ts-brand-red' : 'bg-ts-brand-blue hover:bg-ts-brand-blue-hover'}`}>
+                    {adding ? <Check className="w-3.5 h-3.5 shrink-0" /> : <ShoppingCart className="w-3.5 h-3.5 shrink-0" />}
+                    <span className="w-[74px] inline-block text-center">{adding ? 'Добавлено' : 'В корзину'}</span>
+                </button>
+            ) : (
+                <button onClick={() => productRequest.open({
+                    productName: item.name,
+                    productArticle: item.article,
+                    warehouse: item.warehouse,
+                    unitShortName: item.unit_short_name,
+                })}
+                    className="shrink-0 flex items-center justify-center gap-1.5 px-3 py-1.5 text-sm font-semibold text-white rounded transition-colors ml-3 bg-ts-brand-blue hover:bg-ts-brand-blue-hover">
+                    <PhoneCall className="w-3.5 h-3.5 shrink-0"/>
+                    <span>Отправить запрос</span>
+                </button>
+            )}
         </div>
     );
 }

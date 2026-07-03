@@ -1,27 +1,63 @@
 import { usePage } from '@inertiajs/react';
 import { useCallback } from 'react';
-import { useAuthModal } from '@/contexts/modal-context';
+import { useAuthModal, useInfoModal } from '@/contexts/modal-context';
 import { cartApi } from '@/services/cartApi';
 
-export function useAddToCart() {
-    const { auth } = usePage<{ auth?: { user?: unknown } }>().props;
-    const authModal = useAuthModal();
+interface AuthUser {
+    id: string;
+    status: { value: string; label: string };
+    counterparty_id: string | null;
+}
 
-    const addToCart = useCallback((
+export function useAddToCart() {
+    const user = usePage<{ auth?: { user?: AuthUser | null } }>().props.auth?.user ?? null;
+    const authModal = useAuthModal();
+    const infoModal = useInfoModal();
+
+    const addToCart = useCallback(async (
         offerId: string,
         quantity: number = 1,
         onAdded?: () => void,
         warehouseId?: string | null,
     ) => {
-        if (auth?.user) {
-            cartApi.add(offerId, quantity, warehouseId);
-            onAdded?.();
-        } else {
-            authModal.open(true, true, () => {
-                cartApi.add(offerId, quantity, warehouseId);
+        if (!user) {
+            authModal.open(true, true, async () => {
+                const result = await cartApi.add(offerId, quantity, warehouseId);
+
+                if (result.ok) {
+                    onAdded?.();
+                }
             });
+
+            return;
         }
-    }, [auth?.user, authModal]);
+
+        if (user.status.value !== 'active') {
+            infoModal.open(
+                'Аккаунт не активирован',
+                'Добавление в корзину доступно только после активации аккаунта. Обратитесь к менеджеру.',
+            );
+
+            return;
+        }
+
+        if (!user.counterparty_id) {
+            infoModal.open(
+                'Аккаунт не активирован',
+                'Заказ можно оформить только после активации аккаунта и привязки контрагента.',
+            );
+
+            return;
+        }
+
+        const result = await cartApi.add(offerId, quantity, warehouseId);
+
+        if (result.ok) {
+            onAdded?.();
+        } else if (result.error) {
+            infoModal.open('Ошибка', result.error);
+        }
+    }, [user, authModal, infoModal]);
 
     return { addToCart };
 }

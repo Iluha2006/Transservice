@@ -1,9 +1,9 @@
-import {Head, Link, usePage} from '@inertiajs/react';
-import {User, Mail, Phone, Building2, Package, FileText} from 'lucide-react';
+import {Head, usePage} from '@inertiajs/react';
+import {Mail, Phone, Building2} from 'lucide-react';
 import {Footer} from '@/components/Footer';
 import {Header} from '@/components/Header';
+import {ProfileSidebar} from '@/components/profile/ProfileSidebar';
 import {appRoutes} from '@/lib/app-routes';
-import {cn} from '@/lib/utils';
 
 interface ProfileData {
     name: string;
@@ -15,11 +15,6 @@ interface ProfileData {
     counterparty_inn: string | null;
 }
 
-const tabs = [
-    {label: 'Профиль', href: appRoutes.profile.url(), icon: User},
-    {label: 'Заказы', href: appRoutes.profileOrders.url('active'), icon: Package},
-    {label: 'Документы', href: appRoutes.profileDocuments.url(), icon: FileText},
-];
 
 function ProfileField({icon, label, value}: { icon: React.ReactNode; label: string; value: string | null }) {
     return (
@@ -49,30 +44,7 @@ export default function ProfileIndex() {
                     <h1 className="text-2xl font-semibold text-ts-text-primary mb-6">Личный кабинет</h1>
 
                     <div className="flex flex-col lg:flex-row gap-6">
-                        <aside className="lg:w-64 shrink-0">
-                            <nav className="bg-white rounded-lg shadow-sm overflow-hidden">
-                                {tabs.map((tab) => {
-                                    const Icon = tab.icon;
-                                    const isActive = tab.href === appRoutes.profile.url();
-
-                                    return (
-                                        <Link
-                                            key={tab.label}
-                                            href={tab.href}
-                                            className={cn(
-                                                'flex items-center gap-3 px-4 py-3 text-sm font-medium transition-colors border-l-2',
-                                                isActive
-                                                    ? 'bg-ts-brand-blue/5 text-ts-brand-blue border-l-ts-brand-blue'
-                                                    : 'text-ts-text-primary border-l-transparent hover:bg-ts-bg-gray hover:border-l-ts-border-input',
-                                            )}
-                                        >
-                                            <Icon className="w-4 h-4 shrink-0" />
-                                            {tab.label}
-                                        </Link>
-                                    );
-                                })}
-                            </nav>
-                        </aside>
+                        <ProfileSidebar activePath={appRoutes.profile.url()}/>
 
                         <div className="flex-1 min-w-0">
                             <div className="bg-white rounded-lg shadow-sm p-6 sm:p-8">

@@ -1,10 +1,11 @@
 import { Link } from '@inertiajs/react';
-import { ShoppingCart, Check } from 'lucide-react';
+import { ShoppingCart, Check, PhoneCall } from 'lucide-react';
 import { useState, memo, useCallback } from 'react';
 import type { GridItemData } from '@/components/product/types';
 import { useAddToCart } from '@/hooks/useAddToCart';
+import { useProductRequest } from '@/hooks/useProductRequest';
 import { appRoutes } from '@/lib/app-routes';
-import { formatPrice } from '@/utils/format';
+import { DEFAULT_UNIT, formatPrice } from '@/utils/format';
 
 interface GridMobileCardProps {
     item: GridItemData;
@@ -14,6 +15,9 @@ interface GridMobileCardProps {
 const GridMobileCard = memo(({ item, disableCart }: GridMobileCardProps) => {
     const [isAdding, setIsAdding] = useState(false);
     const { addToCart } = useAddToCart();
+    const productRequest = useProductRequest();
+
+    const hasStock = (item.stock ?? 0) > 0;
 
     const handleAddToCart = useCallback(() => {
         if (isAdding || disableCart || !item.offer_id) {
@@ -48,26 +52,40 @@ const GridMobileCard = memo(({ item, disableCart }: GridMobileCardProps) => {
                 </span>
             </div>
             <div className="flex items-center justify-between gap-2">
-                <span className={`text-xs font-medium ${(item.stock ?? 0) > 0 ? 'text-green-600' : 'text-ts-brand-red'}`}>
-                    {item.stock > 0 ? `${item.stock} шт.` : 'Нет'}
+                <span className={`text-xs font-medium ${hasStock ? 'text-green-600' : 'text-ts-brand-red'}`}>
+                    {hasStock ? `${item.stock} ${item.unit_short_name ?? DEFAULT_UNIT}.` : 'Нет'}
                 </span>
-                <button
-                    onClick={handleAddToCart}
-                    disabled={isAdding || disableCart || !item.offer_id}
-                    className={`flex items-center justify-center gap-1.5 px-4 py-2 text-sm font-semibold rounded-md transition-all whitespace-nowrap disabled:cursor-not-allowed text-white ${isAdding ? 'bg-green-500' : disableCart || !item.offer_id ? 'opacity-50 bg-ts-brand-blue' : 'bg-ts-brand-blue hover:bg-ts-brand-blue-hover'}`}
-                >
-                    {isAdding ? (
-                        <>
-                            <Check className="w-4 h-4" />
-                            <span>Добавлено</span>
-                        </>
-                    ) : (
-                        <>
-                            <ShoppingCart className="w-4 h-4" />
-                            <span>В корзину</span>
-                        </>
-                    )}
-                </button>
+                {hasStock ? (
+                    <button
+                        onClick={handleAddToCart}
+                        disabled={isAdding || disableCart || !item.offer_id}
+                        className={`flex items-center justify-center gap-1.5 px-4 py-2 text-sm font-semibold rounded-md transition-all whitespace-nowrap disabled:cursor-not-allowed text-white ${isAdding ? 'bg-green-500' : disableCart || !item.offer_id ? 'opacity-50 bg-ts-brand-blue' : 'bg-ts-brand-blue hover:bg-ts-brand-blue-hover'}`}
+                    >
+                        {isAdding ? (
+                            <>
+                                <Check className="w-4 h-4" />
+                                <span className="w-24 inline-block text-center">Добавлено</span>
+                            </>
+                        ) : (
+                            <>
+                                <ShoppingCart className="w-4 h-4" />
+                                <span className="w-24 inline-block text-center">В корзину</span>
+                            </>
+                        )}
+                    </button>
+                ) : (
+                    <button
+                        onClick={() => productRequest.open({
+                            productName: item.name,
+                            productArticle: item.article ?? undefined,
+                            unitShortName: item.unit_short_name,
+                        })}
+                        className="flex items-center justify-center gap-1.5 px-4 py-2 text-sm font-semibold text-white rounded-md transition-all whitespace-nowrap bg-ts-brand-blue hover:bg-ts-brand-blue-hover"
+                    >
+                        <PhoneCall className="w-4 h-4" />
+                        <span>Отправить запрос</span>
+                    </button>
+                )}
             </div>
         </div>
     );

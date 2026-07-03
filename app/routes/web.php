@@ -6,6 +6,7 @@ use App\Http\Controllers\CheckoutController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\PasswordSetupController;
 use App\Http\Controllers\ProductController;
+use App\Http\Controllers\ProductRequestController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\RegisterController;
 use App\Http\Controllers\SearchController;
@@ -40,6 +41,10 @@ Route::post('/callback-request', CallbackRequestController::class)
     ->middleware('throttle:10,1')
     ->name('callback-request');
 
+Route::post('/product-request', ProductRequestController::class)
+    ->middleware(['auth', 'throttle:10,1'])
+    ->name('product-request');
+
 Route::get('/password/setup', [PasswordSetupController::class, 'create'])
     ->name('password.setup');
 Route::post('/password/setup', [PasswordSetupController::class, 'store'])
@@ -59,6 +64,12 @@ Route::prefix('/profile')->middleware('auth')->group(function () {
         ->whereUuid('order')
         ->middleware('throttle:10,1')
         ->name('profile.orders.cancel');
+
+    Route::get('/reconciliation', [ProfileController::class, 'reconciliation'])
+        ->name('profile.reconciliation');
+    Route::post('/reconciliation', [ProfileController::class, 'sendReconciliation'])
+        ->middleware('throttle:5,1')
+        ->name('profile.reconciliation.send');
 });
 
 Route::middleware('throttle:120,1')->group(function () {

@@ -226,6 +226,15 @@ return [
             'permission' => 0664,
         ],
 
+        'form' => [
+            'driver' => 'daily',
+            'path' => storage_path('logs/form.log'),
+            'level' => 'info',
+            'days' => 90,
+            'replace_placeholders' => true,
+            'permission' => 0664,
+        ],
+
         'api' => [
             'driver' => 'daily',
             'path' => storage_path('logs/api.log'),

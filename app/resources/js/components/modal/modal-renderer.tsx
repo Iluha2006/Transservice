@@ -2,6 +2,7 @@ import {X} from 'lucide-react';
 import {useCallback, useRef, useEffect} from 'react';
 import {AuthModal} from '@/components/modal/auth-modal';
 import {CallbackModal} from '@/components/modal/callback-modal';
+import {ProductRequestModal} from '@/components/modal/product-request-modal';
 import {RegisterModal} from '@/components/modal/register-modal';
 import {useModal} from '@/contexts/modal-context';
 
@@ -53,6 +54,16 @@ export function ModalRenderer() {
                     isOpen={true}
                     onClose={handleClose}
                     onSwitchToAuth={handleSwitchToAuth}
+                />
+            );
+
+        case 'product_request':
+            return (
+                <ProductRequestModal
+                    title={currentModal.title}
+                    data={currentModal.data}
+                    isOpen={true}
+                    onClose={handleClose}
                 />
             );
 

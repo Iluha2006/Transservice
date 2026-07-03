@@ -7,7 +7,8 @@ export type ModalType =
     | 'callback'          // Обратный звонок
     | 'auth'              // Авторизация
     | 'register'          // Регистрация
-    | 'info';             // Информационное окно
+    | 'info'              // Информационное окно
+    | 'product_request';  // Запрос на товар
 
 // Конфигурация модального окна
 export interface ModalConfig {
@@ -190,6 +191,28 @@ export function useRegisterModal() {
                 type: 'register',
                 data: {canLogin, canRegister},
                 onSuccess,
+            });
+        },
+    };
+}
+
+export interface ProductRequestData {
+    productName?: string;
+    productArticle?: string;
+    warehouse?: string | null;
+    email?: string | null;
+    phone?: string | null;
+}
+
+export function useProductRequestModal() {
+    const {openModal} = useModal();
+
+    return {
+        open: (data: ProductRequestData, title?: string) => {
+            openModal({
+                type: 'product_request',
+                title: title ?? 'Отправить запрос',
+                data,
             });
         },
     };

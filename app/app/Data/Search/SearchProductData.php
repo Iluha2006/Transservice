@@ -21,6 +21,7 @@ class SearchProductData extends Data
         public bool $in_stock = false,
         public int $stock_quantity = 0,
         public ?string $offer_id = null,
+        public ?string $unit_short_name = null,
         /** @var OfferItemData[] */
         public array $offers = [],
         /** @var self[] */
